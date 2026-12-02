@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="src/css/slide-02-cards.css?v=11" />
   <link rel="stylesheet" href="src/css/slide-03-experience.css?v=14" />
   <link rel="stylesheet" href="src/css/slide-04-tools.css?v=14" />
-  <link rel="stylesheet" href="src/css/slide-05-projects.css?v=17" />
+  <link rel="stylesheet" href="src/css/slide-05-projects.css?v=18" />
 </head>
 <body>
   <!-- Fixed Persistent Single-Row Header -->
@@ -337,53 +337,47 @@
   <div id="projectModal" class="project-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle" aria-hidden="true">
     <div id="projectModalDialog" class="project-modal-dialog">
       <div class="project-modal-header">
-        <div>
-          <p id="projectModalKicker" class="project-modal-kicker"></p>
-          <div class="project-modal-title-row">
-            <h3 id="projectModalTitle" class="project-modal-title"></h3>
-            <span id="projectModalStatus" class="proj-status"></span>
+        <div class="project-modal-head-copy">
+          <div class="project-modal-kicker-row">
+            <p id="projectModalKicker" class="project-modal-kicker"></p>
+            <span id="projectModalStatus" class="proj-status project-modal-status"></span>
           </div>
+          <h3 id="projectModalTitle" class="project-modal-title"></h3>
         </div>
-        <button id="projectModalClose" class="project-modal-close" type="button" aria-label="Close case study">&times;</button>
+        <button id="projectModalClose" class="project-modal-close" type="button" aria-label="Close case study">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M5 5l10 10" />
+            <path d="M15 5 5 15" />
+          </svg>
+        </button>
       </div>
 
-      <div class="project-modal-facts">
-        <div class="project-modal-fact">
-          <div class="project-modal-fact-label">Category</div>
-          <div id="projectModalCategory" class="project-modal-fact-val"></div>
-        </div>
-        <div class="project-modal-fact">
-          <div class="project-modal-fact-label">Timeline</div>
-          <div id="projectModalTimeline" class="project-modal-fact-val"></div>
-        </div>
-        <div class="project-modal-fact">
-          <div class="project-modal-fact-label">Time &amp; Size</div>
-          <div id="projectModalProof" class="project-modal-fact-val"></div>
-        </div>
-      </div>
+      <div class="project-modal-split">
+        <dl id="projectModalSpecs" class="project-modal-specs"></dl>
 
-      <div class="project-modal-blocks">
-        <div>
-          <div class="project-modal-block-title">Problem</div>
-          <p id="projectModalProblem" class="project-modal-block-copy"></p>
-        </div>
-        <div>
-          <div class="project-modal-block-title">What I Built</div>
-          <p id="projectModalBuilt" class="project-modal-block-copy"></p>
-        </div>
-        <div>
-          <div class="project-modal-block-title">Verified Outcome</div>
-          <p id="projectModalOutcome" class="project-modal-block-copy"></p>
+        <div class="project-modal-blocks">
+          <div class="project-modal-block">
+            <div class="project-modal-block-title">Problem</div>
+            <p id="projectModalProblem" class="project-modal-block-copy"></p>
+          </div>
+          <div class="project-modal-block">
+            <div class="project-modal-block-title">What I Built</div>
+            <p id="projectModalBuilt" class="project-modal-block-copy"></p>
+          </div>
+          <div class="project-modal-block">
+            <div class="project-modal-block-title">Outcome</div>
+            <p id="projectModalOutcome" class="project-modal-block-copy"></p>
+          </div>
         </div>
       </div>
 
       <div class="project-modal-footer">
-        <div id="projectModalActionSlot"></div>
-        <span class="project-modal-esc-hint">Press ESC or click outside to close</span>
+        <div id="projectModalActionSlot" class="project-modal-actions"></div>
+        <span class="project-modal-esc-hint">Esc to close</span>
       </div>
     </div>
   </div>
 
-  <script type="module" src="src/js/main.js?v=17"></script>
+  <script type="module" src="src/js/main.js?v=18"></script>
 </body>
 </html>

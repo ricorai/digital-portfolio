@@ -1,4 +1,4 @@
-import { PROJECTS } from '../data/projects.js?v=17';
+import { PROJECTS } from '../data/projects.js?v=18';
 
 export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, getToolsRunwayEndY } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,9 +19,7 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
   const projectModalKicker = document.getElementById('projectModalKicker');
   const projectModalTitle = document.getElementById('projectModalTitle');
   const projectModalStatus = document.getElementById('projectModalStatus');
-  const projectModalCategory = document.getElementById('projectModalCategory');
-  const projectModalTimeline = document.getElementById('projectModalTimeline');
-  const projectModalProof = document.getElementById('projectModalProof');
+  const projectModalSpecs = document.getElementById('projectModalSpecs');
   const projectModalProblem = document.getElementById('projectModalProblem');
   const projectModalBuilt = document.getElementById('projectModalBuilt');
   const projectModalOutcome = document.getElementById('projectModalOutcome');
@@ -612,62 +610,89 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
     }
   }
 
+  function appendModalSpec(container, label, value) {
+    if (!container || !value) return;
+    const row = document.createElement('div');
+    row.className = 'project-modal-spec';
+
+    const dt = document.createElement('dt');
+    dt.className = 'project-modal-spec-label';
+    dt.textContent = label;
+
+    const dd = document.createElement('dd');
+    dd.className = 'project-modal-spec-val';
+    dd.textContent = value;
+
+    row.append(dt, dd);
+    container.appendChild(row);
+  }
+
+  function createPillCta(href, label, isSecondary = false) {
+    const link = document.createElement('a');
+    link.className = isSecondary ? 'project-modal-cta project-modal-cta--secondary' : 'project-modal-cta';
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+
+    const textSpan = document.createElement('span');
+    textSpan.className = 'project-modal-cta-label';
+    textSpan.textContent = label;
+
+    const badge = document.createElement('span');
+    badge.className = 'project-modal-cta-badge';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.innerHTML =
+      '<svg class="project-modal-cta-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M6.5 13.5 13.5 6.5" />' +
+        '<path d="M7.5 6.5h6v6" />' +
+      '</svg>';
+
+    link.append(textSpan, badge);
+    return link;
+  }
+
   // Accessible Case Drawer Modal
   function openProjectModal(item) {
     if (!projectModal) return;
     const statusKey = (item.status || 'BUILT').toLowerCase();
-    projectModalKicker.textContent = `PROJECT ${item.num} / ${item.category}`;
+    projectModalKicker.textContent = `${item.num} / ${item.category}`;
     projectModalTitle.textContent = item.title;
     if (projectModalStatus) {
       projectModalStatus.className = `proj-status proj-status--${statusKey} project-modal-status`;
       projectModalStatus.innerHTML = `<span class="proj-status-dot" aria-hidden="true"></span>${item.status}`;
     }
-    projectModalCategory.textContent = item.category;
-    projectModalTimeline.textContent = item.date;
-    projectModalProof.textContent = item.metrics || item.meta;
+
+    if (projectModalSpecs) {
+      projectModalSpecs.innerHTML = '';
+      appendModalSpec(projectModalSpecs, 'Date', item.date);
+      appendModalSpec(projectModalSpecs, 'Footprint', item.footprint);
+      appendModalSpec(projectModalSpecs, 'Build Time', item.buildTime);
+      if (item.repository) {
+        appendModalSpec(projectModalSpecs, 'Repository', item.repository);
+      } else {
+        appendModalSpec(projectModalSpecs, 'Availability', item.availability || item.note || 'Local archive / Revisit-ready');
+      }
+    }
+
     projectModalProblem.textContent = item.problem;
     projectModalBuilt.textContent = item.built;
     projectModalOutcome.textContent = item.outcome;
 
     projectModalActionSlot.innerHTML = '';
-    projectModalActionSlot.style.display = 'flex';
-    projectModalActionSlot.style.flexWrap = 'wrap';
-    projectModalActionSlot.style.alignItems = 'center';
-    projectModalActionSlot.style.gap = '10px';
 
     if (item.url) {
-      const link = document.createElement('a');
-      link.className = 'project-modal-cta';
-      link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = item.linkLabel || (item.url.includes('github.com') ? 'View on GitHub ↗' : 'Visit Live Site ↗');
-      projectModalActionSlot.appendChild(link);
+      const primaryLabel = item.linkLabel || (item.url.includes('github.com') ? 'View on GitHub' : 'Visit Live Site');
+      projectModalActionSlot.appendChild(createPillCta(item.url, primaryLabel, false));
     }
 
     if (item.secondaryUrl) {
-      const secLink = document.createElement('a');
-      secLink.className = 'project-modal-cta';
-      secLink.style.background = 'transparent';
-      secLink.style.color = '#253241';
-      secLink.href = item.secondaryUrl;
-      secLink.target = '_blank';
-      secLink.rel = 'noopener noreferrer';
-      secLink.textContent = item.secondaryLabel || 'Compare ↗';
-      projectModalActionSlot.appendChild(secLink);
+      projectModalActionSlot.appendChild(createPillCta(item.secondaryUrl, item.secondaryLabel || 'Compare', true));
     }
 
-    if (item.note || !item.url) {
+    if (!item.url) {
       const note = document.createElement('span');
-      note.className = item.url ? 'project-modal-esc-hint' : 'project-modal-local-note';
-      if (item.url) {
-        note.style.textTransform = 'none';
-        note.style.letterSpacing = '0.01em';
-        note.style.fontSize = '12px';
-        note.style.color = 'rgba(37, 50, 65, 0.72)';
-        note.style.flexBasis = '100%';
-      }
-      note.textContent = item.note || 'Local archive / revisit-ready';
+      note.className = 'project-modal-local-note';
+      note.textContent = item.note || item.availability || 'Local archive / Revisit-ready';
       projectModalActionSlot.appendChild(note);
     }
 
