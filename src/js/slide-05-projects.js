@@ -1,4 +1,4 @@
-import { PROJECTS } from '../data/projects.js';
+import { PROJECTS } from '../data/projects.js?v=15';
 
 export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, getToolsRunwayEndY } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -618,18 +618,44 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
     projectModalOutcome.textContent = item.outcome;
 
     projectModalActionSlot.innerHTML = '';
+    projectModalActionSlot.style.display = 'flex';
+    projectModalActionSlot.style.flexWrap = 'wrap';
+    projectModalActionSlot.style.alignItems = 'center';
+    projectModalActionSlot.style.gap = '10px';
+
     if (item.url) {
       const link = document.createElement('a');
       link.className = 'project-modal-cta';
       link.href = item.url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = item.url.includes('github.com') ? 'View on GitHub ↗' : 'Visit Live Site ↗';
+      link.textContent = item.linkLabel || (item.url.includes('github.com') ? 'View on GitHub ↗' : 'Visit Live Site ↗');
       projectModalActionSlot.appendChild(link);
-    } else {
+    }
+
+    if (item.secondaryUrl) {
+      const secLink = document.createElement('a');
+      secLink.className = 'project-modal-cta';
+      secLink.style.background = 'transparent';
+      secLink.style.color = '#253241';
+      secLink.href = item.secondaryUrl;
+      secLink.target = '_blank';
+      secLink.rel = 'noopener noreferrer';
+      secLink.textContent = item.secondaryLabel || 'Compare ↗';
+      projectModalActionSlot.appendChild(secLink);
+    }
+
+    if (item.note || !item.url) {
       const note = document.createElement('span');
-      note.className = 'project-modal-local-note';
-      note.textContent = 'Verified Local Build · Private Archive';
+      note.className = item.url ? 'project-modal-esc-hint' : 'project-modal-local-note';
+      if (item.url) {
+        note.style.textTransform = 'none';
+        note.style.letterSpacing = '0.01em';
+        note.style.fontSize = '12px';
+        note.style.color = 'rgba(37, 50, 65, 0.72)';
+        note.style.flexBasis = '100%';
+      }
+      note.textContent = item.note || 'Local archive · revisit-ready';
       projectModalActionSlot.appendChild(note);
     }
 
