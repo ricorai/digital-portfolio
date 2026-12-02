@@ -457,6 +457,7 @@
   const toolsWheelSvg = document.getElementById('toolsWheelSvg');
   const toolsWedgesLayer = document.getElementById('toolsWedgesLayer');
   const toolsActiveDiamond = document.getElementById('toolsActiveDiamond');
+  const toolsPentagonCap = document.getElementById('toolsPentagonCap');
   const toolsHubCat = document.getElementById('toolsHubCat');
   const toolsHubTitle = document.getElementById('toolsHubTitle');
   const toolsHubDesc = document.getElementById('toolsHubDesc');
@@ -535,32 +536,12 @@
     }
 
     const WEDGE_D = buildWedgePath(R_INNER, R_OUTER, (STEP_DEG - GAP_DEG) / 2, CORNER_R);
-    const DIAMOND_PTS = [
-      [0, -9.5],
-      [8, 0],
-      [0, 9.5],
-      [0, 9.5],
-      [-8, 0]
-    ];
-    const PENTAGON_HALF_W = 4.8;
-    const PENTAGON_TOP_Y = -10;
-    const PENTAGON_SHOULDER_Y = -5;
-    const PENTAGON_BOTTOM_Y = 58;
-    const PENTAGON_PTS = [
-      [0, PENTAGON_TOP_Y],
-      [PENTAGON_HALF_W, PENTAGON_SHOULDER_Y],
-      [PENTAGON_HALF_W, PENTAGON_BOTTOM_Y],
-      [-PENTAGON_HALF_W, PENTAGON_BOTTOM_Y],
-      [-PENTAGON_HALF_W, PENTAGON_SHOULDER_Y]
-    ];
     const pool = [];
     let runwayStep = 0;
     let activeIdx = 0;
     let ghostRevealed = false;
     let smoothFocus = 0;
     let smoothMarkerDeg = 0;
-    let smoothMorph = 0;
-    let lastRenderedMorph = -1;
     let wheelAccum = 0;
     let lastWheelTs = 0;
     const NOTCH_PX = 85;
@@ -598,7 +579,6 @@
         if (immediate || reduced.matches) {
           smoothFocus = activeIdx;
           smoothMarkerDeg = activeIdx * STEP_DEG;
-          smoothMorph = ghostRevealed ? 1 : 0;
         }
         if (idxChanged || immediate) updateHub();
         kickWheel();
@@ -735,28 +715,10 @@
 
       const diamondR = R_OUTER + POP_OUT + 18;
       const rad = ((smoothMarkerDeg - 90) * Math.PI) / 180;
-      toolsActiveDiamond.setAttribute(
-        'transform',
-        `translate(${(diamondR * Math.cos(rad)).toFixed(2)}, ${(diamondR * Math.sin(rad)).toFixed(2)})`
-      );
-
-      const targetMorph = ghostRevealed ? 1 : 0;
-      const morphDiff = targetMorph - smoothMorph;
-      if (Math.abs(morphDiff) < 0.005 || reduced.matches) {
-        smoothMorph = targetMorph;
-      } else {
-        smoothMorph += morphDiff * 0.24;
-        moving = true;
-      }
-      if (Math.abs(smoothMorph - lastRenderedMorph) > 0.001) {
-        lastRenderedMorph = smoothMorph;
-        const ptsStr = DIAMOND_PTS.map((dp, idx) => {
-          const pp = PENTAGON_PTS[idx];
-          const x = dp[0] + (pp[0] - dp[0]) * smoothMorph;
-          const y = dp[1] + (pp[1] - dp[1]) * smoothMorph;
-          return `${x.toFixed(2)},${y.toFixed(2)}`;
-        }).join(' ');
-        toolsActiveDiamond.setAttribute('points', ptsStr);
+      const markerTransform = `translate(${(diamondR * Math.cos(rad)).toFixed(2)}, ${(diamondR * Math.sin(rad)).toFixed(2)})`;
+      toolsActiveDiamond.setAttribute('transform', markerTransform);
+      if (toolsPentagonCap) {
+        toolsPentagonCap.setAttribute('transform', markerTransform);
       }
 
       if (moving) {
@@ -1442,14 +1404,26 @@
       const L = trailState.totalLen;
       const runwayEndY = getToolsRunwayEndY();
       const trailParked = window.scrollY >= runwayEndY - 3;
+      const ghostFlag = window.__toolsWheel ? window.__toolsWheel.isGhostRevealed() : true;
+      const ghostVisible = Boolean(trailState.ghostVisible) && trailParked && (ghostFlag || window.scrollY > runwayEndY + 2);
+
       if (projectsTrailGhost) {
-        const ghostFlag = window.__toolsWheel ? window.__toolsWheel.isGhostRevealed() : true;
-        const ghostVisible = Boolean(trailState.ghostVisible) && trailParked && (ghostFlag || window.scrollY > runwayEndY + 2);
         if (!trailParked) {
           projectsTrailGhost.classList.remove('is-ghost-visible', 'is-ghost-parked');
         } else {
           projectsTrailGhost.classList.add('is-ghost-parked');
           projectsTrailGhost.classList.toggle('is-ghost-visible', ghostVisible);
+        }
+      }
+      if (toolsPentagonCap && toolsActiveDiamond) {
+        if (!trailParked) {
+          toolsPentagonCap.classList.remove('is-cap-visible', 'is-marker-parked');
+          toolsActiveDiamond.classList.remove('is-cap-faded', 'is-marker-parked');
+        } else {
+          toolsPentagonCap.classList.add('is-marker-parked');
+          toolsPentagonCap.classList.toggle('is-cap-visible', ghostVisible);
+          toolsActiveDiamond.classList.add('is-marker-parked');
+          toolsActiveDiamond.classList.toggle('is-cap-faded', ghostVisible);
         }
       }
       if (L <= 0) return;
@@ -1458,21 +1432,15 @@
 
       if (!trailState.unlocked) {
         projectsTrailMaskPath.style.strokeDashoffset = L.toFixed(2);
-        if (!trailParked) {
-          projectsTrailActive.classList.remove('is-active-visible', 'is-active-parked');
-        } else {
-          projectsTrailActive.classList.add('is-active-parked');
-          projectsTrailActive.classList.remove('is-active-visible');
-        }
+        projectsTrailActive.classList.remove('is-active-visible');
         projItems.forEach((btn) => btn.classList.remove('is-lit'));
         if (projectsTrailEnd) projectsTrailEnd.classList.remove('is-lit');
         return;
       }
 
       const drawnLen = lenAtY(tipY);
-      const activeVisible = drawnLen > 0.5;
+      const activeVisible = window.scrollY > runwayEndY + 1 && drawnLen > 0.1;
       projectsTrailMaskPath.style.strokeDashoffset = Math.max(0, L - drawnLen).toFixed(2);
-      projectsTrailActive.classList.add('is-active-parked');
       projectsTrailActive.classList.toggle('is-active-visible', activeVisible);
 
       for (let i = 0; i < projItems.length; i++) {

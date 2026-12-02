@@ -1054,7 +1054,32 @@ section.deck-slide.deck-slide--tools,
 .tools-active-diamond {
   fill: #253241;
   pointer-events: none;
+  opacity: 1;
+  transition: none;
   filter: drop-shadow(0 2px 4px rgba(37, 50, 65, 0.16));
+}
+
+.tools-active-diamond.is-marker-parked {
+  transition: opacity 0.30s ease;
+}
+
+.tools-active-diamond.is-cap-faded {
+  opacity: 0;
+}
+
+.tools-pentagon-cap {
+  fill: #253241;
+  pointer-events: none;
+  opacity: 0;
+  transition: none;
+}
+
+.tools-pentagon-cap.is-marker-parked {
+  transition: opacity 0.30s ease;
+}
+
+.tools-pentagon-cap.is-cap-visible {
+  opacity: 1;
 }
 
 .tools-hub {
@@ -1190,7 +1215,7 @@ section.deck-slide.deck-slide--projects,
 }
 #projectsTrailGhost.is-ghost-parked,
 .projects-trail-ghost.is-ghost-parked {
-  transition: opacity 0.34s ease, filter 0.34s ease;
+  transition: opacity 0.30s ease, filter 0.30s ease;
 }
 #projectsTrailGhost.is-ghost-visible,
 .projects-trail-ghost.is-ghost-visible {
@@ -1202,16 +1227,12 @@ section.deck-slide.deck-slide--projects,
 .projects-trail-active {
   fill: #253241;
   stroke: none;
-  opacity: 0;
-  transition: none;
-}
-#projectsTrailActive.is-active-parked,
-.projects-trail-active.is-active-parked {
-  transition: opacity 0.18s ease;
+  opacity: 1;
+  visibility: hidden;
 }
 #projectsTrailActive.is-active-visible,
 .projects-trail-active.is-active-visible {
-  opacity: 1;
+  visibility: visible;
 }
 
 .projects-list {
@@ -1690,6 +1711,8 @@ section.deck-slide.deck-slide--projects,
   .orb-dot,
   .orb-tip,
   .social-link,
+  .tools-active-diamond,
+  .tools-pentagon-cap,
   .projects-trail-ghost,
   .projects-trail-active {
     transition: none;
