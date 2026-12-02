@@ -942,6 +942,7 @@ section.deck-slide.deck-slide--exp,
    ========================================================================== */
 section.deck-slide.deck-slide--tools,
 .deck-slide--tools {
+  z-index: 2;
   height: auto;
   min-height: 100dvh;
   overflow-y: visible;
@@ -1055,31 +1056,7 @@ section.deck-slide.deck-slide--tools,
   fill: #253241;
   pointer-events: none;
   opacity: 1;
-  transition: none;
   filter: drop-shadow(0 2px 4px rgba(37, 50, 65, 0.16));
-}
-
-.tools-active-diamond.is-marker-parked {
-  transition: opacity 0.30s ease;
-}
-
-.tools-active-diamond.is-cap-faded {
-  opacity: 0;
-}
-
-.tools-pentagon-cap {
-  fill: #253241;
-  pointer-events: none;
-  opacity: 0;
-  transition: none;
-}
-
-.tools-pentagon-cap.is-marker-parked {
-  transition: opacity 0.30s ease;
-}
-
-.tools-pentagon-cap.is-cap-visible {
-  opacity: 1;
 }
 
 .tools-hub {
@@ -1179,6 +1156,7 @@ section.deck-slide.deck-slide--tools,
 
 section.deck-slide.deck-slide--projects,
 .deck-slide--projects {
+  z-index: 1;
   height: auto;
   min-height: 255dvh;
   overflow: visible;
@@ -1215,7 +1193,7 @@ section.deck-slide.deck-slide--projects,
 }
 #projectsTrailGhost.is-ghost-parked,
 .projects-trail-ghost.is-ghost-parked {
-  transition: opacity 0.30s ease, filter 0.30s ease;
+  transition: opacity 0.32s ease, filter 0.32s ease;
 }
 #projectsTrailGhost.is-ghost-visible,
 .projects-trail-ghost.is-ghost-visible {
@@ -1712,7 +1690,6 @@ section.deck-slide.deck-slide--projects,
   .orb-tip,
   .social-link,
   .tools-active-diamond,
-  .tools-pentagon-cap,
   .projects-trail-ghost,
   .projects-trail-active {
     transition: none;

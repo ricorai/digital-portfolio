@@ -457,7 +457,6 @@
   const toolsWheelSvg = document.getElementById('toolsWheelSvg');
   const toolsWedgesLayer = document.getElementById('toolsWedgesLayer');
   const toolsActiveDiamond = document.getElementById('toolsActiveDiamond');
-  const toolsPentagonCap = document.getElementById('toolsPentagonCap');
   const toolsHubCat = document.getElementById('toolsHubCat');
   const toolsHubTitle = document.getElementById('toolsHubTitle');
   const toolsHubDesc = document.getElementById('toolsHubDesc');
@@ -717,9 +716,6 @@
       const rad = ((smoothMarkerDeg - 90) * Math.PI) / 180;
       const markerTransform = `translate(${(diamondR * Math.cos(rad)).toFixed(2)}, ${(diamondR * Math.sin(rad)).toFixed(2)})`;
       toolsActiveDiamond.setAttribute('transform', markerTransform);
-      if (toolsPentagonCap) {
-        toolsPentagonCap.setAttribute('transform', markerTransform);
-      }
 
       if (moving) {
         wheelRaf = requestAnimationFrame(renderWheel);
@@ -1099,7 +1095,7 @@
       return d.join(' ');
     }
 
-    // Exact flat-bottom-center coordinates of #toolsActiveDiamond's 16/16 elongated pentagon when #slide-04 is unpinned at bottom of #toolsRunway
+    // Exact center coordinates of #toolsActiveDiamond at 3 o'clock (16/16) when #slide-04 is unpinned at bottom of #toolsRunway
     function getUnpinnedDiamondVertexInStage(stageRect) {
       const toolsStageEl = toolsRunway ? toolsRunway.querySelector('.tools-stage') : null;
       if (toolsRunway && toolsStageEl && toolsWheelSvg) {
@@ -1111,20 +1107,20 @@
           ? new DOMMatrixReadOnly(shellTransform).m42
           : 0;
 
-        // At 16/16 (activeIdx === 15), diamondR = 348 at 3 o'clock (348, 0), pentagon flat bottom at (348, +58) in viewBox -400..400
+        // At 16/16 (activeIdx === 15), diamondR = 348 at 3 o'clock (348, 0) in viewBox -400..400
         const dxViewport = svgRect.left + ((348 + 400) / 800) * svgRect.width;
         const svgOffsetInStage = (svgRect.top - shellTransformY) - toolsStageRect.top;
         const unpinnedStageTop = runwayRect.bottom - toolsStageRect.height;
-        const dyViewport = unpinnedStageTop + svgOffsetInStage + ((58 + 400) / 800) * svgRect.height;
-        const startHalfW = (4.8 / 800) * svgRect.width;
+        const dyViewport = unpinnedStageTop + svgOffsetInStage + ((0 + 400) / 800) * svgRect.height;
+        const startHalfW = (5.5 / 800) * svgRect.width;
 
         return {
           dx: dxViewport - stageRect.left,
-          dy: dyViewport - stageRect.top - 1,
+          dy: dyViewport - stageRect.top,
           startHalfW
         };
       }
-      return { dx: stageRect.width * 0.72, dy: -24, startHalfW: window.innerWidth <= 820 ? 2.6 : 4.5 };
+      return { dx: stageRect.width * 0.72, dy: -24, startHalfW: window.innerWidth <= 820 ? 3.2 : 5.5 };
     }
 
     function smoothstep(edge0, edge1, x) {
@@ -1132,11 +1128,11 @@
       return t * t * (3 - 2 * t);
     }
 
-    function buildCalligraphicRibbonPath(centerPathEl, isMobile, startHalfW) {
+    function buildCalligraphicRibbonPath(centerPathEl, isMobile, startHalfW, dropLen = 68) {
       const L = centerPathEl.getTotalLength();
       if (!(L > 1)) return '';
 
-      const N = 190;
+      const N = 220;
       const ds = L / N;
       const pts = new Array(N + 1);
       for (let i = 0; i <= N; i++) {
@@ -1155,10 +1151,12 @@
 
       const leftPts = new Array(N + 1);
       const rightPts = new Array(N + 1);
-      const wMin = isMobile ? 0.9 : 1.05;
-      const wMax = isMobile ? 2.2 : 3.95;
-      const wStart = startHalfW > 0 ? startHalfW : (isMobile ? 2.6 : 4.5);
+      const wMin = isMobile ? 1.0 : 1.2;
+      const wMax = isMobile ? 2.4 : 3.8;
+      const wStart = startHalfW > 0 ? startHalfW : (isMobile ? 3.2 : 5.5);
       const wEnd = isMobile ? 0.75 : 0.8;
+      const holdEnd = dropLen * 0.85;
+      const taperEnd = dropLen + 110;
 
       for (let i = 0; i <= N; i++) {
         const { tx, ty } = tangents[i];
@@ -1170,8 +1168,10 @@
         const vertBias = Math.pow(Math.abs(ty), 1.4);
         let w = wMin + (wMax - wMin) * vertBias;
 
-        if (s < 85) {
-          w = wStart + (w - wStart) * smoothstep(0, 85, s);
+        if (s <= holdEnd) {
+          w = wStart;
+        } else if (s < taperEnd) {
+          w = wStart + (w - wStart) * smoothstep(holdEnd, taperEnd, s);
         }
         if (t > 0.92) {
           const endEase = 1 - smoothstep(0.92, 1.0, t);
@@ -1260,9 +1260,7 @@
 
       const firstRowY = projTriggerY[0];
       const lastRowY = projTriggerY[projTriggerY.length - 1];
-      const dropLen = isMobile
-        ? Math.max(36, Math.min(72, (firstRowY - dy) * 0.25))
-        : Math.max(44, Math.min(82, (boxes[0].top - dy) * 0.36));
+      const dropLen = Math.min(68, Math.max(36, (firstRowY - dy) * 0.36));
       const y1 = dy + dropLen;
 
       let curveD = '';
@@ -1333,7 +1331,7 @@
       const centerD = `M ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
       projectsTrailMaskPath.setAttribute('d', centerD);
 
-      const ribbonD = buildCalligraphicRibbonPath(projectsTrailMaskPath, isMobile, startHalfW);
+      const ribbonD = buildCalligraphicRibbonPath(projectsTrailMaskPath, isMobile, startHalfW, dropLen);
       projectsTrailGhost.setAttribute('d', ribbonD);
       projectsTrailActive.setAttribute('d', ribbonD);
 
@@ -1413,17 +1411,6 @@
         } else {
           projectsTrailGhost.classList.add('is-ghost-parked');
           projectsTrailGhost.classList.toggle('is-ghost-visible', ghostVisible);
-        }
-      }
-      if (toolsPentagonCap && toolsActiveDiamond) {
-        if (!trailParked) {
-          toolsPentagonCap.classList.remove('is-cap-visible', 'is-marker-parked');
-          toolsActiveDiamond.classList.remove('is-cap-faded', 'is-marker-parked');
-        } else {
-          toolsPentagonCap.classList.add('is-marker-parked');
-          toolsPentagonCap.classList.toggle('is-cap-visible', ghostVisible);
-          toolsActiveDiamond.classList.add('is-marker-parked');
-          toolsActiveDiamond.classList.toggle('is-cap-faded', ghostVisible);
         }
       }
       if (L <= 0) return;
