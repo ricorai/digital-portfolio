@@ -215,24 +215,21 @@ section.deck-slide.deck-slide--projects,
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 265px;
+  max-width: 280px;
   min-width: 0;
   transition: transform 220ms var(--ease-out);
 }
 
-.proj-proof {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-  color: var(--ink-primary);
-  margin-bottom: 3px;
-}
-
-.proj-proof-sep {
-  color: rgba(37, 50, 65, 0.42);
-  font-weight: 500;
-  margin: 0 2px;
+.proj-title-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 3px;
+  max-width: 100%;
+  padding-bottom: 3px;
+  margin-bottom: 5px;
+  border-bottom: 1px solid rgba(37, 50, 65, 0.28);
 }
 
 .proj-title {
@@ -242,12 +239,52 @@ section.deck-slide.deck-slide--projects,
   text-transform: uppercase;
   line-height: 1.25;
   color: var(--ink-primary);
-  margin-bottom: 7px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid rgba(37, 50, 65, 0.28);
   display: inline-flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 5px;
+}
+
+.proj-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4.5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.proj-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  transform: translateY(-0.5px);
+}
+
+.proj-status--built { color: #2E7D52; }
+.proj-status--wip { color: #C86A1B; }
+.proj-status--paused { color: #B8423E; }
+.proj-status--archived { color: #767E87; }
+
+.proj-meta {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: rgba(37, 50, 65, 0.72);
+  margin-bottom: 5px;
+}
+
+.proj-meta-sep {
+  color: rgba(37, 50, 65, 0.38);
+  font-weight: 500;
+  margin: 0 2px;
 }
 
 .proj-arrow {
@@ -331,6 +368,13 @@ section.deck-slide.deck-slide--projects,
   margin: 0 0 6px;
 }
 
+.project-modal-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+
 .project-modal-title {
   font-family: var(--font-serif);
   font-size: clamp(30px, 4vw, 40px);
@@ -338,6 +382,11 @@ section.deck-slide.deck-slide--projects,
   line-height: 1.04;
   color: #253241;
   margin: 0;
+}
+
+.project-modal-status {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
 }
 
 .project-modal-close {

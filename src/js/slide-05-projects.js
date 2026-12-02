@@ -1,4 +1,4 @@
-import { PROJECTS } from '../data/projects.js?v=16';
+import { PROJECTS } from '../data/projects.js?v=17';
 
 export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, getToolsRunwayEndY } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -18,6 +18,7 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
   const projectModalClose = document.getElementById('projectModalClose');
   const projectModalKicker = document.getElementById('projectModalKicker');
   const projectModalTitle = document.getElementById('projectModalTitle');
+  const projectModalStatus = document.getElementById('projectModalStatus');
   const projectModalCategory = document.getElementById('projectModalCategory');
   const projectModalTimeline = document.getElementById('projectModalTimeline');
   const projectModalProof = document.getElementById('projectModalProof');
@@ -80,16 +81,22 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
       row.className = `proj-row ${isOddItem ? 'proj-row--right' : 'proj-row--left'}`;
       row.setAttribute('data-idx', String(idx));
 
+      const statusKey = (item.status || 'BUILT').toLowerCase();
+      const metaHtml = item.meta.replace(/\s\/\s/g, ' <span class="proj-meta-sep" aria-hidden="true">/</span> ');
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'proj-item';
       btn.setAttribute('data-project-num', item.num);
-      btn.setAttribute('aria-label', `${item.title} / ${item.category} / Open case study`);
+      btn.setAttribute('aria-label', `${item.title} / ${item.status} / ${item.category} / Open case study`);
       btn.innerHTML =
         `<span class="proj-num">${item.num}</span>` +
         `<span class="proj-body">` +
-          `<span class="proj-proof">${item.proof.replace(/\s\/\s/g, ' <span class="proj-proof-sep" aria-hidden="true">/</span> ')}</span>` +
-          `<span class="proj-title">${item.title}<span class="proj-arrow" aria-hidden="true">&#8599;</span></span>` +
+          `<span class="proj-title-row">` +
+            `<span class="proj-title">${item.title}<span class="proj-arrow" aria-hidden="true">&#8599;</span></span>` +
+            `<span class="proj-status proj-status--${statusKey}"><span class="proj-status-dot" aria-hidden="true"></span>${item.status}</span>` +
+          `</span>` +
+          `<span class="proj-meta">${metaHtml}</span>` +
           `<span class="proj-impact">${item.impact}</span>` +
         `</span>`;
 
@@ -608,11 +615,16 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
   // Accessible Case Drawer Modal
   function openProjectModal(item) {
     if (!projectModal) return;
+    const statusKey = (item.status || 'BUILT').toLowerCase();
     projectModalKicker.textContent = `PROJECT ${item.num} / ${item.category}`;
     projectModalTitle.textContent = item.title;
+    if (projectModalStatus) {
+      projectModalStatus.className = `proj-status proj-status--${statusKey} project-modal-status`;
+      projectModalStatus.innerHTML = `<span class="proj-status-dot" aria-hidden="true"></span>${item.status}`;
+    }
     projectModalCategory.textContent = item.category;
     projectModalTimeline.textContent = item.date;
-    projectModalProof.textContent = item.proof;
+    projectModalProof.textContent = item.metrics || item.meta;
     projectModalProblem.textContent = item.problem;
     projectModalBuilt.textContent = item.built;
     projectModalOutcome.textContent = item.outcome;

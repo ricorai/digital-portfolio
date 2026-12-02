@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="src/css/slide-02-cards.css?v=11" />
   <link rel="stylesheet" href="src/css/slide-03-experience.css?v=14" />
   <link rel="stylesheet" href="src/css/slide-04-tools.css?v=14" />
-  <link rel="stylesheet" href="src/css/slide-05-projects.css?v=16" />
+  <link rel="stylesheet" href="src/css/slide-05-projects.css?v=17" />
 </head>
 <body>
   <!-- Fixed Persistent Single-Row Header -->
@@ -339,7 +339,10 @@
       <div class="project-modal-header">
         <div>
           <p id="projectModalKicker" class="project-modal-kicker"></p>
-          <h3 id="projectModalTitle" class="project-modal-title"></h3>
+          <div class="project-modal-title-row">
+            <h3 id="projectModalTitle" class="project-modal-title"></h3>
+            <span id="projectModalStatus" class="proj-status"></span>
+          </div>
         </div>
         <button id="projectModalClose" class="project-modal-close" type="button" aria-label="Close case study">&times;</button>
       </div>
@@ -354,7 +357,7 @@
           <div id="projectModalTimeline" class="project-modal-fact-val"></div>
         </div>
         <div class="project-modal-fact">
-          <div class="project-modal-fact-label">Proof Metric</div>
+          <div class="project-modal-fact-label">Time &amp; Size</div>
           <div id="projectModalProof" class="project-modal-fact-val"></div>
         </div>
       </div>
@@ -381,6 +384,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/js/main.js?v=16"></script>
+  <script type="module" src="src/js/main.js?v=17"></script>
 </body>
 </html>
