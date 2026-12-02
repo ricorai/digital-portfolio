@@ -16,7 +16,7 @@ section.deck-slide.deck-slide--tools,
 
 .tools-intro {
   width: 100%;
-  padding: clamp(148px, 22.6vh, 212px) clamp(24px, 5vw, 84px) clamp(4px, 0.8vh, 10px);
+  padding: clamp(88px, 11vh, 114px) clamp(24px, 5vw, 84px) clamp(4px, 0.8vh, 10px);
   display: flex;
   justify-content: center;
 }
