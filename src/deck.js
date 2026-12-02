@@ -535,12 +535,32 @@
     }
 
     const WEDGE_D = buildWedgePath(R_INNER, R_OUTER, (STEP_DEG - GAP_DEG) / 2, CORNER_R);
+    const DIAMOND_PTS = [
+      [0, -9.5],
+      [8, 0],
+      [0, 9.5],
+      [0, 9.5],
+      [-8, 0]
+    ];
+    const PENTAGON_HALF_W = 4.8;
+    const PENTAGON_TOP_Y = -10;
+    const PENTAGON_SHOULDER_Y = -5;
+    const PENTAGON_BOTTOM_Y = 58;
+    const PENTAGON_PTS = [
+      [0, PENTAGON_TOP_Y],
+      [PENTAGON_HALF_W, PENTAGON_SHOULDER_Y],
+      [PENTAGON_HALF_W, PENTAGON_BOTTOM_Y],
+      [-PENTAGON_HALF_W, PENTAGON_BOTTOM_Y],
+      [-PENTAGON_HALF_W, PENTAGON_SHOULDER_Y]
+    ];
     const pool = [];
     let runwayStep = 0;
     let activeIdx = 0;
     let ghostRevealed = false;
     let smoothFocus = 0;
     let smoothMarkerDeg = 0;
+    let smoothMorph = 0;
+    let lastRenderedMorph = -1;
     let wheelAccum = 0;
     let lastWheelTs = 0;
     const NOTCH_PX = 85;
@@ -578,6 +598,7 @@
         if (immediate || reduced.matches) {
           smoothFocus = activeIdx;
           smoothMarkerDeg = activeIdx * STEP_DEG;
+          smoothMorph = activeIdx === TOOLS.length - 1 ? 1 : 0;
         }
         updateHub();
         kickWheel();
@@ -718,6 +739,25 @@
         'transform',
         `translate(${(diamondR * Math.cos(rad)).toFixed(2)}, ${(diamondR * Math.sin(rad)).toFixed(2)})`
       );
+
+      const targetMorph = activeIdx === TOOLS.length - 1 ? 1 : 0;
+      const morphDiff = targetMorph - smoothMorph;
+      if (Math.abs(morphDiff) < 0.005 || reduced.matches) {
+        smoothMorph = targetMorph;
+      } else {
+        smoothMorph += morphDiff * 0.24;
+        moving = true;
+      }
+      if (Math.abs(smoothMorph - lastRenderedMorph) > 0.001) {
+        lastRenderedMorph = smoothMorph;
+        const ptsStr = DIAMOND_PTS.map((dp, idx) => {
+          const pp = PENTAGON_PTS[idx];
+          const x = dp[0] + (pp[0] - dp[0]) * smoothMorph;
+          const y = dp[1] + (pp[1] - dp[1]) * smoothMorph;
+          return `${x.toFixed(2)},${y.toFixed(2)}`;
+        }).join(' ');
+        toolsActiveDiamond.setAttribute('points', ptsStr);
+      }
 
       if (moving) {
         wheelRaf = requestAnimationFrame(renderWheel);
@@ -1119,7 +1159,7 @@
       return d.join(' ');
     }
 
-    // Exact bottom-vertex coordinates of #toolsActiveDiamond when #slide-04 is unpinned at bottom of #toolsRunway
+    // Exact flat-bottom-center coordinates of #toolsActiveDiamond's 16/16 elongated pentagon when #slide-04 is unpinned at bottom of #toolsRunway
     function getUnpinnedDiamondVertexInStage(stageRect) {
       const toolsStageEl = toolsRunway ? toolsRunway.querySelector('.tools-stage') : null;
       if (toolsRunway && toolsStageEl && toolsWheelSvg) {
@@ -1131,18 +1171,20 @@
           ? new DOMMatrixReadOnly(shellTransform).m42
           : 0;
 
-        // At 16/16 (activeIdx === 15), diamondR = 348 at 3 o'clock (348, 0), lower tip at (348, +9.5) in viewBox -400..400
+        // At 16/16 (activeIdx === 15), diamondR = 348 at 3 o'clock (348, 0), pentagon flat bottom at (348, +58) in viewBox -400..400
         const dxViewport = svgRect.left + ((348 + 400) / 800) * svgRect.width;
         const svgOffsetInStage = (svgRect.top - shellTransformY) - toolsStageRect.top;
         const unpinnedStageTop = runwayRect.bottom - toolsStageRect.height;
-        const dyViewport = unpinnedStageTop + svgOffsetInStage + ((9.5 + 400) / 800) * svgRect.height;
+        const dyViewport = unpinnedStageTop + svgOffsetInStage + ((58 + 400) / 800) * svgRect.height;
+        const startHalfW = (4.8 / 800) * svgRect.width;
 
         return {
           dx: dxViewport - stageRect.left,
-          dy: dyViewport - stageRect.top - 1
+          dy: dyViewport - stageRect.top - 1,
+          startHalfW
         };
       }
-      return { dx: stageRect.width * 0.72, dy: -24 };
+      return { dx: stageRect.width * 0.72, dy: -24, startHalfW: window.innerWidth <= 820 ? 2.6 : 4.5 };
     }
 
     function smoothstep(edge0, edge1, x) {
@@ -1150,7 +1192,7 @@
       return t * t * (3 - 2 * t);
     }
 
-    function buildCalligraphicRibbonPath(centerPathEl, isMobile) {
+    function buildCalligraphicRibbonPath(centerPathEl, isMobile, startHalfW) {
       const L = centerPathEl.getTotalLength();
       if (!(L > 1)) return '';
 
@@ -1175,7 +1217,7 @@
       const rightPts = new Array(N + 1);
       const wMin = isMobile ? 0.9 : 1.05;
       const wMax = isMobile ? 2.2 : 3.95;
-      const wStart = isMobile ? 0.55 : 0.6;
+      const wStart = startHalfW > 0 ? startHalfW : (isMobile ? 2.6 : 4.5);
       const wEnd = isMobile ? 0.75 : 0.8;
 
       for (let i = 0; i <= N; i++) {
@@ -1188,8 +1230,8 @@
         const vertBias = Math.pow(Math.abs(ty), 1.4);
         let w = wMin + (wMax - wMin) * vertBias;
 
-        if (s < 52) {
-          w = wStart + (w - wStart) * smoothstep(0, 52, s);
+        if (s < 85) {
+          w = wStart + (w - wStart) * smoothstep(0, 85, s);
         }
         if (t > 0.92) {
           const endEase = 1 - smoothstep(0.92, 1.0, t);
@@ -1251,7 +1293,7 @@
       projectsTrailSvg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
       projectsTrailSvg.setAttribute('width', String(stageW));
       projectsTrailSvg.setAttribute('height', String(stageH));
-      const { dx, dy } = getUnpinnedDiamondVertexInStage(stageRect);
+      const { dx, dy, startHalfW } = getUnpinnedDiamondVertexInStage(stageRect);
 
       if (projectsTrailMask) {
         const maskY = Math.floor(Math.min(-800, dy - 160));
@@ -1352,7 +1394,7 @@
       const centerD = `M ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
       projectsTrailMaskPath.setAttribute('d', centerD);
 
-      const ribbonD = buildCalligraphicRibbonPath(projectsTrailMaskPath, isMobile);
+      const ribbonD = buildCalligraphicRibbonPath(projectsTrailMaskPath, isMobile, startHalfW);
       projectsTrailGhost.setAttribute('d', ribbonD);
       projectsTrailActive.setAttribute('d', ribbonD);
 
@@ -1420,11 +1462,17 @@
 
     function renderTrailAtY(tipY) {
       const L = trailState.totalLen;
+      const runwayEndY = getToolsRunwayEndY();
+      const trailParked = window.scrollY >= runwayEndY - 3;
       if (projectsTrailGhost) {
-        const runwayEndY = getToolsRunwayEndY();
         const ghostFlag = window.__toolsWheel ? window.__toolsWheel.isGhostRevealed() : true;
-        const ghostVisible = Boolean(trailState.ghostVisible) && window.scrollY >= runwayEndY - 3 && (ghostFlag || window.scrollY > runwayEndY + 2);
-        projectsTrailGhost.classList.toggle('is-ghost-visible', ghostVisible);
+        const ghostVisible = Boolean(trailState.ghostVisible) && trailParked && (ghostFlag || window.scrollY > runwayEndY + 2);
+        if (!trailParked) {
+          projectsTrailGhost.classList.remove('is-ghost-visible', 'is-ghost-parked');
+        } else {
+          projectsTrailGhost.classList.add('is-ghost-parked');
+          projectsTrailGhost.classList.toggle('is-ghost-visible', ghostVisible);
+        }
       }
       if (L <= 0) return;
 
@@ -1432,7 +1480,12 @@
 
       if (!trailState.unlocked) {
         projectsTrailMaskPath.style.strokeDashoffset = L.toFixed(2);
-        projectsTrailActive.classList.remove('is-active-visible');
+        if (!trailParked) {
+          projectsTrailActive.classList.remove('is-active-visible', 'is-active-parked');
+        } else {
+          projectsTrailActive.classList.add('is-active-parked');
+          projectsTrailActive.classList.remove('is-active-visible');
+        }
         projItems.forEach((btn) => btn.classList.remove('is-lit'));
         return;
       }
@@ -1440,6 +1493,7 @@
       const drawnLen = lenAtY(tipY);
       const activeVisible = drawnLen > 0.5;
       projectsTrailMaskPath.style.strokeDashoffset = Math.max(0, L - drawnLen).toFixed(2);
+      projectsTrailActive.classList.add('is-active-parked');
       projectsTrailActive.classList.toggle('is-active-visible', activeVisible);
 
       for (let i = 0; i < projItems.length; i++) {

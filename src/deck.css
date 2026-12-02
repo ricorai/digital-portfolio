@@ -1186,6 +1186,10 @@ section.deck-slide.deck-slide--projects,
   stroke: none;
   opacity: 0;
   filter: blur(4px);
+  transition: none;
+}
+#projectsTrailGhost.is-ghost-parked,
+.projects-trail-ghost.is-ghost-parked {
   transition: opacity 0.34s ease, filter 0.34s ease;
 }
 #projectsTrailGhost.is-ghost-visible,
@@ -1199,6 +1203,10 @@ section.deck-slide.deck-slide--projects,
   fill: #253241;
   stroke: none;
   opacity: 0;
+  transition: none;
+}
+#projectsTrailActive.is-active-parked,
+.projects-trail-active.is-active-parked {
   transition: opacity 0.18s ease;
 }
 #projectsTrailActive.is-active-visible,
