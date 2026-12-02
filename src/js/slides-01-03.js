@@ -2,12 +2,28 @@ export function initSlides01To03({ reduced, coarse } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarseQuery = coarse || window.matchMedia('(pointer: coarse)');
 
-  // 3D Pillar Card click & Enter/Space flip (Slide 02)
+  // 3D Pillar Card tilt + click & Enter/Space flip (Slide 02)
+  const hoverMql = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const MAX_RX = 14;
+  const MAX_RY = 10;
+
   document.querySelectorAll('.pillar-card').forEach((card) => {
+    const tilt = card.querySelector('.card-tilt');
+
     const toggle = () => {
       const flipped = card.classList.toggle('is-flipped');
       card.setAttribute('aria-pressed', String(flipped));
     };
+
+    const resetTilt = () => {
+      if (!tilt) return;
+      tilt.classList.remove('is-tilting');
+      tilt.style.setProperty('--rx', '0deg');
+      tilt.style.setProperty('--ry', '0deg');
+      tilt.style.setProperty('--rx-num', '0');
+      tilt.style.setProperty('--ry-num', '0');
+    };
+
     card.addEventListener('click', toggle);
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -15,6 +31,29 @@ export function initSlides01To03({ reduced, coarse } = {}) {
         toggle();
       }
     });
+
+    card.addEventListener('pointermove', (e) => {
+      if (!tilt || !hoverMql.matches || reducedQuery.matches || e.pointerType === 'touch') return;
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+      const nx = px * 2 - 1;
+      const ny = py * 2 - 1;
+
+      const rx = -ny * MAX_RX;
+      const ry = nx * MAX_RY;
+
+      tilt.classList.add('is-tilting');
+      tilt.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+      tilt.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+      tilt.style.setProperty('--rx-num', rx.toFixed(2));
+      tilt.style.setProperty('--ry-num', ry.toFixed(2));
+    });
+
+    card.addEventListener('pointerleave', resetTilt);
+    card.addEventListener('pointercancel', resetTilt);
   });
 
   // Slide 01 portrait smooth RAF lerp parallax (zero edge snap, 0% idle CPU)
