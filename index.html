@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ric — Portfolio Deck</title>
+  <link rel="stylesheet" href="src/deck.css" />
+</head>
+<body>
+  <!-- Fixed Persistent Single-Row Header -->
+  <header class="site-header site-header--fixed">
+    <div class="brand-lockup">
+      <a href="#slide-01" class="brand-monogram" data-target="#slide-01" aria-label="Ric Home">R</a>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span id="kickerText" class="brand-kicker">01 / WHO I AM</span>
+    </div>
+
+    <nav aria-label="Primary">
+      <ul class="primary-nav">
+        <li><button class="nav-link is-active" type="button" data-target="#slide-01">WHO I AM</button></li>
+        <li><button class="nav-link" type="button" data-target="#slide-02">WHAT I DO</button></li>
+        <li><button class="nav-link" type="button" data-target="#slide-03">EXPERIENCE</button></li>
+        <li><button class="nav-link" type="button" data-target="#slide-04">TOOLS</button></li>
+        <li><button class="nav-link" type="button" data-target="#slide-05">PROJECTS</button></li>
+        <li><button class="nav-link" type="button" data-slide="5">DIRECTION</button></li>
+        <li><button class="nav-link" type="button" data-slide="6">CONTACT</button></li>
+        <li><button class="nav-link" type="button" data-slide="6">RESUME</button></li>
+      </ul>
+    </nav>
+
+    <div class="social-links" aria-label="Social links">
+      <a class="social-link" href="https://github.com/ricorai" target="_blank" rel="noreferrer" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
+      </a>
+      <a class="social-link" href="#linkedin" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5A1.96 1.96 0 1 0 5.25 7.42 1.96 1.96 0 0 0 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.22 8.22C14.42 8.22 13.52 9.21 13.06 9.93V8.5H9.69C9.73 9.48 9.69 19.5 9.69 19.5H13.06V13.36C13.06 13.03 13.09 12.7 13.19 12.46C13.45 11.8 14.04 11.12 15.04 11.12C16.34 11.12 17.07 12.11 17.07 13.56V19.5H20.44V13.02Z"/></svg>
+      </a>
+      <a class="social-link" href="mailto:ricryan2023@gmail.com" aria-label="Email">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- Fixed 7-Orb Vertical Page Rail -->
+  <aside id="orbRail" class="orb-rail" aria-label="Deck slides">
+    <button type="button" class="orb-btn is-active" data-index="0" data-target="#slide-01" aria-label="01 WHO I AM">
+      <span class="orb-tip">01 / WHO I AM</span><span class="orb-dot"></span>
+    </button>
+    <button type="button" class="orb-btn" data-index="1" data-target="#slide-02" aria-label="02 WHAT I DO">
+      <span class="orb-tip">02 / WHAT I DO</span><span class="orb-dot"></span>
+    </button>
+    <button type="button" class="orb-btn" data-index="2" data-target="#slide-03" aria-label="03 EXPERIENCE">
+      <span class="orb-tip">03 / EXPERIENCE</span><span class="orb-dot"></span>
+    </button>
+    <button type="button" class="orb-btn" data-index="3" data-target="#slide-04" aria-label="04 TOOLS">
+      <span class="orb-tip">04 / TOOLS</span><span class="orb-dot"></span>
+    </button>
+    <button type="button" class="orb-btn" data-index="4" data-target="#slide-05" aria-label="05 PROJECTS">
+      <span class="orb-tip">05 / PROJECTS</span><span class="orb-dot"></span>
+    </button>
+    <button type="button" class="orb-btn" data-index="5" aria-label="06 DIRECTION">
+      <span class="orb-tip">06 / DIRECTION</span><span class="orb-dot"></span>
+    </button>
+    <button type="button" class="orb-btn" data-index="6" aria-label="07 CONTACT">
+      <span class="orb-tip">07 / CONTACT</span><span class="orb-dot"></span>
+    </button>
+  </aside>
+
+  <div class="deck-wrap">
+    <!-- Previous wave canvas saved & extracted to during/bg-waves-saved.svg -->
+
+    <!-- Slide 01: WHO I AM -->
+    <section id="slide-01" class="deck-slide is-inview" data-slide="0" data-num="01" data-name="WHO I AM" aria-labelledby="hero-name">
+      <main class="hero-stage">
+        <div class="hero-copy-col">
+          <p class="hero-eyebrow reveal r2">HELLO, I'M</p>
+
+          <div class="hero-name-wrap reveal r3" id="ricLockup">
+            <h1 id="hero-name" class="hero-name">RIC</h1>
+            <svg id="ricCheckSvg" class="hero-flourish" viewBox="0 0 280 38" aria-hidden="true">
+              <path id="ricCheckFill" fill="#253241" d="M6 16 L45 27.5 Q138 14 276 2 Q139 18 46 33 Z" />
+            </svg>
+          </div>
+
+          <p class="hero-tagline reveal r4">
+            I build digital experiences and tools that make complicated work feel simpler.
+          </p>
+
+          <div class="reveal r5">
+            <button id="ctaBtn" class="cta-pill" type="button" data-target="#slide-02">
+              <span>Explore My Work</span>
+              <span class="cta-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-portrait-col reveal r3">
+          <div id="heroPortrait" class="hero-float-stage">
+            <img class="hero-portrait" src="assets/hero-portrait-float.png" alt="Portrait of Ric sitting on a floating white cube" />
+            <span class="hero-float-shadow" aria-hidden="true"></span>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- Slide 02: WHAT I DO -->
+    <section id="slide-02" class="deck-slide" data-slide="1" data-num="02" data-name="WHAT I DO" aria-labelledby="what-heading">
+      <main class="section-stage">
+        <div class="section-head-split reveal r2">
+          <h1 id="what-heading" class="section-heading">WHAT I DO</h1>
+          <p class="section-intro">I like making things clearer, easier to use, and easier to keep improving.</p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="pillar-card reveal r3" tabindex="0" role="button" aria-pressed="false">
+            <div class="pillar-inner">
+              <div class="pillar-face pillar-face--front">
+                <span class="pillar-num">01</span>
+                <div class="pillar-center">
+                  <h2 class="pillar-title">UNDERSTAND</h2>
+                  <p class="pillar-desc">I find what slows the work down and what could be clearer.</p>
+                </div>
+                <div class="pillar-foot"><span class="pillar-cue"><span class="cue-desktop">CLICK TO FLIP</span><span class="cue-mobile">TAP TO FLIP</span></span><span class="pillar-arrow" aria-hidden="true">↗</span></div>
+              </div>
+              <div class="pillar-face pillar-face--back">
+                <span class="pillar-num">01</span>
+                <div class="pillar-center">
+                  <h2 class="pillar-title">DIAGNOSE</h2>
+                  <p class="pillar-desc">Map the real bottleneck first—whether it is a messy workflow, a network drop, or a confusing screen.</p>
+                </div>
+                <div class="pillar-foot">CLICK TO FLIP BACK</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="pillar-card reveal r4" tabindex="0" role="button" aria-pressed="false">
+            <div class="pillar-inner">
+              <div class="pillar-face pillar-face--front">
+                <span class="pillar-num">02</span>
+                <div class="pillar-center">
+                  <h2 class="pillar-title">SOLVE</h2>
+                  <p class="pillar-desc">I turn ideas into useful tools that help with the work.</p>
+                </div>
+                <div class="pillar-foot"><span class="pillar-cue"><span class="cue-desktop">CLICK TO FLIP</span><span class="cue-mobile">TAP TO FLIP</span></span><span class="pillar-arrow" aria-hidden="true">↗</span></div>
+              </div>
+              <div class="pillar-face pillar-face--back">
+                <span class="pillar-num">02</span>
+                <div class="pillar-center">
+                  <h2 class="pillar-title">BUILD</h2>
+                  <p class="pillar-desc">Ship lean utilities, self-hosted services, and clean web interfaces tested on real devices.</p>
+                </div>
+                <div class="pillar-foot">CLICK TO FLIP BACK</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="pillar-card reveal r5" tabindex="0" role="button" aria-pressed="false">
+            <div class="pillar-inner">
+              <div class="pillar-face pillar-face--front">
+                <span class="pillar-num">03</span>
+                <div class="pillar-center">
+                  <h2 class="pillar-title">IMPROVE</h2>
+                  <p class="pillar-desc">I simplify the steps so the work takes less time and effort.</p>
+                </div>
+                <div class="pillar-foot"><span class="pillar-cue"><span class="cue-desktop">CLICK TO FLIP</span><span class="cue-mobile">TAP TO FLIP</span></span><span class="pillar-arrow" aria-hidden="true">↗</span></div>
+              </div>
+              <div class="pillar-face pillar-face--back">
+                <span class="pillar-num">03</span>
+                <div class="pillar-center">
+                  <h2 class="pillar-title">REFINE</h2>
+                  <p class="pillar-desc">Trim bloat, document clearly in plain English, and leave systems easy for anyone to run.</p>
+                </div>
+                <div class="pillar-foot">CLICK TO FLIP BACK</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </main>
+    </section>
+
+    <!-- Slide 03: EXPERIENCE / MY BACKGROUND -->
+    <section id="slide-03" class="deck-slide deck-slide--exp" data-slide="2" data-num="03" data-name="EXPERIENCE" aria-labelledby="exp-heading">
+      <main class="section-stage exp-stage">
+        <div class="section-head-split reveal r2">
+          <h1 id="exp-heading" class="section-heading">MY BACKGROUND</h1>
+          <p class="exp-caption">FIVE CHAPTERS · SCROLL OR CLICK TO EXPLORE</p>
+        </div>
+
+        <div id="expAccordion" class="exp-accordion">
+          <article class="exp-row" data-exp="0">
+            <button class="exp-trigger" type="button" aria-expanded="false">
+              <span class="exp-row-title">I. The Spark</span>
+              <span class="exp-row-sub">Apr 2023 to Feb 2026 — Curiosity &amp; first shortcuts</span>
+              <svg class="exp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="exp-panel" aria-hidden="true">
+              <div class="exp-panel-inner">
+                <p class="exp-story">Started using AI to journal and sort through everyday thoughts, noticing little things I wished worked better. Built my first simple spreadsheet and keyboard shortcuts to cut repetitive clicks out of daily tasks and see what small tools could solve.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="exp-row" data-exp="1">
+            <button class="exp-trigger" type="button" aria-expanded="false">
+              <span class="exp-row-title">II. Real Work</span>
+              <span class="exp-row-sub">Mar to Jun 2026 — Remote real-estate operations</span>
+              <svg class="exp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="exp-panel" aria-hidden="true">
+              <div class="exp-panel-inner">
+                <p class="exp-story">Cleared a tough hiring screen and earned a flexible generalist role, handling heavy tenured-level record cleanup (240 past deals, 97 active) right away. Used what I saw on the floor to refine my workflow and build internal helpers the team used daily.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="exp-row" data-exp="2">
+            <button class="exp-trigger" type="button" aria-expanded="false">
+              <span class="exp-row-title">III. The Reset</span>
+              <span class="exp-row-sub">Jun to Jul 2026 — Redlining, recovery &amp; steady craft</span>
+              <svg class="exp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="exp-panel" aria-hidden="true">
+              <div class="exp-panel-inner">
+                <p class="exp-story">Pushed past my physical limits trying to keep up, owned that mistake, and stepped back to heal and rebuild from the ground up. Learned that moving slower and building things healthy enough to last beats chasing perfection—and made that how I work.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="exp-row" data-exp="3">
+            <button class="exp-trigger" type="button" aria-expanded="false">
+              <span class="exp-row-title">IV. Building on My Own</span>
+              <span class="exp-row-sub">Jul to Nov 2026 — 12 custom builds &amp; a home server</span>
+              <svg class="exp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="exp-panel" aria-hidden="true">
+              <div class="exp-panel-inner">
+                <p class="exp-story">At that steadier pace, built 12 custom projects—from tiny 50–85 KB instant-open Windows tools to a legal intake app and a 58,000-message archive. Turned a 2011 laptop into a 24/7 home server running a modded game server for friends and tenant Wi-Fi.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="exp-row" data-exp="4">
+            <button class="exp-trigger" type="button" aria-expanded="false">
+              <span class="exp-row-title">V. Next Chapter</span>
+              <span class="exp-row-sub">Nov 2026 to Now — Ready to focus &amp; specialize</span>
+              <svg class="exp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="exp-panel" aria-hidden="true">
+              <div class="exp-panel-inner">
+                <p class="exp-story">Most of these builds are working proofs of concept showing what I can figure out across domains—not full production products yet, by choice. Now I'm ready to stop juggling hats alone and invest in one specialized role, growing steadily with a team.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </main>
+    </section>
+
+    <!-- Slide 04: TOOLS -->
+    <section id="slide-04" class="deck-slide deck-slide--tools" data-slide="3" data-num="04" data-name="TOOLS" aria-labelledby="tools-heading">
+      <div class="tools-intro">
+        <div class="section-head-split tools-head-center reveal r2">
+          <h2 id="tools-heading" class="section-heading">TOOLS I USE</h2>
+          <p class="exp-caption">SIXTEEN TOOLS · SCROLL TO EXPLORE</p>
+        </div>
+      </div>
+
+      <div id="toolsRunway" class="tools-runway">
+        <main class="section-stage tools-stage">
+          <div class="tools-wheel-wrap">
+            <div id="toolsWheelShell" class="tools-wheel-shell reveal r3" aria-label="Interactive spiral tool wheel">
+              <svg id="toolsWheelSvg" class="tools-wheel-svg" viewBox="-400 -400 800 800" role="listbox" aria-label="Tools I Use">
+                <g id="toolsWedgesLayer"></g>
+                <g id="toolsMarkerLayer">
+                  <polygon id="toolsActiveDiamond" class="tools-active-diamond" points="0,-9.5 8,0 0,9.5 -8,0" />
+                </g>
+              </svg>
+
+              <div class="tools-hub" aria-live="polite">
+                <div id="toolsHubCat" class="tools-hub-cat">AI OPERATIONS</div>
+                <h3 id="toolsHubTitle" class="tools-hub-title">Ryos Framework</h3>
+                <p id="toolsHubDesc" class="tools-hub-desc">Anti-hallucination rules and multi-model workflows that keep builds grounded.</p>
+                <div id="toolsHubCounter" class="tools-hub-counter">1/16</div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- Slide 05: PROJECTS (Continuous Trail + 12 Alternating Milestones) -->
+    <section id="slide-05" class="deck-slide deck-slide--projects" data-slide="4" data-num="05" data-name="PROJECTS" aria-labelledby="projects-heading">
+      <h2 id="projects-heading" class="sr-only">PROJECTS</h2>
+      <div id="projectsTrailStage" class="projects-trail-stage">
+        <svg id="projectsTrailSvg" class="projects-trail-svg" aria-hidden="true">
+          <defs>
+            <mask id="projectsTrailMask" maskUnits="userSpaceOnUse" x="-200" y="-900" width="4000" height="9000">
+              <path id="projectsTrailMaskPath" d="" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </mask>
+          </defs>
+          <path id="projectsTrailGhost" class="projects-trail-ghost" d="" />
+          <path id="projectsTrailActive" class="projects-trail-active" d="" mask="url(#projectsTrailMask)" />
+        </svg>
+        <div id="projectsList" class="projects-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Slide 05 Accessible Case Drawer Modal -->
+  <div id="projectModal" class="project-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle" aria-hidden="true">
+    <div id="projectModalDialog" class="project-modal-dialog">
+      <div class="project-modal-header">
+        <div>
+          <p id="projectModalKicker" class="project-modal-kicker"></p>
+          <h3 id="projectModalTitle" class="project-modal-title"></h3>
+        </div>
+        <button id="projectModalClose" class="project-modal-close" type="button" aria-label="Close case study">&times;</button>
+      </div>
+
+      <div class="project-modal-facts">
+        <div class="project-modal-fact">
+          <div class="project-modal-fact-label">Category</div>
+          <div id="projectModalCategory" class="project-modal-fact-val"></div>
+        </div>
+        <div class="project-modal-fact">
+          <div class="project-modal-fact-label">Timeline</div>
+          <div id="projectModalTimeline" class="project-modal-fact-val"></div>
+        </div>
+        <div class="project-modal-fact">
+          <div class="project-modal-fact-label">Proof Metric</div>
+          <div id="projectModalProof" class="project-modal-fact-val"></div>
+        </div>
+      </div>
+
+      <div class="project-modal-blocks">
+        <div>
+          <div class="project-modal-block-title">Problem</div>
+          <p id="projectModalProblem" class="project-modal-block-copy"></p>
+        </div>
+        <div>
+          <div class="project-modal-block-title">What I Built</div>
+          <p id="projectModalBuilt" class="project-modal-block-copy"></p>
+        </div>
+        <div>
+          <div class="project-modal-block-title">Verified Outcome</div>
+          <p id="projectModalOutcome" class="project-modal-block-copy"></p>
+        </div>
+      </div>
+
+      <div class="project-modal-footer">
+        <div id="projectModalActionSlot"></div>
+        <span class="project-modal-esc-hint">Press ESC or click outside to close</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/deck.js"></script>
+</body>
+</html>

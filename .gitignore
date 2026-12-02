@@ -1,0 +1,13 @@
+# Local-only workspace (mockups, verification screenshots, drafts)
+.ryos_workspace/
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# OS & editor junk
+Thumbs.db
+.DS_Store
+
+# Dependencies (none required)
+node_modules/
