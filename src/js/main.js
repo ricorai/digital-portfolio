@@ -1,0 +1,23 @@
+import { initScrollNav } from './scroll-nav.js';
+import { initSlides01To03 } from './slides-01-03.js';
+import { initSlide04Tools } from './slide-04-tools.js';
+import { initSlide05Projects } from './slide-05-projects.js';
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+const coarse = window.matchMedia('(pointer: coarse)');
+
+const scrollNav = initScrollNav({ reduced, coarse });
+initSlides01To03({ reduced, coarse });
+
+const toolsApi = initSlide04Tools({ reduced, scrollNav });
+const projectsApi = initSlide05Projects({
+  reduced,
+  getUnpinnedDiamondVertexInStage: toolsApi.getUnpinnedDiamondVertexInStage,
+  getToolsRunwayEndY: toolsApi.getToolsRunwayEndY
+});
+
+toolsApi.setOnToolsSync((immediate) => projectsApi.syncProjectsTrail(Boolean(immediate)));
+scrollNav.setHooks({
+  toolsWheelController: toolsApi.controller,
+  isProjectModalOpen: projectsApi.isProjectModalOpen
+});

@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Slide 03 — Experience / My Background (Architectural Accordion)
+   Container-Width Math:
+   - Desktop accordion: max-w 1120px centered inside .section-stage
+   - 1280x600: stage pad-x 96px -> 1088px <= 1120px, compact row height fits 5 rows + 1 open
+   - Mobile (<=900px): wrapped sub row (order 3, full width), 1-col bullets, 0 overflow
+   ========================================================================== */
+
+section.deck-slide.deck-slide--exp,
+.deck-slide--exp {
+  height: auto;
+  min-height: 100dvh;
+  overflow-y: visible;
+}
+
+.exp-stage {
+  gap: clamp(24px, 3.8vh, 44px);
+  justify-content: flex-start;
+  padding-top: clamp(104px, 14vh, 148px);
+  padding-bottom: clamp(88px, 12vh, 140px);
+}
+
+.exp-accordion {
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.exp-row {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(37, 50, 65, 0.24);
+  border-radius: 2px;
+  background: rgba(250, 249, 243, calc(var(--row-open, 0) * 0.78));
+  box-shadow: 0 10px 28px rgba(37, 50, 65, calc(var(--row-open, 0) * 0.05));
+  transition: background-color 0.24s var(--ease-out), border-color 0.24s var(--ease-out), box-shadow 0.24s var(--ease-out);
+}
+.exp-row:hover {
+  background: rgba(37, 50, 65, 0.03);
+}
+.exp-row.is-open,
+.exp-row.is-open:hover,
+.exp-row:has(.exp-trigger[aria-expanded="true"]),
+.exp-row:has(.exp-trigger[aria-expanded="true"]):hover {
+  background: rgba(250, 249, 243, calc(var(--row-open, 0) * 0.74));
+}
+.exp-row:focus-within {
+  border-color: rgba(37, 50, 65, 0.36);
+}
+
+.exp-trigger {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(14px, 2vh, 20px) clamp(20px, 2.4vw, 32px);
+  background: transparent;
+  border: none;
+  margin: 0;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.exp-trigger:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: -2px;
+}
+
+.exp-row-title {
+  font-family: var(--font-serif);
+  font-size: clamp(21px, 1.9vw, 29px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--ink-primary);
+  margin-right: auto;
+  min-width: 0;
+}
+
+.exp-row-sub {
+  font-family: var(--font-sans);
+  font-size: clamp(12.5px, 0.94vw, 14.5px);
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--ink-muted);
+  text-align: right;
+  min-width: 0;
+}
+
+.exp-chevron {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: var(--ink-primary);
+  transform: rotate(calc(var(--row-open, 0) * 180deg));
+}
+.exp-chevron svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.exp-panel {
+  height: 0;
+  overflow: hidden;
+}
+
+.exp-panel-inner,
+.exp-panel > .exp-bullets {
+  padding: clamp(24px, 3.2vh, 36px) clamp(28px, 4vw, 56px) clamp(28px, 3.8vh, 44px);
+  border-top: 1px solid rgba(37, 50, 65, 0.09);
+}
+.exp-story {
+  max-width: 82ch;
+  margin: 0 auto;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: clamp(14px, 1.02vw, 15.5px);
+  line-height: 1.65;
+  color: var(--ink-body);
+}
+.exp-panel-inner .exp-bullets {
+  padding: 0;
+}
+
+.exp-bullets {
+  list-style: none;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vh, 20px) clamp(24px, 3.6vw, 56px);
+}
+
+.exp-bullets li {
+  position: relative;
+  min-width: 0;
+  padding-left: 18px;
+  font-family: var(--font-sans);
+  font-size: clamp(13.5px, 1.02vw, 15.5px);
+  line-height: 1.55;
+  color: var(--ink-body);
+}
+.exp-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 6px;
+  height: 6px;
+  background: #253241;
+  border-radius: 0;
+}
+
+@media (max-height: 680px) and (min-width: 901px) {
+  .exp-stage { gap: 16px; }
+  .exp-accordion { gap: 8px; }
+  .exp-trigger { padding: 11px 24px; gap: 16px; }
+  .exp-row-title { font-size: clamp(19px, 3.4vh, 24px); }
+  .exp-row-sub { font-size: 13px; }
+  .exp-panel-inner,
+  .exp-panel > .exp-bullets { padding: 10px 28px 18px; }
+  .exp-panel-inner .exp-bullets { padding: 0; }
+  .exp-bullets { gap: 12px 32px; }
+  .exp-bullets li { font-size: 13.5px; line-height: 1.48; }
+}
+
+@media (max-width: 900px) {
+  .exp-stage { padding-top: 148px; gap: 18px; justify-content: flex-start; }
+  .exp-accordion { gap: 8px; }
+  .exp-trigger {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 14px 16px;
+  }
+  .exp-row-title {
+    order: 1;
+    flex: 1 1 calc(100% - 34px);
+    margin-right: 0;
+    font-size: 21px;
+  }
+  .exp-chevron {
+    order: 2;
+    margin-left: auto;
+    transition: transform 0.28s var(--ease-out);
+  }
+  .exp-row-sub {
+    order: 3;
+    flex: 1 0 100%;
+    text-align: left;
+    font-size: 12.5px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .exp-panel-inner,
+  .exp-panel > .exp-bullets { padding: 4px 16px 18px; }
+  .exp-panel-inner .exp-bullets { padding: 0; }
+  .exp-bullets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .exp-bullets li {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-row,
+  .exp-chevron,
+  .exp-panel {
+    transition: none;
+  }
+}

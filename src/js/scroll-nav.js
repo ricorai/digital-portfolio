@@ -1,0 +1,183 @@
+export function initScrollNav({ reduced, coarse } = {}) {
+  const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
+  const coarseQuery = coarse || window.matchMedia('(pointer: coarse)');
+
+  const slides = [...document.querySelectorAll('.deck-slide')];
+  const kickerText = document.getElementById('kickerText');
+  const navLinks = [...document.querySelectorAll('.nav-link')];
+  const orbBtns = [...document.querySelectorAll('#orbRail .orb-btn')];
+  const siteHeader = document.querySelector('.site-header--fixed');
+
+  // Desktop Smooth-Wheel Lerp (off on touch / <=900px / reduced-motion; syncs external scroll)
+  let targetY = window.scrollY;
+  let currentY = targetY;
+  let lastScriptedY = targetY;
+  let rafId = null;
+
+  // Hooks wired from Slide 04 & Slide 05
+  let toolsWheelController = null;
+  let isProjectModalOpen = () => false;
+
+  const lerpEnabled = () => window.innerWidth > 900 && !reducedQuery.matches && !coarseQuery.matches;
+  const clampY = (y) => {
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.max(0, Math.min(max, y));
+  };
+
+  function stepScroll() {
+    const diff = targetY - currentY;
+    if (Math.abs(diff) < 0.5) {
+      currentY = targetY;
+      window.scrollTo(0, currentY);
+      lastScriptedY = window.scrollY;
+      rafId = null;
+      if (toolsWheelController) toolsWheelController.clearStepping();
+      return;
+    }
+    currentY += diff * 0.11;
+    window.scrollTo(0, currentY);
+    lastScriptedY = window.scrollY;
+    rafId = requestAnimationFrame(stepScroll);
+  }
+
+  window.addEventListener('wheel', (e) => {
+    if (isProjectModalOpen()) return;
+    if (!lerpEnabled() || e.ctrlKey) return;
+    if (toolsWheelController && toolsWheelController.handleWheel(e)) {
+      return;
+    }
+    e.preventDefault();
+    const mult = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1;
+    let nextTargetY = clampY(targetY + e.deltaY * mult);
+    if (e.deltaY > 0 && toolsWheelController && toolsWheelController.getRunwayTopY) {
+      const topY = toolsWheelController.getRunwayTopY();
+      if (currentY < topY - 4 && nextTargetY > topY) {
+        nextTargetY = topY;
+      }
+    } else if (e.deltaY < 0 && toolsWheelController && toolsWheelController.getRunwayEndY) {
+      const endY = toolsWheelController.getRunwayEndY();
+      if (currentY > endY + 4 && nextTargetY < endY) {
+        nextTargetY = endY;
+      }
+    }
+    targetY = nextTargetY;
+    if (!rafId) rafId = requestAnimationFrame(stepScroll);
+  }, { passive: false });
+
+  window.addEventListener('scroll', () => {
+    if (Math.abs(window.scrollY - lastScriptedY) <= 1) return;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (toolsWheelController) toolsWheelController.clearStepping();
+    targetY = currentY = lastScriptedY = window.scrollY;
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    if (rafId && !lerpEnabled()) { cancelAnimationFrame(rafId); rafId = null; }
+    targetY = clampY(targetY);
+    currentY = lastScriptedY = window.scrollY;
+  });
+
+  function scrollToTarget(selector) {
+    const el = selector ? document.querySelector(selector) : null;
+    if (!el) return;
+    const y = clampY(el.getBoundingClientRect().top + window.scrollY);
+    if (lerpEnabled()) {
+      currentY = window.scrollY;
+      targetY = y;
+      if (!rafId) rafId = requestAnimationFrame(stepScroll);
+    } else {
+      window.scrollTo({ top: y, behavior: reducedQuery.matches ? 'auto' : 'smooth' });
+    }
+  }
+
+  // Active slide sync via viewport intersection check (accurate for tall Slide 04 & 3-page Slide 05)
+  function setActiveSlide(slide) {
+    if (!slide) return;
+    const { slide: idx, num, name } = slide.dataset;
+    if (kickerText) kickerText.textContent = `${num} / ${name}`;
+    navLinks.forEach((n) => n.classList.toggle('is-active', n.dataset.target === `#${slide.id}`));
+    orbBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.index === idx));
+  }
+
+  function syncActiveSlide() {
+    if (!slides.length) return;
+    const vh = window.innerHeight || 1;
+    const probeY = vh * 0.45;
+    let best = null;
+    let bestVisible = -1;
+
+    slides.forEach((s) => {
+      const r = s.getBoundingClientRect();
+      if (r.top <= probeY && r.bottom >= probeY) {
+        best = s;
+      }
+    });
+
+    if (!best) {
+      slides.forEach((s) => {
+        const r = s.getBoundingClientRect();
+        const visible = Math.max(0, Math.min(vh, r.bottom) - Math.max(0, r.top));
+        if (visible > bestVisible) {
+          bestVisible = visible;
+          best = s;
+        }
+      });
+    }
+
+    setActiveSlide(best || slides[0]);
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting && (entry.intersectionRatio >= 0.04 || entry.boundingClientRect.top < window.innerHeight * 0.9)) {
+        entry.target.classList.add('is-inview');
+      }
+    });
+    syncActiveSlide();
+  }, { threshold: [0, 0.02, 0.12, 0.35, 0.55, 0.75] });
+
+  slides.forEach((s) => observer.observe(s));
+  window.addEventListener('scroll', syncActiveSlide, { passive: true });
+  window.addEventListener('resize', syncActiveSlide);
+  syncActiveSlide();
+
+  // Orb / Nav / Brand / CTA smooth scroll
+  document.querySelectorAll('[data-target]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      scrollToTarget(el.dataset.target);
+    });
+  });
+
+  // Frosted fixed header when scrolled past top
+  if (siteHeader) {
+    const syncHeader = () => siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    syncHeader();
+  }
+
+  return {
+    clampY,
+    lerpTo(y) {
+      targetY = clampY(y);
+      if (!rafId) rafId = requestAnimationFrame(stepScroll);
+    },
+    snapTo(y, syncValue) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.scrollTo(0, y);
+      const synced = syncValue !== undefined ? syncValue : window.scrollY;
+      targetY = currentY = lastScriptedY = synced;
+    },
+    setHooks(hooks = {}) {
+      if (hooks.toolsWheelController !== undefined) {
+        toolsWheelController = hooks.toolsWheelController;
+      }
+      if (hooks.isProjectModalOpen !== undefined) {
+        isProjectModalOpen = hooks.isProjectModalOpen;
+      }
+    }
+  };
+}

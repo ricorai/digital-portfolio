@@ -1,0 +1,122 @@
+export const PROJECTS = [
+  {
+    num: '01',
+    proof: 'WINDIVERT',
+    title: 'TRES RENTALS WI-FI',
+    impact: 'Dual-NIC Windows gateway with packet gating',
+    category: 'Captive Gateway',
+    date: 'Nov 2026',
+    url: 'https://github.com/ricorai/Tenant-Portal',
+    problem: 'Rental tenants shared a single residential uplink with zero per-unit metering, no captive onboarding portal, and frequent bandwidth saturation.',
+    built: 'Built a dual-NIC Windows captive gateway using WinDivert packet inspection, captive DNS/HTTP routing, and per-tenant 1 Mbps traffic shaping.',
+    outcome: 'Delivered reliable tenant onboarding and deterministic packet drops without dedicated enterprise router hardware.'
+  },
+  {
+    num: '02',
+    proof: 'CGNAT-SAFE',
+    title: 'COMRADE-PANEL',
+    impact: 'Outbound .NET daemon & Cloudflare edge panel',
+    category: 'Edge Control',
+    date: 'Nov 2026',
+    url: 'https://comrade-panel.pages.dev',
+    problem: 'Managing self-hosted game and server workloads behind strict ISP CGNAT made inbound port forwarding impossible.',
+    built: 'Paired an outbound .NET control daemon on the host node with a Cloudflare Worker API and Cloudflare Pages operator dashboard.',
+    outcome: 'Enabled secure remote server control and status telemetry across CGNAT boundaries with zero exposed inbound ports.'
+  },
+  {
+    num: '03',
+    proof: '32 KB .NET',
+    title: 'COMRADE-ZOMBOID',
+    impact: 'UDP-tunneled server & binary RCON saver',
+    category: 'Server Infra',
+    date: 'Nov 2026',
+    url: 'https://github.com/ricorai/Comrade-Zomboid',
+    problem: 'Project Zomboid multiplayer hosting required complex setup steps, reliable UDP tunneling, and clean RCON-backed world saves.',
+    built: 'Authored a compact 32 KB native .NET installer paired with UDP tunnel integration and a binary RCON world-save trigger.',
+    outcome: 'Streamlined multiplayer deployment and clean automated world saves on constrained Windows server hardware.'
+  },
+  {
+    num: '04',
+    proof: 'ADGUARD DOH',
+    title: 'THINKPAD DNS NODE',
+    impact: 'Repurposed laptop server with DHCP DNS failover',
+    category: 'Home Infra',
+    date: 'Nov 2026',
+    url: null,
+    problem: 'Household DNS filtering needed continuous uptime on legacy hardware without sleep drops or LAN outages during restarts.',
+    built: 'Repurposed a 2011 ThinkPad L520 into a headless DNS node running AdGuard DNS-over-HTTPS, failover DHCP alignment, and power-state hardening.',
+    outcome: 'Maintained uninterrupted LAN resolution with automatic gateway resilience on minimal hardware.'
+  },
+  {
+    num: '05',
+    proof: '76.3 KB',
+    title: 'QUICK VOLUME',
+    impact: 'Native Win32 Core Audio flyout replacing 80–110 MB bloat',
+    category: 'Desktop C#',
+    date: 'Nov 2026',
+    url: 'https://github.com/ricorai/QuickVolume',
+    problem: 'A prior Python-based volume flyout consumed 80–110 MB of memory and dragged startup responsiveness for a single utility.',
+    built: 'Rebuilt the utility from scratch in native C# targeting Win32 and Core Audio COM interfaces without heavy runtime bundles.',
+    outcome: 'Shrank the binary to 76.3 KB while delivering instant taskbar-wheel audio control.'
+  },
+  {
+    num: '06',
+    proof: '57.9 KB',
+    title: 'MINTRAY V3',
+    impact: 'Featherweight Win32 hook minimizing windows to tray',
+    category: 'Desktop C#',
+    date: 'Nov 2026',
+    url: 'https://github.com/ricorai/MinTray',
+    problem: 'Background desktop tools cluttered the Windows taskbar when no native minimize-to-tray option existed.',
+    built: 'Implemented a 57.9 KB C# tray utility using Win32 window hooks and clean per-window tray icon restoration.',
+    outcome: 'Cleared taskbar clutter with negligible footprint and crisp single-click restore behavior.'
+  },
+  {
+    num: '07',
+    proof: '<50MS · 84.5 KB',
+    title: 'PROCESSPURGE',
+    impact: 'Single-shot process cleaner with installer safety guards',
+    category: 'Desktop C#',
+    date: 'Nov 2026',
+    url: 'https://github.com/ricorai/ProcessPurge',
+    problem: 'Stale background helper processes lingered after installs and gaming sessions, yet blind task-killing risked breaking active installers.',
+    built: 'Built a single-shot 84.5 KB C# cleaner with explicit NSIS installer detection and parent-process safety guards.',
+    outcome: 'Completed targeted cleanup sweeps in under 50ms without interrupting active software setups.'
+  },
+  {
+    num: '08',
+    proof: '33.3 KB',
+    title: 'REFRESH TASKBAR',
+    impact: 'Instant Explorer shell reloader with context-menu hook',
+    category: 'Desktop C#',
+    date: 'Oct 2026',
+    url: 'https://github.com/ricorai/Refresh-Taskbar',
+    problem: 'Taskbar and Explorer shell glitches normally forced manual Task Manager restarts and temporary command prompts.',
+    built: 'Created a 33.3 KB windowless C# shell reloader wired cleanly into the Windows desktop context menu.',
+    outcome: 'Restored frozen taskbars in a single right-click with zero console flash.'
+  },
+  {
+    num: '09',
+    proof: 'WORKERS + D1',
+    title: 'KONSULTA.AI',
+    impact: 'Cloudflare workspace routing legal inquiries into Clio',
+    category: 'Cloud App',
+    date: 'Aug 2026',
+    url: null,
+    problem: 'Incoming Facebook legal inquiries required manual triage and copy-paste intake before reaching case management in Clio.',
+    built: 'Engineered a serverless Cloudflare Workers and D1 intake workspace to structure inquiries and route leads directly into Clio.',
+    outcome: 'Unified social inquiry intake and structured legal case handoff on zero-ops edge infrastructure.'
+  },
+  {
+    num: '10',
+    proof: 'CORE 9.7',
+    title: 'RYOS FRAMEWORK',
+    impact: 'Modular AI ruleset cutting session compactions 16 to 1',
+    category: 'AI Architecture',
+    date: 'Nov 2026',
+    url: 'https://ryoscore.xyz',
+    problem: 'Long multi-session engineering work suffered frequent context drift, bloated prompts, and repeated rule re-explanations.',
+    built: 'Designed Core 9.7 and modular JIT loading rules with tiered orchestration, strict verification gates, and compact session handoffs.',
+    outcome: 'Reduced session compactions from 16 down to 1 while preserving strict workspace ground truth.'
+  }
+];
