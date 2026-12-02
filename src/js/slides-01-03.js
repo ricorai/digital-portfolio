@@ -177,18 +177,23 @@ export function initSlides01To03({ reduced, coarse } = {}) {
 
     const measureHeights = () => {
       rows.forEach((s) => {
-        s.height = Math.ceil(Math.max(s.inner.getBoundingClientRect().height, s.inner.offsetHeight));
+        s.height = Math.ceil(Math.max(s.inner.scrollHeight, s.inner.getBoundingClientRect().height, s.inner.offsetHeight));
       });
     };
 
     const applyRow = (s, v) => {
       const clamped = Math.max(0, Math.min(1, v));
       s.row.style.setProperty('--row-open', clamped.toFixed(4));
-      s.panel.style.height = clamped <= 0.001
-        ? '0px'
-        : clamped >= 0.999
-          ? 'auto'
-          : `${(s.height * clamped).toFixed(2)}px`;
+      if (clamped <= 0.001) {
+        s.panel.style.height = '0px';
+      } else if (clamped >= 0.999) {
+        s.panel.style.height = 'auto';
+      } else {
+        if (!s.height || s.panel.style.height === 'auto') {
+          s.height = Math.ceil(Math.max(s.inner.scrollHeight, s.inner.getBoundingClientRect().height, s.inner.offsetHeight));
+        }
+        s.panel.style.height = `${(s.height * clamped).toFixed(2)}px`;
+      }
       const opT = Math.max(0, Math.min(1, (clamped - 0.12) / 0.50));
       s.inner.style.opacity = (opT * opT * (3 - 2 * opT)).toFixed(3);
       const expanded = clamped >= 0.5;
@@ -201,9 +206,10 @@ export function initSlides01To03({ reduced, coarse } = {}) {
       const scrub = isDesktopScrub();
       const sy = window.scrollY;
       const vh = window.innerHeight || 1;
-      // Latched hysteresis thresholds: rows always settle fully open (1) or closed (0), never mid-clip.
-      const openAtY = vh * 0.66;
-      const closeAtY = vh * 0.78;
+      // Middle-viewport triphook: stays closed until 73% vh, fully opens at 53% vh.
+      const startY = vh * 0.73;
+      const endY = vh * 0.53;
+      const span = Math.max(1, startY - endY);
 
       rows.forEach((s) => {
         if (!scrub) {
@@ -219,10 +225,13 @@ export function initSlides01To03({ reduced, coarse } = {}) {
           return;
         }
         const rowTop = s.row.getBoundingClientRect().top;
-        if (s.tgt >= 0.5) {
-          if (rowTop >= closeAtY) s.tgt = 0;
-        } else if (rowTop <= openAtY) {
+        if (rowTop <= endY) {
           s.tgt = 1;
+        } else if (rowTop >= startY) {
+          s.tgt = 0;
+        } else {
+          const p = (startY - rowTop) / span;
+          s.tgt = p * p * (3 - 2 * p);
         }
       });
     };
