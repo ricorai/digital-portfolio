@@ -572,42 +572,68 @@ aside#orbRail.orb-rail.reveal {
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 20px;
-  padding: clamp(24px, 2.4vw, 38px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: rgba(250, 249, 243, 0.84);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(37, 50, 65, 0.10);
-  box-shadow: 0 18px 40px rgba(37, 50, 65, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  padding: clamp(20px, 2.4vw, 36px);
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  align-items: center;
+  background: linear-gradient(155deg, #FAF6EF 0%, #EFE8DC 100%);
+  border: 1px solid rgba(37, 50, 65, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65),
+    0 14px 30px -8px rgba(37, 50, 65, 0.16),
+    0 4px 10px -2px rgba(37, 50, 65, 0.08);
   transition: transform 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out), border-color 0.22s ease;
 }
 .pillar-card:hover .pillar-face--front,
 .pillar-card:focus-visible .pillar-face--front {
   transform: translateY(-6px);
-  box-shadow: 0 24px 48px rgba(37, 50, 65, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  border-color: rgba(37, 50, 65, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.72),
+    0 20px 38px -8px rgba(37, 50, 65, 0.22),
+    0 6px 14px -2px rgba(37, 50, 65, 0.11);
+  border-color: rgba(37, 50, 65, 0.14);
 }
 
 .pillar-face--back {
   transform: rotateY(180deg);
-  background: #24303D;
+  background: linear-gradient(155deg, #293645 0%, #1D2732 100%);
   color: #F4F4EC;
   border-color: rgba(244, 244, 236, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 14px 30px -8px rgba(37, 50, 65, 0.22),
+    0 4px 10px -2px rgba(37, 50, 65, 0.12);
+}
+.pillar-card.is-flipped:hover .pillar-face--back,
+.pillar-card.is-flipped:focus-visible .pillar-face--back {
+  transform: rotateY(180deg) translateY(-6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 20px 38px -8px rgba(37, 50, 65, 0.28),
+    0 6px 14px -2px rgba(37, 50, 65, 0.14);
+  border-color: rgba(244, 244, 236, 0.2);
 }
 
 .pillar-num {
+  align-self: start;
+  justify-self: start;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(28px, 2.6vw, 42px);
+  font-size: clamp(28px, 2.5vw, 40px);
   line-height: 1;
-  color: var(--ink-muted);
+  color: #1C2430;
 }
-.pillar-face--back .pillar-num { color: rgba(244, 244, 236, 0.55); }
+.pillar-face--back .pillar-num { color: rgba(244, 244, 236, 0.58); }
 
 .pillar-center {
+  align-self: center;
+  justify-self: center;
+  width: 100%;
   text-align: center;
   padding: 0 8px;
 }
@@ -617,40 +643,47 @@ aside#orbRail.orb-rail.reveal {
   font-size: clamp(24px, 2.2vw, 36px);
   font-weight: 400;
   letter-spacing: 0.06em;
-  color: var(--ink-primary);
-  margin: 0 0 14px;
+  color: #1C2430;
+  margin: 0 0 12px;
 }
 .pillar-face--back .pillar-title { color: #F4F4EC; }
 
 .pillar-desc {
-  font-size: clamp(13.5px, 1.05vw, 17px);
-  line-height: 1.55;
+  font-size: clamp(13.5px, 1.05vw, 16.5px);
+  line-height: 1.52;
   color: var(--ink-body);
   margin: 0 auto;
-  max-width: 26ch;
+  max-width: 31ch;
 }
-.pillar-face--back .pillar-desc { color: rgba(244, 244, 236, 0.86); }
+.pillar-face--back .pillar-desc {
+  color: rgba(244, 244, 236, 0.86);
+  max-width: 28ch;
+}
 
 .pillar-foot {
+  align-self: end;
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: clamp(18px, 1.5vw, 24px);
-  color: var(--ink-primary);
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1;
+  color: #1C2430;
 }
 .pillar-cue {
   font-family: var(--font-sans);
   font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0.14em;
-  color: var(--ink-subtle);
-  opacity: 0.55;
+  color: #4E5560;
+  opacity: 0.88;
   transition: opacity 0.22s ease, color 0.22s ease;
 }
 .cue-mobile { display: none; }
 .pillar-card:hover .pillar-cue,
 .pillar-card:focus-visible .pillar-cue {
   opacity: 1;
-  color: var(--ink-primary);
+  color: #1C2430;
 }
 @media (pointer: coarse), (max-width: 900px) {
   .cue-desktop { display: none; }
