@@ -16,7 +16,7 @@ section.deck-slide.deck-slide--tools,
 
 .tools-intro {
   width: 100%;
-  padding: clamp(104px, 14vh, 148px) clamp(24px, 5vw, 84px) clamp(20px, 3vh, 36px);
+  padding: clamp(148px, 22.6vh, 212px) clamp(24px, 5vw, 84px) clamp(4px, 0.8vh, 10px);
   display: flex;
   justify-content: center;
 }
@@ -43,11 +43,18 @@ section.deck-slide.deck-slide--tools,
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 6px;
+  gap: 8px;
 }
 
+.tools-head-center .section-intro,
 .tools-head-center .exp-caption {
+  font-size: clamp(14.5px, 1.12vw, 16.5px);
+  line-height: 1.5;
+  color: var(--ink-body);
+  max-width: 440px;
+  margin: 0;
   text-align: center;
+  text-wrap: balance;
 }
 
 .tools-wheel-wrap {
@@ -182,6 +189,14 @@ section.deck-slide.deck-slide--tools,
 @media (max-width: 900px) {
   .tools-intro {
     padding: 148px 20px 12px;
+  }
+  .tools-head-center {
+    align-items: center;
+    text-align: center;
+  }
+  .tools-head-center .section-intro {
+    text-wrap: pretty;
+    max-width: 100%;
   }
   .tools-runway {
     height: calc(100dvh + 16 * 78px);

@@ -13,11 +13,38 @@ section.deck-slide.deck-slide--exp,
   overflow-y: visible;
 }
 
+#slide-03 .section-stage,
 .exp-stage {
-  gap: clamp(24px, 3.8vh, 44px);
   justify-content: flex-start;
-  padding-top: clamp(104px, 14vh, 148px);
+  padding-top: clamp(108px, 14vh, 138px);
+  padding-inline: clamp(28px, 7.5vw, 140px);
   padding-bottom: clamp(88px, 12vh, 140px);
+  gap: clamp(28px, 4.2vh, 46px);
+}
+
+#slide-03 .section-head-split {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+#slide-03 .section-heading {
+  font-size: clamp(46px, 4.5vw, 68px);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: 0.025em;
+}
+
+#slide-03 .section-intro {
+  font-size: clamp(14.5px, 1.12vw, 16.5px);
+  line-height: 1.5;
+  color: var(--ink-body);
+  max-width: 380px;
+  margin: 0 0 4px;
+  text-align: right;
+  text-wrap: balance;
 }
 
 .exp-accordion {
@@ -162,7 +189,10 @@ section.deck-slide.deck-slide--exp,
 }
 
 @media (max-height: 680px) and (min-width: 901px) {
-  .exp-stage { gap: 16px; }
+  #slide-03 .section-stage,
+  .exp-stage { padding-top: 84px; gap: 18px; }
+  #slide-03 .section-heading { font-size: clamp(38px, 7vh, 54px); }
+  #slide-03 .section-intro { font-size: 14px; margin-bottom: 2px; }
   .exp-accordion { gap: 8px; }
   .exp-trigger { padding: 11px 24px; gap: 16px; }
   .exp-row-title { font-size: clamp(19px, 3.4vh, 24px); }
@@ -175,7 +205,19 @@ section.deck-slide.deck-slide--exp,
 }
 
 @media (max-width: 900px) {
-  .exp-stage { padding-top: 148px; gap: 18px; justify-content: flex-start; }
+  #slide-03 .section-stage,
+  .exp-stage { padding: 148px 20px 44px; gap: 18px; justify-content: flex-start; }
+  #slide-03 .section-head-split {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  #slide-03 .section-intro {
+    text-align: left;
+    text-wrap: pretty;
+    max-width: 100%;
+    margin: 0;
+  }
   .exp-accordion { gap: 8px; }
   .exp-trigger {
     flex-wrap: wrap;
