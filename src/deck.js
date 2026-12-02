@@ -1058,41 +1058,112 @@
       });
     }
 
-    function catmullRomPath(pts, verticalStartTangent) {
+    function c1SplinePath(pts, verticalStartTangent) {
       if (pts.length < 2) return '';
-      const d = [`M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`];
-      const t = 0.21;
-
+      const T = pts.map((pt, i) => {
+        if (i === 0 && verticalStartTangent) return { tx: 0, ty: 1 };
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(pts.length - 1, i + 1)];
+        const vx = next.x - prev.x;
+        const vy = Math.max(1, next.y - prev.y);
+        const mag = Math.hypot(vx, vy) || 1;
+        return { tx: vx / mag, ty: vy / mag };
+      });
+      const d = [`M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`];
       for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[Math.max(0, i - 1)];
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        const p3 = pts[Math.min(pts.length - 1, i + 2)];
-
-        let cp1x, cp1y;
-        if (i === 0 && verticalStartTangent) {
-          cp1x = p1.x;
-          cp1y = p1.y + (p2.y - p1.y) * 0.62;
-        } else {
-          cp1x = p1.x + (p2.x - p0.x) * t;
-          cp1y = p1.y + (p2.y - p0.y) * t;
-        }
-
-        const cp2x = p2.x - (p3.x - p1.x) * t;
-        let cp2y = p2.y - (p3.y - p1.y) * t;
-
-        const minY = p1.y + 4;
-        const maxY = p2.y - 4;
-        if (maxY > minY) {
-          cp1y = Math.max(minY, Math.min(maxY, cp1y));
-          cp2y = Math.max(minY, Math.min(maxY, cp2y));
-        }
-
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const dySeg = Math.max(1, p1.y - p0.y);
+        const dist = Math.hypot(p1.x - p0.x, dySeg);
+        const t0 = T[i];
+        const t1 = T[i + 1];
+        const h0 = Math.min(dist * 0.36, (dySeg * 0.44) / Math.max(0.25, t0.ty));
+        const h1 = Math.min(dist * 0.36, (dySeg * 0.44) / Math.max(0.25, t1.ty));
+        const cp1x = p0.x + t0.tx * h0;
+        const cp1y = p0.y + t0.ty * h0;
+        const cp2x = p1.x - t1.tx * h1;
+        const cp2y = p1.y - t1.ty * h1;
         d.push(
-          `C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
+          `C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`
         );
       }
       return d.join(' ');
+    }
+
+    function innerArcTangent(A, B) {
+      const dcx = (B.cx - A.cx) * A.dir;
+      const dcy = B.cy - A.cy;
+      const R = A.r + B.r;
+      const D = Math.hypot(dcx, dcy) || 1;
+      const ratio = Math.max(-0.999, Math.min(0.999, R / D));
+      const phi = Math.atan2(dcy, dcx) - Math.acos(ratio);
+      const pExit = { x: A.cx + A.dir * A.r * Math.cos(phi), y: A.cy + A.r * Math.sin(phi) };
+      const pEnter = { x: B.cx + B.dir * B.r * Math.cos(phi), y: B.cy - B.r * Math.sin(phi) };
+      const t = { tx: -A.dir * Math.sin(phi), ty: Math.cos(phi) };
+      return { phi, pExit, pEnter, t };
+    }
+
+    function connectArcToArc(A, B) {
+      const { phi, pExit, pEnter, t } = innerArcTangent(A, B);
+      const hA = (4 / 3) * Math.tan(phi / 4) * A.r;
+      const hB = (4 / 3) * Math.tan(phi / 4) * B.r;
+      const L = Math.hypot(pEnter.x - pExit.x, pEnter.y - pExit.y);
+      return [
+        [
+          { x: A.cx + A.dir * A.r, y: A.cy },
+          { x: A.cx + A.dir * A.r, y: A.cy + hA },
+          { x: pExit.x - t.tx * hA, y: pExit.y - t.ty * hA },
+          pExit
+        ],
+        [
+          pExit,
+          { x: pExit.x + t.tx * (L / 3), y: pExit.y + t.ty * (L / 3) },
+          { x: pEnter.x - t.tx * (L / 3), y: pEnter.y - t.ty * (L / 3) },
+          pEnter
+        ],
+        [
+          pEnter,
+          { x: pEnter.x + t.tx * hB, y: pEnter.y + t.ty * hB },
+          { x: B.cx + B.dir * B.r, y: B.cy - hB },
+          { x: B.cx + B.dir * B.r, y: B.cy }
+        ]
+      ];
+    }
+
+    function connectArcToEnd(circle, endPt) {
+      const vx = endPt.x - circle.cx;
+      const vy = endPt.y - circle.cy;
+      const D = Math.hypot(vx, vy) || 1;
+      const beta = Math.atan2(vy, vx * circle.dir);
+      const ratio = Math.max(-0.99, Math.min(0.99, circle.r / D));
+      const phi = beta - Math.acos(ratio);
+      const pExit = {
+        x: circle.cx + circle.dir * circle.r * Math.cos(phi),
+        y: circle.cy + circle.r * Math.sin(phi)
+      };
+      const t = { tx: -circle.dir * Math.sin(phi), ty: Math.cos(phi) };
+      const hArc = (4 / 3) * Math.tan(phi / 4) * circle.r;
+      const L = Math.hypot(endPt.x - pExit.x, endPt.y - pExit.y);
+      return [
+        [
+          { x: circle.cx + circle.dir * circle.r, y: circle.cy },
+          { x: circle.cx + circle.dir * circle.r, y: circle.cy + hArc },
+          { x: pExit.x - t.tx * hArc, y: pExit.y - t.ty * hArc },
+          pExit
+        ],
+        [
+          pExit,
+          { x: pExit.x + t.tx * (L / 3), y: pExit.y + t.ty * (L / 3) },
+          { x: endPt.x - t.tx * (L / 3), y: endPt.y - t.ty * (L / 3) },
+          endPt
+        ]
+      ];
+    }
+
+    function segsToCurveCommands(segs) {
+      return segs.map((s) =>
+        `C ${s[1].x.toFixed(2)} ${s[1].y.toFixed(2)}, ${s[2].x.toFixed(2)} ${s[2].y.toFixed(2)}, ${s[3].x.toFixed(2)} ${s[3].y.toFixed(2)}`
+      ).join(' ');
     }
 
     // Exact center coordinates of #toolsActiveDiamond at 3 o'clock (16/16) when #slide-04 is unpinned at bottom of #toolsRunway
@@ -1132,7 +1203,7 @@
       const L = centerPathEl.getTotalLength();
       if (!(L > 1)) return '';
 
-      const N = 220;
+      const N = 260;
       const ds = L / N;
       const pts = new Array(N + 1);
       for (let i = 0; i <= N; i++) {
@@ -1149,8 +1220,6 @@
         tangents[i] = { tx: vx / mag, ty: vy / mag };
       }
 
-      const leftPts = new Array(N + 1);
-      const rightPts = new Array(N + 1);
       const wMin = isMobile ? 1.0 : 1.2;
       const wMax = isMobile ? 2.4 : 3.8;
       const wStart = startHalfW > 0 ? startHalfW : (isMobile ? 3.2 : 5.5);
@@ -1158,10 +1227,9 @@
       const holdEnd = dropLen * 0.85;
       const taperEnd = dropLen + 110;
 
+      let widths = new Array(N + 1);
       for (let i = 0; i <= N; i++) {
-        const { tx, ty } = tangents[i];
-        const nx = -ty;
-        const ny = tx;
+        const { ty } = tangents[i];
         const s = (L * i) / N;
         const t = i / N;
 
@@ -1178,7 +1246,7 @@
           w = wEnd + (w - wEnd) * endEase;
         }
 
-        // Prevent inner-edge foldover on tight switchback hairpins
+        // Prevent inner-edge foldover on any tight bends
         if (i > 0 && i < N) {
           const tPrev = tangents[i - 1];
           const tNext = tangents[i + 1];
@@ -1189,7 +1257,29 @@
             w = Math.min(w, radius * 0.65);
           }
         }
+        widths[i] = w;
+      }
 
+      // Smooth calligraphic width transitions across neighbors (preserving flush diamond start hold)
+      for (let pass = 0; pass < 2; pass++) {
+        const nextW = widths.slice();
+        for (let i = 1; i < N; i++) {
+          const s = (L * i) / N;
+          if (s <= holdEnd) continue;
+          const avg = 0.22 * widths[i - 1] + 0.56 * widths[i] + 0.22 * widths[i + 1];
+          const blend = smoothstep(holdEnd, holdEnd + ds * 2.5, s);
+          nextW[i] = widths[i] + (avg - widths[i]) * blend;
+        }
+        widths = nextW;
+      }
+
+      const leftPts = new Array(N + 1);
+      const rightPts = new Array(N + 1);
+      for (let i = 0; i <= N; i++) {
+        const { tx, ty } = tangents[i];
+        const nx = -ty;
+        const ny = tx;
+        const w = widths[i];
         leftPts[i] = { x: pts[i].x + nx * w, y: pts[i].y + ny * w };
         rightPts[i] = { x: pts[i].x - nx * w, y: pts[i].y - ny * w };
       }
@@ -1269,58 +1359,101 @@
 
       if (isMobile) {
         const laneX = 34;
-        const mSpan = Math.max(48, firstRowY - y1);
-        const waypoints = [
-          { x: dx, y: y1 },
-          { x: (dx + laneX) * 0.52, y: y1 + mSpan * 0.46 }
-        ];
+        const firstGutterX = laneX - 4;
+        const mSpan = Math.max(180, firstRowY - y1);
+        const rMobile = Math.min(115, Math.max(82, mSpan * 0.34));
+        const cStart = { cx: dx - rMobile, cy: y1, r: rMobile, dir: +1 };
+        const cLane0 = { cx: firstGutterX + rMobile, cy: projTriggerY[0], r: rMobile, dir: -1 };
+        const entrySegs = connectArcToArc(cStart, cLane0);
+
+        const lanePts = [];
         for (let m = 0; m < projTriggerY.length; m++) {
           const mOffset = m % 2 === 0 ? -4 : 4;
-          waypoints.push({ x: laneX + mOffset, y: projTriggerY[m] });
+          lanePts.push({ x: laneX + mOffset, y: projTriggerY[m] });
         }
         endX = laneX + 18;
         endY = Math.min(stageH - 64, Math.max(lastRowY + 76, boxes[9].bottom + 46));
-        waypoints.push({ x: endX, y: endY });
-        curveD = catmullRomPath(waypoints, true).replace(/^M\s+[\d.-]+\s+[\d.-]+/, '');
+        lanePts.push({ x: endX, y: endY });
+        const gutterCurve = c1SplinePath(lanePts, true).replace(/^M\s+[\d.-]+\s+[\d.-]+/, '');
+        curveD = ` ${segsToCurveCommands(entrySegs)}${gutterCurve}`;
       } else {
-        const gapY = (i, frac) => boxes[i].bottom + (boxes[i + 1].top - boxes[i].bottom) * frac;
-        const padT = (i) => i === 0 ? 6 : Math.min(10, Math.max(4, (boxes[i].top - boxes[i - 1].bottom) * 0.2));
-        const padB = (i) => i >= boxes.length - 1 ? 10 : Math.min(10, Math.max(4, (boxes[i + 1].top - boxes[i].bottom) * 0.22));
-        const r01X = Math.min(stageW - 28, Math.max(stageW * 0.785, boxes[0].right + 42));
-        const p02X = Math.max(stageW * 0.46, boxes[1].right + 46);
-        const p03X = Math.min(stageW * 0.49, boxes[2].left - 44);
-        const p05X = Math.min(stageW * 0.47, boxes[4].left - 44);
-        const p06X = Math.max(stageW * 0.45, boxes[5].right + 46);
-        const p07X = Math.min(stageW * 0.49, boxes[6].left - 44);
-        const p09X = Math.min(stageW * 0.52, boxes[8].left - 44);
-        const p10X = Math.max(stageW * 0.44, boxes[9].right + 46);
+        const r01X = Math.min(stageW - 32, Math.max(stageW * 0.805, boxes[0].right + 54));
+        const rMidX = Math.min(stageW - 34, stageW * 0.84);
 
-        const hairpinY = Math.min(stageH - 112, boxes[9].bottom + 42);
-        endX = Math.min(stageW * 0.40, Math.max(stageW * 0.32, boxes[9].right - 22));
-        endY = Math.min(stageH - 72, hairpinY + 40);
+        const gapLeft24 = boxes[3].top - boxes[1].bottom;
+        const l03X = gapLeft24 >= 210
+          ? Math.max(48, boxes[1].right - Math.min(115, gapLeft24 * 0.42))
+          : Math.max(boxes[1].right + 18, (boxes[1].right + boxes[2].left) * 0.46);
 
-        const waypoints = [
+        const y0 = boxes[0].midY;
+        const y2 = (boxes[1].bottom + boxes[3].top) * 0.5;
+        const gap34 = boxes[4].top - boxes[3].bottom;
+        const y3 = Math.max(y2 + 174, boxes[3].midY + Math.min(24, gap34 * 0.14));
+
+        const mid56X = (boxes[5].right + boxes[4].left) * 0.5;
+        const yTop5 = boxes[4].bottom - Math.min(20, (boxes[4].bottom - boxes[4].top) * 0.2);
+        const yBot6 = boxes[5].top + Math.min(18, (boxes[5].bottom - boxes[5].top) * 0.2);
+
+        const gapLeft68 = boxes[7].top - boxes[5].bottom;
+        const l07X = gapLeft68 >= 210
+          ? Math.max(48, boxes[5].right - Math.min(115, gapLeft68 * 0.42))
+          : Math.max(boxes[5].right + 18, (boxes[5].right + boxes[6].left) * 0.46);
+
+        const y6 = Math.max(yBot6 + 172, (boxes[5].bottom + boxes[7].top) * 0.5);
+        const gap78 = boxes[8].top - boxes[7].bottom;
+        const y7 = Math.max(y6 + 172, boxes[7].midY + Math.min(16, gap78 * 0.10));
+
+        const y8 = Math.max(y7 + 172, Math.min(boxes[8].midY + 6, boxes[8].top + 42));
+        const y9 = Math.max(y8 + 170, boxes[9].midY + 12);
+        const l09X = Math.max(stageW * 0.30, Math.min(boxes[8].left - 180, stageW * 0.42));
+        const r10X = Math.min(stageW * 0.68, Math.max(boxes[9].right + 220, stageW * 0.58));
+
+        endX = Math.min(stageW * 0.42, Math.max(stageW * 0.34, boxes[9].right - 16));
+        endY = Math.min(stageH - 28, Math.max(y9 + 110, boxes[9].bottom + 76));
+
+        const c0 = { cx: r01X - 92, cy: y0, r: 92, dir: +1 };
+        const c1 = { cx: l03X + 84, cy: y2, r: 84, dir: -1 };
+        const c2 = { cx: rMidX - 84, cy: y3, r: 84, dir: +1 };
+        const c3 = { cx: l07X + 84, cy: y6, r: 84, dir: -1 };
+        const c4 = { cx: rMidX - 84, cy: y7, r: 84, dir: +1 };
+        const c5 = { cx: l09X + 84, cy: y8, r: 84, dir: -1 };
+        const c6 = { cx: r10X - 82, cy: y9, r: 82, dir: +1 };
+
+        const segs = [];
+        const dy0 = Math.max(80, y0 - y1);
+        segs.push([
           { x: dx, y: y1 },
-          { x: r01X, y: boxes[0].top - padT(0) },
-          { x: r01X, y: boxes[0].bottom + padB(0) },
-          { x: p02X, y: boxes[1].bottom + padB(1) },
-          { x: stageW * 0.26, y: gapY(1, 0.56) },
-          { x: p03X, y: boxes[2].bottom + padB(2) },
-          { x: stageW * 0.84, y: boxes[3].midY },
-          { x: Math.min(stageW * 0.48, boxes[4].left - 44), y: gapY(3, 0.56) },
-          { x: p05X, y: boxes[4].midY },
-          { x: p06X, y: boxes[5].bottom + padB(5) },
-          { x: stageW * 0.24, y: gapY(5, 0.56) },
-          { x: p07X, y: boxes[6].bottom + padB(6) },
-          { x: stageW * 0.82, y: boxes[7].midY },
-          { x: Math.min(stageW * 0.54, boxes[8].left - 44), y: gapY(7, 0.60) },
-          { x: p09X, y: boxes[8].midY },
-          { x: p10X, y: boxes[9].bottom + padB(9) },
-          { x: stageW * 0.20, y: hairpinY },
-          { x: endX, y: endY }
-        ];
+          { x: dx, y: y1 + Math.min(dy0 * 0.44, 240) },
+          { x: r01X, y: y0 - Math.min(dy0 * 0.44, 110) },
+          { x: r01X, y: y0 }
+        ]);
+        segs.push(...connectArcToArc(c0, c1));
+        segs.push(...connectArcToArc(c1, c2));
 
-        curveD = catmullRomPath(waypoints, true).replace(/^M\s+[\d.-]+\s+[\d.-]+/, '');
+        const rBend = 84;
+        const yB1 = Math.max(y3 + c2.r + rBend + 6, yTop5);
+        const yB2 = Math.min(y6 - c3.r - rBend - 6, yBot6);
+        const dyMid = Math.max(24, yB2 - yB1);
+        const xShift = dyMid < 120 ? 0 : Math.min(18, dyMid * 0.14);
+        const ap1 = { x: mid56X + xShift, y: yB1 };
+        const ap2 = { x: mid56X - xShift, y: yB1 + dyMid };
+        const cB1 = { cx: ap1.x + rBend, cy: ap1.y, r: rBend, dir: -1 };
+        const cB2 = { cx: ap2.x - rBend, cy: ap2.y, r: rBend, dir: +1 };
+        segs.push(...connectArcToArc(c2, cB1));
+        segs.push([
+          ap1,
+          { x: ap1.x, y: ap1.y + dyMid * 0.42 },
+          { x: ap2.x, y: ap2.y - dyMid * 0.42 },
+          ap2
+        ]);
+        segs.push(...connectArcToArc(cB2, c3));
+
+        segs.push(...connectArcToArc(c3, c4));
+        segs.push(...connectArcToArc(c4, c5));
+        segs.push(...connectArcToArc(c5, c6));
+        segs.push(...connectArcToEnd(c6, { x: endX, y: endY }));
+
+        curveD = ` ${segsToCurveCommands(segs)}`;
       }
 
       if (projectsTrailEnd) {
