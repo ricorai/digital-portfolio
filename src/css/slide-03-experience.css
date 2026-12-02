@@ -47,6 +47,25 @@ section.deck-slide.deck-slide--exp,
 .exp-row:has(.exp-trigger[aria-expanded="true"]),
 .exp-row:has(.exp-trigger[aria-expanded="true"]):hover {
   background: rgba(250, 249, 243, calc(var(--row-open, 0) * 0.74));
+  color: #ffffff;
+}
+.exp-row.is-open .exp-trigger,
+.exp-row.is-open .exp-row-title,
+.exp-row.is-open .exp-row-sub,
+.exp-row.is-open .exp-chevron,
+.exp-row.is-open .exp-story,
+.exp-row.is-open .exp-bullets li,
+.exp-row:has(.exp-trigger[aria-expanded="true"]) .exp-trigger,
+.exp-row:has(.exp-trigger[aria-expanded="true"]) .exp-row-title,
+.exp-row:has(.exp-trigger[aria-expanded="true"]) .exp-row-sub,
+.exp-row:has(.exp-trigger[aria-expanded="true"]) .exp-chevron,
+.exp-row:has(.exp-trigger[aria-expanded="true"]) .exp-story,
+.exp-row:has(.exp-trigger[aria-expanded="true"]) .exp-bullets li {
+  color: #ffffff;
+}
+.exp-row.is-open .exp-bullets li::before,
+.exp-row:has(.exp-trigger[aria-expanded="true"]) .exp-bullets li::before {
+  background: #ffffff;
 }
 .exp-row:focus-within {
   border-color: rgba(37, 50, 65, 0.36);
