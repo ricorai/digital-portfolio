@@ -201,10 +201,9 @@ export function initSlides01To03({ reduced, coarse } = {}) {
       const scrub = isDesktopScrub();
       const sy = window.scrollY;
       const vh = window.innerHeight || 1;
-      // Middle-viewport triphook: stays closed until 73% vh, fully opens at 53% vh.
-      const startY = vh * 0.73;
-      const endY = vh * 0.53;
-      const span = Math.max(1, startY - endY);
+      // Latched hysteresis thresholds: rows always settle fully open (1) or closed (0), never mid-clip.
+      const openAtY = vh * 0.66;
+      const closeAtY = vh * 0.78;
 
       rows.forEach((s) => {
         if (!scrub) {
@@ -220,13 +219,10 @@ export function initSlides01To03({ reduced, coarse } = {}) {
           return;
         }
         const rowTop = s.row.getBoundingClientRect().top;
-        if (rowTop <= endY) {
+        if (s.tgt >= 0.5) {
+          if (rowTop >= closeAtY) s.tgt = 0;
+        } else if (rowTop <= openAtY) {
           s.tgt = 1;
-        } else if (rowTop >= startY) {
-          s.tgt = 0;
-        } else {
-          const p = (startY - rowTop) / span;
-          s.tgt = p * p * (3 - 2 * p);
         }
       });
     };

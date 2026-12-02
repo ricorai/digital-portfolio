@@ -19,7 +19,7 @@ section.deck-slide.deck-slide--exp,
   padding-top: clamp(108px, 14vh, 138px);
   padding-inline: clamp(28px, 7.5vw, 140px);
   padding-bottom: clamp(88px, 12vh, 140px);
-  gap: clamp(28px, 4.2vh, 46px);
+  gap: clamp(24px, calc(41.3vh - 228.8px), 170px);
 }
 
 #slide-03 .section-head-split {
