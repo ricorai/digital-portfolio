@@ -223,10 +223,16 @@ section.deck-slide.deck-slide--projects,
 .proj-proof {
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--ink-primary);
   margin-bottom: 3px;
+}
+
+.proj-proof-sep {
+  color: rgba(37, 50, 65, 0.42);
+  font-weight: 500;
+  margin: 0 2px;
 }
 
 .proj-title {

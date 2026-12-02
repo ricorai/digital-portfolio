@@ -1,4 +1,4 @@
-import { PROJECTS } from '../data/projects.js?v=15';
+import { PROJECTS } from '../data/projects.js?v=16';
 
 export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, getToolsRunwayEndY } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -84,11 +84,11 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
       btn.type = 'button';
       btn.className = 'proj-item';
       btn.setAttribute('data-project-num', item.num);
-      btn.setAttribute('aria-label', `${item.title} — ${item.category} — Open case study`);
+      btn.setAttribute('aria-label', `${item.title} / ${item.category} / Open case study`);
       btn.innerHTML =
         `<span class="proj-num">${item.num}</span>` +
         `<span class="proj-body">` +
-          `<span class="proj-proof">${item.proof}</span>` +
+          `<span class="proj-proof">${item.proof.replace(/\s\/\s/g, ' <span class="proj-proof-sep" aria-hidden="true">/</span> ')}</span>` +
           `<span class="proj-title">${item.title}<span class="proj-arrow" aria-hidden="true">&#8599;</span></span>` +
           `<span class="proj-impact">${item.impact}</span>` +
         `</span>`;
@@ -608,7 +608,7 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
   // Accessible Case Drawer Modal
   function openProjectModal(item) {
     if (!projectModal) return;
-    projectModalKicker.textContent = `PROJECT ${item.num} · ${item.category}`;
+    projectModalKicker.textContent = `PROJECT ${item.num} / ${item.category}`;
     projectModalTitle.textContent = item.title;
     projectModalCategory.textContent = item.category;
     projectModalTimeline.textContent = item.date;
@@ -655,7 +655,7 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
         note.style.color = 'rgba(37, 50, 65, 0.72)';
         note.style.flexBasis = '100%';
       }
-      note.textContent = item.note || 'Local archive · revisit-ready';
+      note.textContent = item.note || 'Local archive / revisit-ready';
       projectModalActionSlot.appendChild(note);
     }
 
