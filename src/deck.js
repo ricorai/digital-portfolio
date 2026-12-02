@@ -594,13 +594,13 @@
       activeIdx = nextIdx;
       ghostRevealed = nextGhost;
 
-      if (idxChanged || immediate) {
+      if (idxChanged || ghostChanged || immediate) {
         if (immediate || reduced.matches) {
           smoothFocus = activeIdx;
           smoothMarkerDeg = activeIdx * STEP_DEG;
-          smoothMorph = activeIdx === TOOLS.length - 1 ? 1 : 0;
+          smoothMorph = ghostRevealed ? 1 : 0;
         }
-        updateHub();
+        if (idxChanged || immediate) updateHub();
         kickWheel();
       }
       if (onToolsSync) onToolsSync(immediate);
@@ -740,7 +740,7 @@
         `translate(${(diamondR * Math.cos(rad)).toFixed(2)}, ${(diamondR * Math.sin(rad)).toFixed(2)})`
       );
 
-      const targetMorph = activeIdx === TOOLS.length - 1 ? 1 : 0;
+      const targetMorph = ghostRevealed ? 1 : 0;
       const morphDiff = targetMorph - smoothMorph;
       if (Math.abs(morphDiff) < 0.005 || reduced.matches) {
         smoothMorph = targetMorph;
