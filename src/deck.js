@@ -883,7 +883,7 @@
     renderWheel();
   }
 
-  // Slide 05: Continuous Bezier Trail + 12 Alternating Milestones + Case Drawer Modal
+  // Slide 05: Continuous Bezier Trail + 10 Alternating Milestones + Case Drawer Modal
   const slide05 = document.getElementById('slide-05');
   const projectsTrailStage = document.getElementById('projectsTrailStage');
   const projectsTrailSvg = document.getElementById('projectsTrailSvg');
@@ -892,6 +892,7 @@
   const projectsTrailMask = document.getElementById('projectsTrailMask');
   const projectsTrailMaskPath = document.getElementById('projectsTrailMaskPath');
   const projectsList = document.getElementById('projectsList');
+  const projectsTrailEnd = document.getElementById('projectsTrailEnd');
 
   const projectModal = document.getElementById('projectModal');
   const projectModalClose = document.getElementById('projectModalClose');
@@ -1026,30 +1027,6 @@
         problem: 'Long multi-session engineering work suffered frequent context drift, bloated prompts, and repeated rule re-explanations.',
         built: 'Designed Core 9.7 and modular JIT loading rules with tiered orchestration, strict verification gates, and compact session handoffs.',
         outcome: 'Reduced session compactions from 16 down to 1 while preserving strict workspace ground truth.'
-      },
-      {
-        num: '11',
-        proof: '58,065 MSGS',
-        title: 'CORPUS EXTRACTOR',
-        impact: 'Python pipeline compiling 2,359 chats into searchable archive',
-        category: 'Data Pipeline',
-        date: 'Aug 2026',
-        url: null,
-        problem: 'Years of technical decisions and lessons were trapped inside fragmented, unindexed conversation exports.',
-        built: 'Wrote a Python extraction and normalization pipeline to parse, deduplicate, and structure multi-year chat archives.',
-        outcome: 'Compiled 2,359 conversations totaling 58,065 messages into a clean, searchable knowledge corpus.'
-      },
-      {
-        num: '12',
-        proof: '124 TESTS',
-        title: 'PORTFOLIO & QA',
-        impact: 'Editorial web portfolio verified across 124 browser checks',
-        category: 'Web & Testing',
-        date: 'Oct 2026',
-        url: null,
-        problem: 'Responsive editorial layouts often break subtly across desktop, laptop, and narrow mobile viewports without automated checks.',
-        built: 'Built an editorial portfolio layout system backed by headless browser assertions covering overflow, interactions, and state transitions.',
-        outcome: 'Verified layout fidelity and runtime stability across 124 automated browser tests.'
       }
     ];
 
@@ -1064,6 +1041,7 @@
       dy: 0,
       dropEndY: 0,
       firstRowY: 0,
+      endX: 0,
       endY: 1000,
       samples: [],
       currentTipY: 0,
@@ -1073,7 +1051,7 @@
       rafId: null
     };
 
-    // Render 12 alternating milestones across 3 editorial pages (4 per page)
+    // Render 10 alternating milestones across 3 editorial pages (4, 4, 2)
     function renderProjects() {
       projectsList.innerHTML = '';
       projRows.length = 0;
@@ -1326,6 +1304,7 @@
       const y1 = dy + dropLen;
 
       let curveD = '';
+      let endX = 0;
       let endY = lastRowY;
 
       if (isMobile) {
@@ -1339,13 +1318,14 @@
           const mOffset = m % 2 === 0 ? -4 : 4;
           waypoints.push({ x: laneX + mOffset, y: projTriggerY[m] });
         }
-        endY = Math.min(stageH - 18, lastRowY + 54);
-        waypoints.push({ x: laneX, y: endY });
+        endX = laneX + 18;
+        endY = Math.min(stageH - 64, Math.max(lastRowY + 76, boxes[9].bottom + 46));
+        waypoints.push({ x: endX, y: endY });
         curveD = catmullRomPath(waypoints, true).replace(/^M\s+[\d.-]+\s+[\d.-]+/, '');
       } else {
         const gapY = (i, frac) => boxes[i].bottom + (boxes[i + 1].top - boxes[i].bottom) * frac;
         const padT = (i) => i === 0 ? 6 : Math.min(10, Math.max(4, (boxes[i].top - boxes[i - 1].bottom) * 0.2));
-        const padB = (i) => i >= 11 ? 10 : Math.min(10, Math.max(4, (boxes[i + 1].top - boxes[i].bottom) * 0.22));
+        const padB = (i) => i >= boxes.length - 1 ? 10 : Math.min(10, Math.max(4, (boxes[i + 1].top - boxes[i].bottom) * 0.22));
         const r01X = Math.min(stageW - 28, Math.max(stageW * 0.785, boxes[0].right + 42));
         const p02X = Math.max(stageW * 0.46, boxes[1].right + 46);
         const p03X = Math.min(stageW * 0.49, boxes[2].left - 44);
@@ -1354,14 +1334,10 @@
         const p07X = Math.min(stageW * 0.49, boxes[6].left - 44);
         const p09X = Math.min(stageW * 0.52, boxes[8].left - 44);
         const p10X = Math.max(stageW * 0.44, boxes[9].right + 46);
-        const p11X = Math.min(stageW * 0.48, boxes[10].left - 44);
-        const p12X = Math.max(stageW * 0.45, boxes[11].right + 46);
 
-        const post12Y = Math.min(
-          stageH - 40,
-          boxes[11].bottom + Math.min(36, Math.max(18, (stageH - boxes[11].bottom) * 0.40))
-        );
-        endY = Math.min(stageH - 12, Math.max(post12Y + 24, boxes[11].bottom + 76));
+        const hairpinY = Math.min(stageH - 112, boxes[9].bottom + 42);
+        endX = Math.min(stageW * 0.40, Math.max(stageW * 0.32, boxes[9].right - 22));
+        endY = Math.min(stageH - 72, hairpinY + 40);
 
         const waypoints = [
           { x: dx, y: y1 },
@@ -1380,15 +1356,16 @@
           { x: Math.min(stageW * 0.54, boxes[8].left - 44), y: gapY(7, 0.60) },
           { x: p09X, y: boxes[8].midY },
           { x: p10X, y: boxes[9].bottom + padB(9) },
-          { x: stageW * 0.20, y: gapY(9, 0.56) },
-          { x: p11X, y: boxes[10].bottom + padB(10) },
-          { x: stageW * 0.76, y: gapY(10, 0.56) },
-          { x: p12X, y: boxes[11].bottom + padB(11) },
-          { x: stageW * 0.26, y: post12Y },
-          { x: stageW * 0.50, y: endY }
+          { x: stageW * 0.20, y: hairpinY },
+          { x: endX, y: endY }
         ];
 
         curveD = catmullRomPath(waypoints, true).replace(/^M\s+[\d.-]+\s+[\d.-]+/, '');
+      }
+
+      if (projectsTrailEnd) {
+        projectsTrailEnd.style.left = `${(endX + 8).toFixed(1)}px`;
+        projectsTrailEnd.style.top = `${(endY - 28).toFixed(1)}px`;
       }
 
       const centerD = `M ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
@@ -1404,6 +1381,7 @@
       trailState.dy = dy;
       trailState.dropEndY = y1;
       trailState.firstRowY = firstRowY;
+      trailState.endX = endX;
       trailState.endY = endY;
 
       const N = 260;
@@ -1487,6 +1465,7 @@
           projectsTrailActive.classList.remove('is-active-visible');
         }
         projItems.forEach((btn) => btn.classList.remove('is-lit'));
+        if (projectsTrailEnd) projectsTrailEnd.classList.remove('is-lit');
         return;
       }
 
@@ -1499,6 +1478,9 @@
       for (let i = 0; i < projItems.length; i++) {
         const lit = tipY >= projTriggerY[i] - 8;
         projItems[i].classList.toggle('is-lit', lit);
+      }
+      if (projectsTrailEnd) {
+        projectsTrailEnd.classList.toggle('is-lit', tipY >= trailState.endY - 5);
       }
     }
 
@@ -1620,10 +1602,13 @@
       getMetrics: () => ({
         dx: trailState.dx,
         dy: trailState.dy,
+        endX: trailState.endX,
+        endY: trailState.endY,
         totalLen: trailState.totalLen,
         ghostVisible: trailState.ghostVisible,
         unlocked: trailState.unlocked,
         litCount: projItems.filter((b) => b.classList.contains('is-lit')).length,
+        barricadeLit: Boolean(projectsTrailEnd && projectsTrailEnd.classList.contains('is-lit')),
         dashoffset: parseFloat(projectsTrailMaskPath.style.strokeDashoffset || '0')
       })
     };

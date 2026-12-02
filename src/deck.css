@@ -1135,9 +1135,9 @@ section.deck-slide.deck-slide--tools,
 }
 
 /* ==========================================================================
-   Slide 05 — Projects (Continuous Bezier Trail + 12 Zero-Box Milestones)
+   Slide 05 — Projects (Continuous Bezier Trail + 10 Zero-Box Milestones)
    Matches locked 05_projects_polished_final.jpg on #F2F3EB:
-   - 3 x 100dvh tall desktop stage, auto-height clean left-margin stack <= 820px
+   - ~255dvh tall desktop stage, auto-height clean left-margin stack <= 820px
    - Zero-gap SVG trail descending directly from #toolsActiveDiamond's lower tip
    ========================================================================== */
 .sr-only {
@@ -1155,7 +1155,7 @@ section.deck-slide.deck-slide--tools,
 section.deck-slide.deck-slide--projects,
 .deck-slide--projects {
   height: auto;
-  min-height: 300dvh;
+  min-height: 255dvh;
   overflow: visible;
   display: block;
   background: transparent;
@@ -1164,7 +1164,7 @@ section.deck-slide.deck-slide--projects,
 .projects-trail-stage {
   position: relative;
   width: 100%;
-  min-height: 300dvh;
+  min-height: 255dvh;
   display: flex;
   flex-direction: column;
 }
@@ -1235,6 +1235,13 @@ section.deck-slide.deck-slide--projects,
   gap: clamp(20px, 2.8dvh, 38px);
 }
 
+.proj-page--p3 {
+  min-height: 55dvh;
+  justify-content: flex-start;
+  padding: clamp(56px, 7.5dvh, 84px) 28px clamp(136px, 16dvh, 170px);
+  gap: clamp(52px, 7.5dvh, 78px);
+}
+
 .proj-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(64px, 6.5vw, 96px) minmax(0, 1fr);
@@ -1282,7 +1289,7 @@ section.deck-slide.deck-slide--projects,
   margin-right: clamp(10px, 1.8vw, 28px);
 }
 
-/* Organic pocket stagger beside mountain switchbacks (01-12) */
+/* Organic pocket stagger beside mountain switchbacks (01-10) */
 .proj-row[data-idx="0"].proj-row--right .proj-item  { margin-left: clamp(-28px, -1.8vw, -18px); }
 .proj-row[data-idx="1"].proj-row--left .proj-item   { margin-right: clamp(68px, 7.6vw, 124px); }
 .proj-row[data-idx="2"].proj-row--right .proj-item  { margin-left: clamp(32px, 4.4vw, 68px); }
@@ -1293,8 +1300,45 @@ section.deck-slide.deck-slide--projects,
 .proj-row[data-idx="7"].proj-row--left .proj-item   { margin-right: clamp(80px, 8.8vw, 142px); }
 .proj-row[data-idx="8"].proj-row--right .proj-item  { margin-left: clamp(50px, 5.8vw, 92px); }
 .proj-row[data-idx="9"].proj-row--left .proj-item   { margin-right: clamp(88px, 9.6vw, 156px); }
-.proj-row[data-idx="10"].proj-row--right .proj-item { margin-left: clamp(26px, 3.6vw, 56px); }
-.proj-row[data-idx="11"].proj-row--left .proj-item  { margin-right: clamp(74px, 8.2vw, 134px); }
+
+.projects-trail-end {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.28;
+  transform: translateY(4px);
+  transition: opacity 280ms ease, transform 320ms var(--ease-out);
+}
+
+.projects-trail-end.is-lit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.projects-barricade-svg {
+  display: block;
+  width: 64px;
+  height: 46px;
+  flex-shrink: 0;
+}
+
+.projects-trail-end-label {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  line-height: 1.2;
+}
 
 .proj-item:hover .proj-body,
 .proj-item:focus-visible .proj-body {
@@ -1580,12 +1624,16 @@ section.deck-slide.deck-slide--projects,
   .projects-trail-stage {
     min-height: 0;
     height: auto;
-    padding-bottom: 52px;
+    padding-bottom: 132px;
   }
-  .proj-page {
+  .proj-page,
+  .proj-page--p3 {
     min-height: 0;
     padding: 28px 20px 18px;
     gap: 24px;
+  }
+  .projects-trail-end {
+    align-items: flex-start;
   }
   .proj-row {
     grid-template-columns: 44px minmax(0, 1fr);
@@ -1632,6 +1680,7 @@ section.deck-slide.deck-slide--projects,
   .proj-item,
   .proj-body,
   .proj-arrow,
+  .projects-trail-end,
   .project-modal-backdrop,
   .project-modal-dialog,
   header.site-header.site-header--fixed,
