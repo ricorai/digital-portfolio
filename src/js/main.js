@@ -1,7 +1,7 @@
 import { initScrollNav } from './scroll-nav.js';
 import { initSlides01To03 } from './slides-01-03.js?v=20';
 import { initSlide04Tools } from './slide-04-tools.js';
-import { initSlide05Projects } from './slide-05-projects.js?v=18';
+import { initSlide05Projects } from './slide-05-projects.js?v=21';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = window.matchMedia('(pointer: coarse)');

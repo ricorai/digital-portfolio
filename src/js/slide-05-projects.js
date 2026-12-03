@@ -1,4 +1,4 @@
-import { PROJECTS } from '../data/projects.js?v=18';
+import { PROJECTS } from '../data/projects.js?v=21';
 
 export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, getToolsRunwayEndY } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
