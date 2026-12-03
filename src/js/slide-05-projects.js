@@ -1,4 +1,4 @@
-import { PROJECTS } from '../data/projects.js?v=21';
+import { PROJECTS } from '../data/projects.js?v=22';
 
 export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, getToolsRunwayEndY } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -667,9 +667,12 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
       appendModalSpec(projectModalSpecs, 'Date', item.date);
       appendModalSpec(projectModalSpecs, 'Footprint', item.footprint);
       appendModalSpec(projectModalSpecs, 'Build Time', item.buildTime);
+      if (item.domain) {
+        appendModalSpec(projectModalSpecs, 'Domain', item.domain);
+      }
       if (item.repository) {
         appendModalSpec(projectModalSpecs, 'Repository', item.repository);
-      } else {
+      } else if (!item.domain) {
         appendModalSpec(projectModalSpecs, 'Availability', item.availability || item.note || 'Local archive / Revisit-ready');
       }
     }
