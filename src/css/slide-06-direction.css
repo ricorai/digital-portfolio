@@ -1,0 +1,314 @@
+/* ==========================================================================
+   Slide 06 - Direction (Swiss Editorial Pull-Quote + Bare Rows + 3D Butterfly)
+   Symmetric 108px margins at 1440px matching Slide 02/03, zero-reflow quote
+   hover, line-free 01 HOW / 02 WORK / 03 LIFE rows, confined butterfly layer.
+   ========================================================================== */
+
+section.deck-slide.deck-slide--direction,
+.deck-slide--direction {
+  background: var(--bg-cream);
+}
+
+/* Subtle Organic Cream Paper Waves */
+#slide-06 .wave-bg {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  height: 106%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.72;
+}
+
+/* Editorial Stage (matches Slide 02/03 horizontal rail & symmetric margins) */
+#slide-06 .dir-stage {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: clamp(108px, 14vh, 138px) clamp(28px, 7.5vw, 140px) clamp(28px, 5vh, 64px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: clamp(24px, 4.2vh, 48px);
+}
+
+#slide-06 .dir-head {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+#slide-06 .dir-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(46px, 4.5vw, 68px);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: 0.025em;
+  color: var(--ink-primary);
+}
+
+#slide-06 .dir-subtitle {
+  margin: 0 0 4px;
+  font-family: var(--font-sans);
+  font-size: clamp(14.5px, 1.12vw, 16.5px);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink-body);
+  max-width: 380px;
+  text-align: right;
+  text-wrap: balance;
+}
+
+#slide-06 .dir-grid {
+  width: 100%;
+  margin: auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  column-gap: clamp(48px, 6.5vw, 96px);
+  align-items: start;
+}
+
+/* Left Pull-Quote with Zero-Reflow Hidden Sentence ("building things to enjoy life") */
+#slide-06 .dir-quote-col {
+  padding-top: 4px;
+}
+
+#slide-06 .dir-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 3.25vw, 49px);
+  line-height: 1.18;
+  font-weight: 400;
+  font-style: normal;
+  color: var(--ink-primary);
+  letter-spacing: -0.012em;
+  cursor: default;
+}
+
+#slide-06 .dir-quote .q-dim {
+  color: var(--ink-primary);
+  opacity: 1;
+  transition: opacity 0.42s var(--ease-out), color 0.42s var(--ease-out);
+}
+
+#slide-06 .dir-quote:hover .q-dim {
+  opacity: 0.30;
+}
+
+#slide-06 .dir-quote .secret-word {
+  position: relative;
+  display: inline-block;
+  color: var(--ink-primary);
+  vertical-align: baseline;
+}
+
+#slide-06 .dir-quote .secret-word .sw-reg {
+  display: inline-block;
+  font-style: normal;
+  font-weight: 400;
+  opacity: 1;
+  transform: translateY(0) skewX(0deg);
+  transition: opacity 0.42s var(--ease-out), transform 0.42s var(--ease-out);
+}
+
+#slide-06 .dir-quote .secret-word .sw-ital {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink-primary);
+  opacity: 0;
+  transform: translate(-50%, 1.5px) skewX(3deg);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.42s var(--ease-out), transform 0.42s var(--ease-out);
+}
+
+#slide-06 .dir-quote:hover .secret-word .sw-reg {
+  opacity: 0;
+  transform: translateY(-1px) skewX(-8deg);
+}
+
+#slide-06 .dir-quote:hover .secret-word .sw-ital {
+  opacity: 1;
+  transform: translate(-50%, -1px) skewX(0deg);
+}
+
+#slide-06 .perch-letter {
+  display: inline;
+}
+
+/* Right 3 Bare-Typography Rows (Line-free open rhythm) */
+#slide-06 .dir-rows {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3.6vh, 38px);
+}
+
+#slide-06 .dir-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(46px, 4.2vw, 62px) minmax(0, 1fr);
+  column-gap: clamp(12px, 1.6vw, 22px);
+  padding: clamp(4px, 0.6vh, 8px) 0;
+  outline: none;
+  cursor: default;
+  transition: opacity 0.38s ease;
+}
+
+#slide-06 .dir-rows:has(.dir-row:hover) .dir-row:not(:hover),
+#slide-06 .dir-rows:has(.dir-row:focus-visible) .dir-row:not(:focus-visible) {
+  opacity: 0.45;
+}
+
+#slide-06 .dir-num {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(24px, 1.9vw, 30px);
+  line-height: 1.05;
+  color: var(--ink-primary);
+  display: inline-block;
+  transition: transform 0.38s var(--ease-out), opacity 0.38s ease;
+}
+
+#slide-06 .dir-row:hover .dir-num,
+#slide-06 .dir-row:focus-visible .dir-num {
+  transform: translateX(4px);
+}
+
+#slide-06 .dir-kicker {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-body);
+  margin-bottom: 10px;
+  transition: color 220ms ease;
+}
+
+#slide-06 .dir-row:hover .dir-kicker,
+#slide-06 .dir-row:focus-visible .dir-kicker {
+  color: var(--ink-primary);
+}
+
+#slide-06 .dir-copy {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(14.5px, 1.05vw, 16px);
+  line-height: 1.52;
+  color: var(--ink-body);
+  max-width: 44ch;
+}
+
+/* ======================================================================
+   Butterfly Layer - Single Unified 3D Rig, Strictly Confined to #slide-06
+   ====================================================================== */
+#slide-06 .butterfly-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#slide-06 .butterfly-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+#slide-06 .butterfly-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Laptop Short-Height Fit (<=680px tall, >900px wide, e.g. 1280x600) */
+@media (max-height: 680px) and (min-width: 901px) {
+  #slide-06 .dir-stage {
+    padding-top: 84px;
+    padding-bottom: 24px;
+    gap: 18px;
+  }
+  #slide-06 .dir-title {
+    font-size: clamp(38px, 7vh, 54px);
+  }
+  #slide-06 .dir-subtitle {
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+  #slide-06 .dir-quote {
+    font-size: clamp(26px, 4.6vh, 38px);
+  }
+  #slide-06 .dir-rows {
+    gap: clamp(14px, 2.4vh, 22px);
+  }
+  #slide-06 .dir-kicker {
+    margin-bottom: 6px;
+  }
+  #slide-06 .dir-copy {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+}
+
+/* Mobile Responsive Flow (<=900px, e.g. 500x844) */
+@media (max-width: 900px) {
+  #slide-06 .dir-stage {
+    padding: 148px 20px 44px;
+    gap: 24px;
+    justify-content: flex-start;
+  }
+  #slide-06 .dir-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  #slide-06 .dir-title {
+    font-size: 42px;
+  }
+  #slide-06 .dir-subtitle {
+    text-align: left;
+    text-wrap: pretty;
+    max-width: 100%;
+    margin: 0;
+  }
+  #slide-06 .dir-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+    margin: 0;
+  }
+  #slide-06 .dir-quote {
+    font-size: clamp(28px, 7.2vw, 38px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #slide-06 .dir-quote .q-dim,
+  #slide-06 .dir-quote .secret-word .sw-reg,
+  #slide-06 .dir-quote .secret-word .sw-ital,
+  #slide-06 .dir-row,
+  #slide-06 .dir-num,
+  #slide-06 .dir-kicker {
+    transition: none !important;
+  }
+  #slide-06 .dir-quote:hover .secret-word .sw-reg,
+  #slide-06 .dir-row:hover .dir-num,
+  #slide-06 .dir-row:focus-visible .dir-num {
+    transform: none;
+  }
+  #slide-06 .dir-quote:hover .secret-word .sw-ital {
+    transform: translate(-50%, 0);
+  }
+}

@@ -1,4 +1,4 @@
-import { TOOLS } from '../data/tools.js';
+import { TOOLS } from '../data/tools.js?v=23';
 
 export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
