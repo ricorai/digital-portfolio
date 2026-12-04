@@ -2,6 +2,10 @@
    Slide 01 — Who I Am (Hero Main Stage, RIC Lockup, Pill CTA, Portrait)
    ========================================================================== */
 
+#slide-01 {
+  overflow: clip;
+}
+
 .hero-stage {
   position: relative;
   z-index: 10;

@@ -2,7 +2,9 @@ export function initScrollNav({ reduced, coarse } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarseQuery = coarse || window.matchMedia('(pointer: coarse)');
 
-  const slides = [...document.querySelectorAll('.deck-slide')];
+  const slides = [...document.querySelectorAll('section[data-slide], .deck-slide')].filter(
+    (el, i, arr) => arr.indexOf(el) === i
+  );
   const kickerText = document.getElementById('kickerText');
   const navLinks = [...document.querySelectorAll('.nav-link')];
   const orbBtns = [...document.querySelectorAll('#orbRail .orb-btn')];
@@ -94,9 +96,22 @@ export function initScrollNav({ reduced, coarse } = {}) {
   function setActiveSlide(slide) {
     if (!slide) return;
     const { slide: idx, num, name } = slide.dataset;
-    if (kickerText) kickerText.textContent = `${num} / ${name}`;
-    navLinks.forEach((n) => n.classList.toggle('is-active', n.dataset.target === `#${slide.id}`));
-    orbBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.index === idx));
+    const label = num && name ? `${num} / ${name}` : '';
+    if (kickerText && label) kickerText.textContent = label;
+    navLinks.forEach((n) => {
+      const match = (n.dataset.target && n.dataset.target === `#${slide.id}`) ||
+        (idx !== undefined && n.dataset.slide === idx);
+      n.classList.toggle('is-active', Boolean(match));
+    });
+    orbBtns.forEach((b) => {
+      const match = (b.dataset.target && b.dataset.target === `#${slide.id}`) ||
+        (idx !== undefined && b.dataset.index === idx);
+      b.classList.toggle('is-active', Boolean(match));
+      if (match && label) {
+        const tip = b.querySelector('.orb-tip');
+        if (tip) tip.textContent = label;
+      }
+    });
   }
 
   function syncActiveSlide() {
@@ -122,6 +137,12 @@ export function initScrollNav({ reduced, coarse } = {}) {
           best = s;
         }
       });
+    }
+
+    if (window.scrollY + vh >= document.documentElement.scrollHeight - 2) {
+      const last = slides[slides.length - 1];
+      const lr = last.getBoundingClientRect();
+      if (lr.top < vh && lr.bottom > 0) best = last;
     }
 
     setActiveSlide(best || slides[0]);

@@ -519,8 +519,10 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
     const ghostVisible = window.scrollY >= runwayEndY - 3 && (ghostFlag || window.scrollY > runwayEndY + 2);
     trailState.ghostVisible = ghostVisible;
 
-    const maxScroll = Math.max(runwayEndY + 1, document.documentElement.scrollHeight - window.innerHeight);
-    const activeRange = Math.max(1, maxScroll - runwayEndY);
+    const stageTopDoc = projectsTrailStage.getBoundingClientRect().top + window.scrollY;
+    const endDocY = stageTopDoc + trailState.endY;
+    const slide05EndScrollY = Math.max(runwayEndY + 1, endDocY - window.innerHeight * 0.74);
+    const activeRange = Math.max(1, slide05EndScrollY - runwayEndY);
     const progress = window.scrollY > runwayEndY + 2
       ? Math.max(0, Math.min(1, (window.scrollY - runwayEndY) / activeRange))
       : 0;
