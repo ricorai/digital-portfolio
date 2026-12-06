@@ -1,23 +1,60 @@
 /* ==========================================================================
-   Slide 07 - Contact (Asymmetric Editorial Split + Scroll-Driven #F2F3EB -> #253241)
+   Slide 07 - Contact (Asymmetric Editorial Split + Local Nightfall #253241)
    5-line Dimension / Token Map:
    - Outer stage: max-width 1760px, padding-inline clamp(28px, 7.5vw, 140px) -> 108px at 1440px
    - Grid: minmax(0, 1.06fr) minmax(0, 0.94fr), col-gap clamp(48px, 6.5vw, 96px)
-   - Colors: --contact-bg (#F2F3EB -> #253241), --contact-ink (#253241 -> #F2F3EB)
+   - Colors: --contact-bg (#253241), --contact-ink (#F2F3EB), ::before dusk feather
    - Rows: 4 hairline-separated links (EMAIL, LINKEDIN, GITHUB, RESUME) + footer hairline
    - Breakpoints: <=680px short desktop fit, <=900px 1-col mobile stack
    ========================================================================== */
 
 section.deck-slide.deck-slide--contact,
 .deck-slide--contact {
-  --contact-bg: #F2F3EB;
-  --contact-ink: #253241;
-  --contact-muted: rgba(37, 50, 65, 0.68);
-  --contact-body: rgba(37, 50, 65, 0.88);
-  --contact-hairline: rgba(37, 50, 65, 0.22);
-  --contact-hairline-hover: rgba(37, 50, 65, 0.56);
+  --night-feather: clamp(220px, 38vh, 380px);
+  --contact-bg: #253241;
+  --contact-ink: #F2F3EB;
+  --contact-muted: rgba(242, 243, 235, 0.72);
+  --contact-body: rgba(242, 243, 235, 0.88);
+  --contact-hairline: rgba(242, 243, 235, 0.24);
+  --contact-hairline-hover: rgba(242, 243, 235, 0.65);
+  position: relative;
+  z-index: 1;
   background: transparent;
   color: var(--contact-ink);
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+#slide-07::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--night-feather) * -1);
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(37, 50, 65, 0) 0px,
+    rgba(37, 50, 65, 0.08) calc(var(--night-feather) * 0.45),
+    rgba(37, 50, 65, 0.34) calc(var(--night-feather) * 0.78),
+    rgba(37, 50, 65, 0.74) var(--night-feather),
+    rgba(37, 50, 65, 0.96) calc(var(--night-feather) + 180px),
+    #253241 calc(var(--night-feather) + 320px),
+    #253241 100%
+  );
+}
+
+#slide-07::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(76% 64% at 50% 56%, rgba(37, 50, 65, 0.12) 0%, rgba(20, 29, 39, 0.24) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 36%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 36%, #000 100%);
 }
 
 #slide-07 .reveal {
@@ -299,6 +336,10 @@ section.deck-slide.deck-slide--contact,
 
 /* Mobile Responsive Flow (<=900px, e.g. 500x844) */
 @media (max-width: 900px) {
+  section.deck-slide.deck-slide--contact,
+  .deck-slide--contact {
+    --night-feather: clamp(160px, 24vh, 220px);
+  }
   #slide-07 .contact-stage {
     padding: 132px 20px 36px;
     gap: 36px;

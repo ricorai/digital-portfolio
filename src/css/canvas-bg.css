@@ -1,60 +1,31 @@
 /* ==========================================================================
-   Continuous Topographic Canvas Backdrop (01-07 · Whisper Preset)
-   Swappable full-document backdrop layer sitting behind transparent slides.
+   Continuous Topographic Canvas Backdrop (01-07 · Locked Layer 0)
+   Single static full-document Layer 0 backdrop behind transparent slides.
    ========================================================================== */
 
 :root {
   --canvas-cream: #F2F3EB;
   --canvas-navy: #253241;
-  --night-shift: 0;
   --strata-opacity: 0.64;
   --line-op-a: 0.165;
   --line-op-b: 0.095;
   --crest-op: 0.24;
   --crest-hi-op: 0.56;
   --valley-line-op: 0.058;
-  --night-line-op: 0.50;
-  --veil-op: 1;
 }
 
 #canvasBg,
 .canvas-bg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   width: 100%;
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  overflow: clip;
+  overflow: hidden;
   user-select: none;
-}
-
-.canvas-bg-seg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  width: 100%;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.canvas-bg-runway {
-  position: absolute;
-  left: 0;
-  right: 0;
-  width: 100%;
-  overflow: clip;
-  pointer-events: none;
-}
-
-.canvas-bg-pin {
-  position: sticky;
-  top: 0;
-  width: 100%;
-  height: 100dvh;
-  overflow: hidden;
-  pointer-events: none;
-  will-change: transform;
 }
 
 .canvas-bg-slice {
@@ -67,79 +38,12 @@
   transform: translateZ(0);
 }
 
-#canvasBg .nightfall-reactive {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1598px;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(37, 50, 65, 0) 0%,
-    rgba(37, 50, 65, calc(0.03 + var(--night-shift) * 0.04)) 26%,
-    rgba(37, 50, 65, calc(0.10 + var(--night-shift) * 0.08)) 52%,
-    rgba(37, 50, 65, 0.14) 78%,
-    rgba(37, 50, 65, 0.04) 100%
-  );
-}
-
-#canvasBg .sec-band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 3;
-  pointer-events: none;
-  opacity: var(--veil-op);
-}
-
-#canvasBg .sec-01 {
-  background:
-    radial-gradient(50% 56% at 32% 46%, rgba(242, 243, 235, 0.72) 0%, rgba(242, 243, 235, 0.24) 52%, transparent 78%),
-    radial-gradient(42% 50% at 74% 48%, rgba(248, 249, 243, 0.62) 0%, transparent 74%);
-}
-
-#canvasBg .sec-02 {
-  background: radial-gradient(64% 58% at 50% 48%, rgba(242, 243, 235, 0.86) 0%, rgba(242, 243, 235, 0.42) 52%, transparent 78%);
-}
-
-#canvasBg .sec-03 {
-  background: radial-gradient(56% 54% at 50% 50%, rgba(242, 243, 235, 0.84) 0%, rgba(242, 243, 235, 0.36) 54%, transparent 78%);
-}
-
-#canvasBg .sec-04-intro {
-  background: radial-gradient(56% 86% at 50% 58%, rgba(242, 243, 235, 0.78) 0%, rgba(242, 243, 235, 0.34) 55%, transparent 82%);
-}
-
-#canvasBg .sec-04-stage {
-  inset: 0;
-  background: radial-gradient(54% 52% at 50% 52%, rgba(242, 243, 235, 0.84) 0%, rgba(242, 243, 235, 0.38) 54%, transparent 80%);
-}
-
-#canvasBg .sec-05 {
-  background: radial-gradient(58% 46% at 50% 48%, rgba(242, 243, 235, 0.86) 0%, rgba(242, 243, 235, 0.38) 54%, transparent 78%);
-}
-
-#canvasBg .sec-06 {
-  background: radial-gradient(54% 44% at 50% 34%, rgba(242, 243, 235, 0.88) 0%, rgba(242, 243, 235, 0.34) 52%, transparent 76%);
-}
-
-#canvasBg .sec-07 {
-  background: radial-gradient(76% 64% at 50% 56%, rgba(37, 50, 65, 0.12) 0%, rgba(20, 29, 39, 0.24) 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 36%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 36%, #000 100%);
-}
-
-/* Keep Slide 06 & 07 transparent over #canvasBg without mutating Slide 06 CSS file */
+/* Keep Slide 06 transparent over Layer 0 and above Slide 07 upward dusk feather */
 #slide-06.deck-slide--direction {
   background: transparent;
+  z-index: 2;
 }
 
 #slide-06 .wave-bg {
   display: none;
-}
-
-#slide-07.deck-slide--contact {
-  background: transparent;
 }

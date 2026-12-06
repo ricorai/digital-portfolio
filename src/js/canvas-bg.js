@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Adaptive Topographic Wallpaper (Whisper Site-Ready, 14 Deterministic Strata)
-   GPU-composited <canvas> slices (<=4096px) + sticky-pinned Slide 04 runway.
+   Adaptive Topographic Wallpaper (Whisper Site-Ready, 11 Light Strata)
+   Locked Layer 0: single static continuous <canvas> backdrop (<=4096px slices).
    ========================================================================== */
 
 const VIEW_W = 1440;
 const REF_STOPS = [0, 900, 1800, 2700, 5723, 8018, 8918, 9818];
 
-// 11 Light Parchment Strata (01 -> 06) + 3 Nightfall Slate Strata (07) = 14 total
+// 11 Light Parchment Strata (01 -> 06+)
 const STRATA_SPECS = [
   {
     id: 's01', x0: -260, y0: 420, x1: 1180, y1: -220, dir: -1, band: 640,
@@ -73,27 +73,6 @@ const STRATA_SPECS = [
     a1: 40, f1: 2.5, p1: 1.2, a2: 16, f2: 5.0, p2: 2.3, a3: 8, f3: 7.8, p3: 1.0,
     fan: 0.12, step: 9.5, stroke: '#253241', fadeTail: true,
     stops: ['#DCE2D8', '#C9D2C8', '#9EAEAA']
-  }
-];
-
-const NIGHT_STRATA_SPECS = [
-  {
-    id: 'n12', x0: -260, y0: 9380, x1: 1700, y1: 8740, dir: 1, band: 580,
-    a1: 38, f1: 2.2, p1: 0.5, a2: 16, f2: 4.4, p2: 1.8, a3: 7, f3: 6.8, p3: 0.7,
-    fan: 0.12, step: 9.5, stroke: '#384A5E', crestStroke: '#43576E', fadeTail: false,
-    stops: ['#2E3E50', '#293849', '#253241']
-  },
-  {
-    id: 'n13', x0: -260, y0: 8980, x1: 1700, y1: 9600, dir: 1, band: 600,
-    a1: 42, f1: 2.5, p1: 1.4, a2: 17, f2: 4.9, p2: 0.4, a3: 8, f3: 7.4, p3: 1.9,
-    fan: 0.13, step: 9.5, stroke: '#2F3F52', crestStroke: '#384A5E', fadeTail: false,
-    stops: ['#2A394B', '#253241', '#1E2936']
-  },
-  {
-    id: 'n14', x0: -260, y0: 9880, x1: 1700, y1: 9220, dir: 1, band: 720,
-    a1: 36, f1: 2.1, p1: 2.1, a2: 15, f2: 4.3, p2: 1.1, a3: 7, f3: 6.9, p3: 0.3,
-    fan: 0.11, step: 9, stroke: '#384A5E', crestStroke: '#465B73', fadeTail: false,
-    stops: ['#2F3F52', '#283647', '#253241']
   }
 ];
 
@@ -371,46 +350,14 @@ export function initCanvasBg() {
     deckWrap.insertBefore(host, deckWrap.firstChild);
   }
 
-  host.innerHTML = '';
-
-  const topSeg = document.createElement('div');
-  topSeg.className = 'canvas-bg-seg canvas-bg-seg--top';
-
-  const runwaySeg = document.createElement('div');
-  runwaySeg.className = 'canvas-bg-runway';
-  const pinEl = document.createElement('div');
-  pinEl.className = 'canvas-bg-pin';
-  runwaySeg.appendChild(pinEl);
-
-  const bottomSeg = document.createElement('div');
-  bottomSeg.className = 'canvas-bg-seg canvas-bg-seg--bottom';
-
-  host.append(topSeg, runwaySeg, bottomSeg);
-
   const slides = [];
   for (let i = 1; i <= 7; i++) {
     slides.push(document.getElementById(`slide-0${i}`));
   }
 
   const scratchA = document.createElement('canvas');
-  const scratchB = document.createElement('canvas');
-
-  let lastBakeSig = '';
-  let bakedBottomStartWorldY = 3270 + 900;
-  let bakedWorldH = 9818;
-  let bakedDuskReactiveWorldTop = 8018;
-  let cachedS6DocTop = 8018;
-  let cachedS7DocTop = 8918;
-
-  let bandEls = {
-    s01: null,
-    s02: null,
-    s03: null,
-    s05: null,
-    s06: null,
-    s07: null,
-    nightReactive: null
-  };
+  let lastRenderW = 0;
+  let lastDpr = 0;
 
   function getDocOffset(el) {
     if (!el) return 0;
@@ -448,47 +395,34 @@ export function initCanvasBg() {
     return Math.max(Math.ceil(minH), Math.ceil(padTop + headH + (head ? stageGap : 0) + accH + padBot));
   }
 
-  function measureLiveAnchors(includeS3Max = true) {
+  function measureLayerMetrics() {
     const hostW = Math.max(1, Math.round(host.clientWidth || deckWrap.clientWidth || window.innerWidth || 1440));
     const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
     const boxes = [];
     for (let i = 0; i < 7; i++) {
       const s = slides[i];
-      const top = s ? Math.round(getDocOffset(s)) : Math.round((REF_STOPS[i] / 9818) * 9818);
+      const top = s ? Math.round(getDocOffset(s)) : REF_STOPS[i];
       const h = s ? Math.round(s.offsetHeight) : (REF_STOPS[i + 1] - REF_STOPS[i]);
       boxes.push({ top, h });
     }
     const s7End = boxes[6].top + boxes[6].h;
     const docH = Math.max(1, Math.round(Math.max(deckWrap.scrollHeight || 0, s7End)));
-    const stageH = Math.max(1, Math.round(pinEl.offsetHeight || window.innerHeight || 900));
-    const s3MaxH = includeS3Max ? measureMaxS3Height(slides[2]) : 0;
-    const s5Top = boxes[4].top;
-    const bottomH = Math.max(1, docH - s5Top);
+    const s3MaxH = measureMaxS3Height(slides[2]);
+    const extraS3H = slides[2] ? Math.max(0, s3MaxH - boxes[2].h) : 0;
+    const maxWorldH = Math.max(docH, docH + extraS3H + 120);
 
     return {
       hostW,
       dpr,
       docH,
-      boxes,
-      stageH,
-      s3MaxH,
-      s5Top,
-      bottomH
+      maxWorldH,
+      boxes
     };
   }
 
-  function createBand(cls, top, height) {
-    const el = document.createElement('div');
-    el.className = `sec-band ${cls}`;
-    el.setAttribute('aria-hidden', 'true');
-    if (top !== null) el.style.top = `${top}px`;
-    if (height !== null) el.style.height = `${height}px`;
-    return el;
-  }
-
-  function renderSlice(container, segTopWorldY, worldY0, sliceH, state) {
+  function renderSlice(worldY0, sliceH, state) {
     if (sliceH <= 0) return;
-    const { hostW, dpr, worldH, scaleX, baseStops, lightFadeStart, lightFadeEnd, nightFadeStart, nightFadeEnd, valleyCurves, lightStrata, nightStrata } = state;
+    const { hostW, dpr, scaleX, valleyCurves, lightStrata } = state;
     const physW = Math.max(1, Math.round(hostW * dpr));
     const physH = Math.max(1, Math.round(sliceH * dpr));
 
@@ -496,9 +430,9 @@ export function initCanvasBg() {
     canvas.className = 'canvas-bg-slice';
     canvas.width = physW;
     canvas.height = physH;
-    canvas.style.top = `${worldY0 - segTopWorldY}px`;
+    canvas.style.top = `${worldY0}px`;
     canvas.style.height = `${sliceH}px`;
-    container.appendChild(canvas);
+    host.appendChild(canvas);
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
@@ -506,316 +440,83 @@ export function initCanvasBg() {
     const worldY1 = worldY0 + sliceH;
     ctx.setTransform(dpr, 0, 0, dpr, 0, -worldY0 * dpr);
 
-    // 1. Continuous sky-to-nightfall background gradient
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, worldH);
-    for (const [offset, color] of baseStops) {
-      bgGrad.addColorStop(offset, color);
-    }
-    ctx.fillStyle = bgGrad;
+    // 1. Continuous solid parchment base
+    ctx.fillStyle = '#F2F3EB';
     ctx.fillRect(0, worldY0, hostW, sliceH);
 
-    // 2. Valley field + 11 light strata with parchment mask fade
-    if (worldY0 < lightFadeEnd) {
-      const needsMask = worldY1 > lightFadeStart;
+    // 2. Valley contour field
+    drawValleyLines(ctx, valleyCurves, worldY0, worldY1, scaleX);
 
-      scratchA.width = physW;
-      scratchA.height = physH;
-      const ctxA = scratchA.getContext('2d');
-      ctxA.setTransform(dpr, 0, 0, dpr, 0, -worldY0 * dpr);
-      drawStrataList(ctxA, lightStrata, worldY0, worldY1, scaleX);
+    // 3. 11 light parchment strata blended once via scratchA
+    scratchA.width = physW;
+    scratchA.height = physH;
+    const ctxA = scratchA.getContext('2d');
+    ctxA.setTransform(dpr, 0, 0, dpr, 0, -worldY0 * dpr);
+    drawStrataList(ctxA, lightStrata, worldY0, worldY1, scaleX);
 
-      if (!needsMask) {
-        drawValleyLines(ctx, valleyCurves, worldY0, worldY1, scaleX);
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalAlpha = 0.64;
-        ctx.drawImage(scratchA, 0, 0);
-        ctx.restore();
-      } else {
-        scratchB.width = physW;
-        scratchB.height = physH;
-        const ctxB = scratchB.getContext('2d');
-        ctxB.setTransform(dpr, 0, 0, dpr, 0, -worldY0 * dpr);
-        drawValleyLines(ctxB, valleyCurves, worldY0, worldY1, scaleX);
-
-        ctxB.save();
-        ctxB.setTransform(1, 0, 0, 1, 0, 0);
-        ctxB.globalAlpha = 0.64;
-        ctxB.drawImage(scratchA, 0, 0);
-
-        ctxB.setTransform(dpr, 0, 0, dpr, 0, -worldY0 * dpr);
-        ctxB.globalAlpha = 1;
-        ctxB.globalCompositeOperation = 'destination-in';
-        const mGrad = ctxB.createLinearGradient(0, lightFadeStart, 0, lightFadeEnd);
-        mGrad.addColorStop(0, 'rgba(255,255,255,1)');
-        mGrad.addColorStop(1, 'rgba(255,255,255,0)');
-        ctxB.fillStyle = mGrad;
-        ctxB.fillRect(0, worldY0, hostW, sliceH);
-        ctxB.restore();
-
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(scratchB, 0, 0);
-        ctx.restore();
-      }
-    }
-
-    // 3. Nightfall 3 slate strata with nightfall mask fade
-    if (worldY1 > nightFadeStart) {
-      const needsMask = worldY0 < nightFadeEnd;
-      if (!needsMask) {
-        drawStrataList(ctx, nightStrata, worldY0, worldY1, scaleX);
-      } else {
-        scratchA.width = physW;
-        scratchA.height = physH;
-        const ctxA = scratchA.getContext('2d');
-        ctxA.setTransform(dpr, 0, 0, dpr, 0, -worldY0 * dpr);
-        drawStrataList(ctxA, nightStrata, worldY0, worldY1, scaleX);
-
-        ctxA.save();
-        ctxA.globalCompositeOperation = 'destination-in';
-        const nGrad = ctxA.createLinearGradient(0, nightFadeStart, 0, nightFadeEnd);
-        nGrad.addColorStop(0, 'rgba(255,255,255,0)');
-        nGrad.addColorStop(1, 'rgba(255,255,255,1)');
-        ctxA.fillStyle = nGrad;
-        ctxA.fillRect(0, worldY0, hostW, sliceH);
-        ctxA.restore();
-
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(scratchA, 0, 0);
-        ctx.restore();
-      }
-    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 0.64;
+    ctx.drawImage(scratchA, 0, 0);
+    ctx.restore();
   }
 
-  function renderSegmentSlices(container, segStartWorldY, segEndWorldY, maxSliceCssH, state) {
-    let y = segStartWorldY;
-    while (y < segEndWorldY) {
-      const nextY = Math.min(segEndWorldY, y + maxSliceCssH);
-      renderSlice(container, segStartWorldY, y, nextY - y, state);
-      y = nextY;
-    }
-  }
-
-  function getBakeSig(m) {
-    return `${m.hostW}|${m.dpr}|${m.stageH}|${m.boxes[0].h}|${m.boxes[1].h}|${m.boxes[2].top}|${m.s3MaxH}|${m.boxes[4].h}|${m.boxes[5].h}|${m.bottomH}`;
-  }
-
-  function applyAnchors(m) {
-    const s3Top = m.boxes[2].top;
-    const s4Top = m.boxes[3].top;
-    const s5Top = m.boxes[4].top;
-    const s6Top = m.boxes[5].top;
-    const s7Top = m.boxes[6].top;
-
-    cachedS6DocTop = s6Top;
-    cachedS7DocTop = s7Top;
-
-    topSeg.style.top = '0px';
-    topSeg.style.height = `${Math.max(0, s4Top)}px`;
-
-    const liveS3Span = Math.max(0, s4Top - s3Top);
-
-    if (bandEls.s01) {
-      bandEls.s01.style.top = `${m.boxes[0].top}px`;
-      bandEls.s01.style.height = `${m.boxes[0].h}px`;
-    }
-    if (bandEls.s02) {
-      bandEls.s02.style.top = `${m.boxes[1].top}px`;
-      bandEls.s02.style.height = `${m.boxes[1].h}px`;
-    }
-    if (bandEls.s03) {
-      bandEls.s03.style.top = `${s3Top}px`;
-      bandEls.s03.style.height = `${Math.max(m.boxes[2].h, liveS3Span)}px`;
-    }
-
-    const midH = Math.max(m.boxes[3].h, s5Top - s4Top);
-    runwaySeg.style.top = `${s4Top}px`;
-    runwaySeg.style.height = `${midH}px`;
-
-    const bottomDocH = Math.max(0, m.docH - s5Top);
-    bottomSeg.style.top = `${s5Top}px`;
-    bottomSeg.style.height = `${bottomDocH}px`;
-
-    if (bandEls.nightReactive) {
-      bandEls.nightReactive.style.top = `${Math.max(0, bakedDuskReactiveWorldTop - bakedBottomStartWorldY)}px`;
-      bandEls.nightReactive.style.height = `${Math.max(1, bakedWorldH - bakedDuskReactiveWorldTop)}px`;
-    }
-    if (bandEls.s05) {
-      bandEls.s05.style.top = '0px';
-      bandEls.s05.style.height = `${Math.max(m.boxes[4].h, s6Top - s5Top)}px`;
-    }
-    if (bandEls.s06) {
-      bandEls.s06.style.top = `${Math.max(0, s6Top - s5Top)}px`;
-      bandEls.s06.style.height = `${Math.max(m.boxes[5].h, s7Top - s6Top)}px`;
-    }
-    if (bandEls.s07) {
-      bandEls.s07.style.top = `${Math.max(0, s7Top - s5Top)}px`;
-      bandEls.s07.style.height = `${Math.max(m.boxes[6].h, m.docH - s7Top)}px`;
-    }
-
-    updateNightfallScroll();
-  }
-
-  function render(mInput) {
-    const m = mInput || measureLiveAnchors();
-    const sig = getBakeSig(m);
-    if (sig === lastBakeSig) {
-      applyAnchors(m);
+  function render(force = false) {
+    const m = measureLayerMetrics();
+    if (!force && m.hostW === lastRenderW && m.dpr === lastDpr) {
       return;
     }
-    lastBakeSig = sig;
-
-    const s3Top = m.boxes[2].top;
-    const s3MaxEnd = s3Top + m.s3MaxH;
-    const bottomWorldStart = s3MaxEnd + m.stageH;
-    const s5Top = m.s5Top;
-    const s6WorldTop = bottomWorldStart + Math.max(1, m.boxes[5].top - s5Top);
-    const s7WorldTop = bottomWorldStart + Math.max(2, m.boxes[6].top - s5Top);
-    const worldH = Math.max(s7WorldTop + Math.max(1, m.boxes[6].h), bottomWorldStart + m.bottomH);
-    const s7H = Math.max(1, worldH - s7WorldTop);
-
-    bakedBottomStartWorldY = bottomWorldStart;
-    bakedWorldH = worldH;
+    lastRenderW = m.hostW;
+    lastDpr = m.dpr;
 
     const liveWorldStops = [
       0,
       Math.max(1, m.boxes[1].top),
-      Math.max(2, s3Top),
-      Math.max(3, s3MaxEnd),
-      bottomWorldStart,
-      s6WorldTop,
-      s7WorldTop,
-      worldH
+      Math.max(2, m.boxes[2].top),
+      Math.max(3, m.boxes[3].top),
+      Math.max(4, m.boxes[4].top),
+      Math.max(5, m.boxes[5].top),
+      Math.max(6, m.boxes[6].top),
+      Math.max(7, m.docH)
     ];
-
-    const duskStart = Math.max(s6WorldTop, s7WorldTop - 920);
-    const duskSpan = Math.max(160, s7WorldTop - duskStart);
-    const stopRatio = (y) => Math.max(0, Math.min(1, y / worldH));
-    bakedDuskReactiveWorldTop = Math.max(s6WorldTop, Math.round(s7WorldTop - 700));
-
-    const baseStops = [
-      [0, '#F2F3EB'],
-      [stopRatio(duskStart), '#F2F3EB'],
-      [stopRatio(duskStart + duskSpan * 0.45), '#ECEEE5'],
-      [stopRatio(duskStart + duskSpan * 0.76), '#D4D8D2'],
-      [stopRatio(s7WorldTop - 2), '#6B7A85'],
-      [stopRatio(s7WorldTop + Math.min(s7H * 0.24, 216)), '#2E3C4D'],
-      [stopRatio(s7WorldTop + Math.min(s7H * 0.48, 432)), '#253241'],
-      [1, '#253241']
-    ];
-
-    const lightFadeStart = duskStart + duskSpan * 0.31;
-    const lightFadeEnd = Math.max(lightFadeStart + 1, s7WorldTop + s7H * 0.04);
-    const nightFadeStart = duskStart + duskSpan * 0.53;
-    const nightFadeEnd = Math.max(nightFadeStart + 1, s7WorldTop + s7H * 0.07);
 
     const mapY = makeYMapper(liveWorldStops);
     const lightStrata = STRATA_SPECS.map((s) => prepareStratum(s, false, mapY, liveWorldStops));
-    const nightStrata = NIGHT_STRATA_SPECS.map((s) => prepareStratum(s, true, mapY, liveWorldStops));
-    const valleyCurves = buildValleyCurves(Math.ceil(s7WorldTop + 260));
+    const valleyCurves = buildValleyCurves(Math.ceil(m.maxWorldH + 320));
 
     const state = {
       hostW: m.hostW,
       dpr: m.dpr,
-      worldH,
       scaleX: m.hostW / VIEW_W,
-      baseStops,
-      lightFadeStart,
-      lightFadeEnd,
-      nightFadeStart,
-      nightFadeEnd,
       valleyCurves,
-      lightStrata,
-      nightStrata
+      lightStrata
     };
 
     const maxSliceCssH = Math.min(2048, Math.floor(4096 / m.dpr));
+    host.innerHTML = '';
 
-    topSeg.innerHTML = '';
-    pinEl.innerHTML = '';
-    bottomSeg.innerHTML = '';
-
-    // Segment 1: Top (Slides 01..03 continuous 1:1 pre-baked curtain reveal)
-    if (s3MaxEnd > 0) {
-      renderSegmentSlices(topSeg, 0, s3MaxEnd, maxSliceCssH, state);
-    }
-
-    bandEls.s01 = createBand('sec-01', m.boxes[0].top, m.boxes[0].h);
-    bandEls.s02 = createBand('sec-02', m.boxes[1].top, m.boxes[1].h);
-    bandEls.s03 = createBand('sec-03', s3Top, m.boxes[2].h);
-    topSeg.append(bandEls.s01, bandEls.s02, bandEls.s03);
-
-    // Segment 2: Sticky-pinned Slide 04 backdrop stage
-    renderSegmentSlices(pinEl, s3MaxEnd, bottomWorldStart, maxSliceCssH, state);
-    pinEl.appendChild(createBand('sec-04-stage', null, null));
-
-    // Segment 3: Bottom (Slides 05 -> 07)
-    renderSegmentSlices(bottomSeg, bottomWorldStart, worldH, maxSliceCssH, state);
-
-    bandEls.nightReactive = document.createElement('div');
-    bandEls.nightReactive.className = 'nightfall-reactive';
-    bandEls.nightReactive.setAttribute('aria-hidden', 'true');
-    bandEls.s05 = createBand('sec-05', 0, m.boxes[4].h);
-    bandEls.s06 = createBand('sec-06', m.boxes[5].top - s5Top, m.boxes[5].h);
-    bandEls.s07 = createBand('sec-07', m.boxes[6].top - s5Top, m.boxes[6].h);
-    bottomSeg.append(bandEls.nightReactive, bandEls.s05, bandEls.s06, bandEls.s07);
-
-    applyAnchors(m);
-  }
-
-  function syncAnchors() {
-    const m = measureLiveAnchors();
-    if (getBakeSig(m) !== lastBakeSig) {
-      render(m);
-    } else {
-      applyAnchors(m);
+    let y = 0;
+    while (y < m.maxWorldH) {
+      const nextY = Math.min(m.maxWorldH, y + maxSliceCssH);
+      renderSlice(y, nextY - y, state);
+      y = nextY;
     }
   }
 
-  function updateNightfallScroll() {
-    const start = Math.max(0, cachedS6DocTop - 420);
-    const end = Math.max(start + 1, cachedS7DocTop);
-    const p = Math.max(0, Math.min(1, (window.scrollY + window.innerHeight * 0.45 - start) / (end - start)));
-    host.style.setProperty('--night-shift', p.toFixed(3));
-  }
-
-  let anchorRaf = 0;
-  function scheduleApplyAnchors() {
-    if (anchorRaf) return;
-    anchorRaf = requestAnimationFrame(() => {
-      anchorRaf = 0;
-      applyAnchors(measureLiveAnchors(false));
+  let resizeRaf = 0;
+  function scheduleResizeRender() {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      render(false);
     });
   }
 
-  let syncRaf = 0;
-  function scheduleSyncAnchors() {
-    if (syncRaf) return;
-    syncRaf = requestAnimationFrame(() => {
-      syncRaf = 0;
-      syncAnchors();
-    });
-  }
+  window.addEventListener('resize', scheduleResizeRender, { passive: true });
+  render(true);
 
-  if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(scheduleApplyAnchors);
-    ro.observe(deckWrap);
-    slides.forEach((s) => {
-      if (s) ro.observe(s);
-    });
-  }
-
-  window.addEventListener('resize', scheduleSyncAnchors, { passive: true });
-  window.addEventListener('scroll', updateNightfallScroll, { passive: true });
-  deckWrap.addEventListener('transitionend', scheduleApplyAnchors, { passive: true });
-  window.addEventListener('load', syncAnchors, { passive: true });
-
-  render();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(syncAnchors).catch(() => {});
-  }
-
-  return { sync: render, syncAnchors };
+  return {
+    sync: () => render(false),
+    syncAnchors: () => {}
+  };
 }

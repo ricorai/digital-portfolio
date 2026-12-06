@@ -7,15 +7,7 @@ export function initContactSection({ reduced, scrollNav } = {}) {
   const backToTopBtn = document.getElementById('backToTopBtn');
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  const CREAM = [242, 243, 235]; // #F2F3EB
-  const NAVY = [37, 50, 65];     // #253241
-
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const rgb = (c1, c2, t) =>
-    `rgb(${Math.round(lerp(c1[0], c2[0], t))}, ${Math.round(lerp(c1[1], c2[1], t))}, ${Math.round(lerp(c1[2], c2[2], t))})`;
-  const rgba = (c1, a1, c2, a2, t) =>
-    `rgba(${Math.round(lerp(c1[0], c2[0], t))}, ${Math.round(lerp(c1[1], c2[1], t))}, ${Math.round(lerp(c1[2], c2[2], t))}, ${lerp(a1, a2, t).toFixed(3)})`;
 
   let currentT = -1;
   let rafPending = false;
@@ -44,8 +36,7 @@ export function initContactSection({ reduced, scrollNav } = {}) {
   function computeProgress() {
     const vh = window.innerHeight || 1;
     const rect = slide07.getBoundingClientRect();
-    // Purely local bounds: starts transitioning as #slide-07 enters from bottom,
-    // settles to t = 1 as #slide-07 approaches top of viewport.
+    // Purely local bounds: transitions fixed header & orb rail as #slide-07 enters
     const startY = vh * 0.92;
     const endY = vh * 0.14;
     return clamp01((startY - rect.top) / Math.max(1, startY - endY));
@@ -56,16 +47,9 @@ export function initContactSection({ reduced, scrollNav } = {}) {
     if (rounded === currentT) return;
     currentT = rounded;
 
-    const isDark = rounded >= 0.5;
     const isNavDark = rounded >= 0.48;
     slide07.style.setProperty('--nav-dark-t', String(rounded));
-    slide07.style.setProperty('--contact-bg', rgb(CREAM, NAVY, rounded));
-    slide07.style.setProperty('--contact-ink', rgb(NAVY, CREAM, rounded));
-    slide07.style.setProperty('--contact-muted', rgba(NAVY, 0.68, CREAM, 0.72, rounded));
-    slide07.style.setProperty('--contact-body', rgba(NAVY, 0.88, CREAM, 0.88, rounded));
-    slide07.style.setProperty('--contact-hairline', rgba(NAVY, 0.22, CREAM, 0.24, rounded));
-    slide07.style.setProperty('--contact-hairline-hover', rgba(NAVY, 0.56, CREAM, 0.65, rounded));
-    slide07.classList.toggle('is-dark-theme', isDark);
+    slide07.classList.add('is-dark-theme');
 
     if (siteHeader) {
       siteHeader.classList.toggle('is-dark-theme', isNavDark);
