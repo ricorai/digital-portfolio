@@ -38,28 +38,6 @@
   pointer-events: none;
 }
 
-.canvas-bg-top-fixed,
-.canvas-bg-top-exp,
-.canvas-bg-top-exp-inner {
-  position: absolute;
-  left: 0;
-  right: 0;
-  width: 100%;
-  pointer-events: none;
-}
-
-.canvas-bg-top-fixed,
-.canvas-bg-top-exp {
-  overflow: hidden;
-  z-index: 1;
-}
-
-.canvas-bg-top-exp-inner {
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform;
-}
-
 .canvas-bg-runway {
   position: absolute;
   left: 0;

@@ -375,13 +375,6 @@ export function initCanvasBg() {
 
   const topSeg = document.createElement('div');
   topSeg.className = 'canvas-bg-seg canvas-bg-seg--top';
-  const topFixed = document.createElement('div');
-  topFixed.className = 'canvas-bg-top-fixed';
-  const topExp = document.createElement('div');
-  topExp.className = 'canvas-bg-top-exp';
-  const topExpInner = document.createElement('div');
-  topExpInner.className = 'canvas-bg-top-exp-inner';
-  topExp.appendChild(topExpInner);
 
   const runwaySeg = document.createElement('div');
   runwaySeg.className = 'canvas-bg-runway';
@@ -403,8 +396,6 @@ export function initCanvasBg() {
   const scratchB = document.createElement('canvas');
 
   let lastBakeSig = '';
-  let bakedS3Top = 1800;
-  let bakedS3MaxH = 1470;
   let bakedBottomStartWorldY = 3270 + 900;
   let bakedWorldH = 9818;
   let bakedDuskReactiveWorldTop = 8018;
@@ -432,23 +423,32 @@ export function initCanvasBg() {
     const stage = s3.querySelector('.exp-stage');
     const acc = document.getElementById('expAccordion');
     if (!stage || !acc) return s3.offsetHeight;
-    const s3Rect = s3.getBoundingClientRect();
-    const accRect = acc.getBoundingClientRect();
-    const padBot = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
-    let unexpanded = 0;
+    const stageStyle = getComputedStyle(stage);
+    const padTop = parseFloat(stageStyle.paddingTop) || 0;
+    const padBot = parseFloat(stageStyle.paddingBottom) || 0;
+    const stageGap = parseFloat(stageStyle.rowGap || stageStyle.gap) || 0;
+    const head = stage.querySelector('.section-head-split');
+    const headH = head ? head.offsetHeight : 0;
+    const accStyle = getComputedStyle(acc);
+    const accGap = parseFloat(accStyle.rowGap || accStyle.gap) || 0;
     const rows = acc.querySelectorAll('.exp-row');
+    let accH = 0;
     for (let i = 0; i < rows.length; i++) {
-      const panel = rows[i].querySelector('.exp-panel');
-      const inner = rows[i].querySelector('.exp-panel-inner');
-      if (!panel || !inner) continue;
-      const innerH = Math.ceil(Math.max(inner.scrollHeight, inner.getBoundingClientRect().height, inner.offsetHeight));
-      unexpanded += Math.max(0, innerH - panel.offsetHeight);
+      const row = rows[i];
+      const rowStyle = getComputedStyle(row);
+      const rowBorders = (parseFloat(rowStyle.borderTopWidth) || 0) + (parseFloat(rowStyle.borderBottomWidth) || 0);
+      const trigger = row.querySelector('.exp-trigger');
+      const inner = row.querySelector('.exp-panel-inner');
+      const triggerH = trigger ? trigger.offsetHeight : 0;
+      const innerH = inner ? Math.ceil(Math.max(inner.scrollHeight, inner.offsetHeight)) : 0;
+      accH += rowBorders + triggerH + innerH;
+      if (i > 0) accH += accGap;
     }
-    const naturalExpanded = Math.ceil((accRect.bottom - s3Rect.top) + padBot + unexpanded);
-    return Math.max(s3.offsetHeight, naturalExpanded);
+    const minH = parseFloat(getComputedStyle(s3).minHeight) || window.innerHeight || 0;
+    return Math.max(Math.ceil(minH), Math.ceil(padTop + headH + (head ? stageGap : 0) + accH + padBot));
   }
 
-  function measureLiveAnchors() {
+  function measureLiveAnchors(includeS3Max = true) {
     const hostW = Math.max(1, Math.round(host.clientWidth || deckWrap.clientWidth || window.innerWidth || 1440));
     const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
     const boxes = [];
@@ -461,7 +461,7 @@ export function initCanvasBg() {
     const s7End = boxes[6].top + boxes[6].h;
     const docH = Math.max(1, Math.round(Math.max(deckWrap.scrollHeight || 0, s7End)));
     const stageH = Math.max(1, Math.round(pinEl.offsetHeight || window.innerHeight || 900));
-    const s3MaxH = measureMaxS3Height(slides[2]);
+    const s3MaxH = includeS3Max ? measureMaxS3Height(slides[2]) : 0;
     const s5Top = boxes[4].top;
     const bottomH = Math.max(1, docH - s5Top);
 
@@ -615,14 +615,7 @@ export function initCanvasBg() {
     topSeg.style.top = '0px';
     topSeg.style.height = `${Math.max(0, s4Top)}px`;
 
-    topFixed.style.top = '0px';
-    topFixed.style.height = `${Math.max(0, bakedS3Top)}px`;
-
     const liveS3Span = Math.max(0, s4Top - s3Top);
-    topExp.style.top = `${s3Top}px`;
-    topExp.style.height = `${liveS3Span}px`;
-    const scaleY = liveS3Span / Math.max(1, bakedS3MaxH);
-    topExpInner.style.transform = `scaleY(${scaleY.toFixed(6)})`;
 
     if (bandEls.s01) {
       bandEls.s01.style.top = `${m.boxes[0].top}px`;
@@ -683,8 +676,6 @@ export function initCanvasBg() {
     const worldH = Math.max(s7WorldTop + Math.max(1, m.boxes[6].h), bottomWorldStart + m.bottomH);
     const s7H = Math.max(1, worldH - s7WorldTop);
 
-    bakedS3Top = s3Top;
-    bakedS3MaxH = Math.max(1, m.s3MaxH);
     bakedBottomStartWorldY = bottomWorldStart;
     bakedWorldH = worldH;
 
@@ -742,23 +733,19 @@ export function initCanvasBg() {
 
     const maxSliceCssH = Math.min(2048, Math.floor(4096 / m.dpr));
 
-    topFixed.innerHTML = '';
-    topExpInner.innerHTML = '';
     topSeg.innerHTML = '';
     pinEl.innerHTML = '';
     bottomSeg.innerHTML = '';
 
-    // Segment 1: Top (Slides 01..02 fixed + Slide 03 pre-baked expanded)
-    if (s3Top > 0) {
-      renderSegmentSlices(topFixed, 0, s3Top, maxSliceCssH, state);
+    // Segment 1: Top (Slides 01..03 continuous 1:1 pre-baked curtain reveal)
+    if (s3MaxEnd > 0) {
+      renderSegmentSlices(topSeg, 0, s3MaxEnd, maxSliceCssH, state);
     }
-    topExpInner.style.height = `${bakedS3MaxH}px`;
-    renderSegmentSlices(topExpInner, s3Top, s3MaxEnd, maxSliceCssH, state);
 
     bandEls.s01 = createBand('sec-01', m.boxes[0].top, m.boxes[0].h);
     bandEls.s02 = createBand('sec-02', m.boxes[1].top, m.boxes[1].h);
     bandEls.s03 = createBand('sec-03', s3Top, m.boxes[2].h);
-    topSeg.append(topFixed, topExp, bandEls.s01, bandEls.s02, bandEls.s03);
+    topSeg.append(bandEls.s01, bandEls.s02, bandEls.s03);
 
     // Segment 2: Sticky-pinned Slide 04 backdrop stage
     renderSegmentSlices(pinEl, s3MaxEnd, bottomWorldStart, maxSliceCssH, state);
@@ -795,16 +782,25 @@ export function initCanvasBg() {
   }
 
   let anchorRaf = 0;
-  function scheduleSyncAnchors() {
+  function scheduleApplyAnchors() {
     if (anchorRaf) return;
     anchorRaf = requestAnimationFrame(() => {
       anchorRaf = 0;
+      applyAnchors(measureLiveAnchors(false));
+    });
+  }
+
+  let syncRaf = 0;
+  function scheduleSyncAnchors() {
+    if (syncRaf) return;
+    syncRaf = requestAnimationFrame(() => {
+      syncRaf = 0;
       syncAnchors();
     });
   }
 
   if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(syncAnchors);
+    const ro = new ResizeObserver(scheduleApplyAnchors);
     ro.observe(deckWrap);
     slides.forEach((s) => {
       if (s) ro.observe(s);
@@ -812,8 +808,8 @@ export function initCanvasBg() {
   }
 
   window.addEventListener('resize', scheduleSyncAnchors, { passive: true });
-  window.addEventListener('scroll', syncAnchors, { passive: true });
-  deckWrap.addEventListener('transitionend', syncAnchors, { passive: true });
+  window.addEventListener('scroll', updateNightfallScroll, { passive: true });
+  deckWrap.addEventListener('transitionend', scheduleApplyAnchors, { passive: true });
   window.addEventListener('load', syncAnchors, { passive: true });
 
   render();
