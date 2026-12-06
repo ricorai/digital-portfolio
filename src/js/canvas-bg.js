@@ -360,7 +360,7 @@ function drawStrataList(ctx, strata, y0, y1, scaleX) {
 
 export function initCanvasBg() {
   const deckWrap = document.querySelector('.deck-wrap');
-  if (!deckWrap) return { sync: () => {} };
+  if (!deckWrap) return { sync: () => {}, syncAnchors: () => {} };
 
   let host = document.getElementById('canvasBg');
   if (!host) {
@@ -375,11 +375,20 @@ export function initCanvasBg() {
 
   const topSeg = document.createElement('div');
   topSeg.className = 'canvas-bg-seg canvas-bg-seg--top';
+  const topFixed = document.createElement('div');
+  topFixed.className = 'canvas-bg-top-fixed';
+  const topExp = document.createElement('div');
+  topExp.className = 'canvas-bg-top-exp';
+  const topExpInner = document.createElement('div');
+  topExpInner.className = 'canvas-bg-top-exp-inner';
+  topExp.appendChild(topExpInner);
+
   const runwaySeg = document.createElement('div');
   runwaySeg.className = 'canvas-bg-runway';
   const pinEl = document.createElement('div');
   pinEl.className = 'canvas-bg-pin';
   runwaySeg.appendChild(pinEl);
+
   const bottomSeg = document.createElement('div');
   bottomSeg.className = 'canvas-bg-seg canvas-bg-seg--bottom';
 
@@ -393,74 +402,78 @@ export function initCanvasBg() {
   const scratchA = document.createElement('canvas');
   const scratchB = document.createElement('canvas');
 
-  let lastSig = '';
+  let lastBakeSig = '';
+  let bakedS3Top = 1800;
+  let bakedS3MaxH = 1470;
+  let bakedBottomStartWorldY = 3270 + 900;
+  let bakedWorldH = 9818;
+  let bakedDuskReactiveWorldTop = 8018;
   let cachedS6DocTop = 8018;
   let cachedS7DocTop = 8918;
-  let lastScrollAt = 0;
-  let resizeTimer = 0;
-  let layoutRaf = 0;
-  let scrollRaf = 0;
 
-  function measureLiveLayout() {
-    const deckRect = deckWrap.getBoundingClientRect();
+  let bandEls = {
+    s01: null,
+    s02: null,
+    s03: null,
+    s05: null,
+    s06: null,
+    s07: null,
+    nightReactive: null
+  };
+
+  function getDocOffset(el) {
+    if (!el) return 0;
+    if (el.offsetParent === deckWrap) return el.offsetTop;
+    return Math.round(el.getBoundingClientRect().top - deckWrap.getBoundingClientRect().top);
+  }
+
+  function measureMaxS3Height(s3) {
+    if (!s3) return 900;
+    const stage = s3.querySelector('.exp-stage');
+    const acc = document.getElementById('expAccordion');
+    if (!stage || !acc) return s3.offsetHeight;
+    const s3Rect = s3.getBoundingClientRect();
+    const accRect = acc.getBoundingClientRect();
+    const padBot = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
+    let unexpanded = 0;
+    const rows = acc.querySelectorAll('.exp-row');
+    for (let i = 0; i < rows.length; i++) {
+      const panel = rows[i].querySelector('.exp-panel');
+      const inner = rows[i].querySelector('.exp-panel-inner');
+      if (!panel || !inner) continue;
+      const innerH = Math.ceil(Math.max(inner.scrollHeight, inner.getBoundingClientRect().height, inner.offsetHeight));
+      unexpanded += Math.max(0, innerH - panel.offsetHeight);
+    }
+    const naturalExpanded = Math.ceil((accRect.bottom - s3Rect.top) + padBot + unexpanded);
+    return Math.max(s3.offsetHeight, naturalExpanded);
+  }
+
+  function measureLiveAnchors() {
     const hostW = Math.max(1, Math.round(host.clientWidth || deckWrap.clientWidth || window.innerWidth || 1440));
     const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-    const docH = Math.max(
-      1,
-      Math.round(deckWrap.scrollHeight || document.documentElement.scrollHeight || 9818)
-    );
-
     const boxes = [];
     for (let i = 0; i < 7; i++) {
       const s = slides[i];
-      const top = s ? Math.round(s.getBoundingClientRect().top - deckRect.top) : Math.round((REF_STOPS[i] / 9818) * docH);
-      const h = s ? Math.round(s.offsetHeight) : Math.round(((REF_STOPS[i + 1] - REF_STOPS[i]) / 9818) * docH);
+      const top = s ? Math.round(getDocOffset(s)) : Math.round((REF_STOPS[i] / 9818) * 9818);
+      const h = s ? Math.round(s.offsetHeight) : (REF_STOPS[i + 1] - REF_STOPS[i]);
       boxes.push({ top, h });
     }
-
-    const toolsRunway = document.getElementById('toolsRunway');
-    const toolsStage = toolsRunway ? toolsRunway.querySelector('.tools-stage') : null;
-    let runwayTop = boxes[3].top;
-    let runwayH = 0;
-    let stageH = 0;
-    if (toolsRunway && toolsStage) {
-      runwayTop = Math.max(boxes[3].top, Math.round(toolsRunway.getBoundingClientRect().top - deckRect.top));
-      runwayH = Math.max(1, Math.round(toolsRunway.offsetHeight));
-      stageH = Math.max(1, Math.round(toolsStage.getBoundingClientRect().height || window.innerHeight || 900));
-    }
-    const runwayTravel = Math.max(0, runwayH - stageH);
-    const bottomDocStart = runwayH > 0 ? runwayTop + runwayH : boxes[4].top;
-    const bottomWorldStart = runwayH > 0 ? runwayTop + stageH : boxes[4].top;
-
-    const worldH = Math.max(1, docH - runwayTravel);
-    const worldBoxes = boxes.map((b, i) => {
-      if (i < 3) return { ...b };
-      if (i === 3) return { top: b.top, h: Math.max(1, b.h - runwayTravel) };
-      return { top: Math.max(1, b.top - runwayTravel), h: b.h };
-    });
-
-    const liveWorldStops = [0];
-    for (let i = 1; i < 7; i++) {
-      liveWorldStops.push(Math.max(liveWorldStops[i - 1] + 1, worldBoxes[i].top));
-    }
-    const s7w = worldBoxes[6];
-    const finalWorldH = Math.max(liveWorldStops[6] + 1, Math.max(worldH, s7w.top + s7w.h));
-    liveWorldStops.push(finalWorldH);
+    const s7End = boxes[6].top + boxes[6].h;
+    const docH = Math.max(1, Math.round(Math.max(deckWrap.scrollHeight || 0, s7End)));
+    const stageH = Math.max(1, Math.round(pinEl.offsetHeight || window.innerHeight || 900));
+    const s3MaxH = measureMaxS3Height(slides[2]);
+    const s5Top = boxes[4].top;
+    const bottomH = Math.max(1, docH - s5Top);
 
     return {
       hostW,
       dpr,
       docH,
-      worldH: finalWorldH,
       boxes,
-      worldBoxes,
-      liveWorldStops,
-      runwayTop,
-      runwayH,
       stageH,
-      runwayTravel,
-      bottomDocStart,
-      bottomWorldStart
+      s3MaxH,
+      s5Top,
+      bottomH
     };
   }
 
@@ -585,48 +598,137 @@ export function initCanvasBg() {
     }
   }
 
-  function render() {
-    layoutRaf = 0;
-    const m = measureLiveLayout();
-    const sig = `${m.hostW}|${m.dpr}|${m.docH}|${m.runwayTop}|${m.runwayH}|${m.stageH}|${m.boxes.map((b) => `${b.top},${b.h}`).join(';')}`;
-    if (sig === lastSig) return;
-    lastSig = sig;
+  function getBakeSig(m) {
+    return `${m.hostW}|${m.dpr}|${m.stageH}|${m.boxes[0].h}|${m.boxes[1].h}|${m.boxes[2].top}|${m.s3MaxH}|${m.boxes[4].h}|${m.boxes[5].h}|${m.bottomH}`;
+  }
 
-    cachedS6DocTop = m.boxes[5].top;
-    cachedS7DocTop = m.boxes[6].top;
+  function applyAnchors(m) {
+    const s3Top = m.boxes[2].top;
+    const s4Top = m.boxes[3].top;
+    const s5Top = m.boxes[4].top;
+    const s6Top = m.boxes[5].top;
+    const s7Top = m.boxes[6].top;
 
-    const s6w = m.worldBoxes[5];
-    const s7w = m.worldBoxes[6];
-    const s7H = Math.max(1, s7w.h);
-    const duskStart = Math.max(s6w.top, s7w.top - 920);
-    const duskSpan = Math.max(160, s7w.top - duskStart);
-    const stopRatio = (y) => Math.max(0, Math.min(1, y / m.worldH));
+    cachedS6DocTop = s6Top;
+    cachedS7DocTop = s7Top;
+
+    topSeg.style.top = '0px';
+    topSeg.style.height = `${Math.max(0, s4Top)}px`;
+
+    topFixed.style.top = '0px';
+    topFixed.style.height = `${Math.max(0, bakedS3Top)}px`;
+
+    const liveS3Span = Math.max(0, s4Top - s3Top);
+    topExp.style.top = `${s3Top}px`;
+    topExp.style.height = `${liveS3Span}px`;
+    const scaleY = liveS3Span / Math.max(1, bakedS3MaxH);
+    topExpInner.style.transform = `scaleY(${scaleY.toFixed(6)})`;
+
+    if (bandEls.s01) {
+      bandEls.s01.style.top = `${m.boxes[0].top}px`;
+      bandEls.s01.style.height = `${m.boxes[0].h}px`;
+    }
+    if (bandEls.s02) {
+      bandEls.s02.style.top = `${m.boxes[1].top}px`;
+      bandEls.s02.style.height = `${m.boxes[1].h}px`;
+    }
+    if (bandEls.s03) {
+      bandEls.s03.style.top = `${s3Top}px`;
+      bandEls.s03.style.height = `${Math.max(m.boxes[2].h, liveS3Span)}px`;
+    }
+
+    const midH = Math.max(m.boxes[3].h, s5Top - s4Top);
+    runwaySeg.style.top = `${s4Top}px`;
+    runwaySeg.style.height = `${midH}px`;
+
+    const bottomDocH = Math.max(0, m.docH - s5Top);
+    bottomSeg.style.top = `${s5Top}px`;
+    bottomSeg.style.height = `${bottomDocH}px`;
+
+    if (bandEls.nightReactive) {
+      bandEls.nightReactive.style.top = `${Math.max(0, bakedDuskReactiveWorldTop - bakedBottomStartWorldY)}px`;
+      bandEls.nightReactive.style.height = `${Math.max(1, bakedWorldH - bakedDuskReactiveWorldTop)}px`;
+    }
+    if (bandEls.s05) {
+      bandEls.s05.style.top = '0px';
+      bandEls.s05.style.height = `${Math.max(m.boxes[4].h, s6Top - s5Top)}px`;
+    }
+    if (bandEls.s06) {
+      bandEls.s06.style.top = `${Math.max(0, s6Top - s5Top)}px`;
+      bandEls.s06.style.height = `${Math.max(m.boxes[5].h, s7Top - s6Top)}px`;
+    }
+    if (bandEls.s07) {
+      bandEls.s07.style.top = `${Math.max(0, s7Top - s5Top)}px`;
+      bandEls.s07.style.height = `${Math.max(m.boxes[6].h, m.docH - s7Top)}px`;
+    }
+
+    updateNightfallScroll();
+  }
+
+  function render(mInput) {
+    const m = mInput || measureLiveAnchors();
+    const sig = getBakeSig(m);
+    if (sig === lastBakeSig) {
+      applyAnchors(m);
+      return;
+    }
+    lastBakeSig = sig;
+
+    const s3Top = m.boxes[2].top;
+    const s3MaxEnd = s3Top + m.s3MaxH;
+    const bottomWorldStart = s3MaxEnd + m.stageH;
+    const s5Top = m.s5Top;
+    const s6WorldTop = bottomWorldStart + Math.max(1, m.boxes[5].top - s5Top);
+    const s7WorldTop = bottomWorldStart + Math.max(2, m.boxes[6].top - s5Top);
+    const worldH = Math.max(s7WorldTop + Math.max(1, m.boxes[6].h), bottomWorldStart + m.bottomH);
+    const s7H = Math.max(1, worldH - s7WorldTop);
+
+    bakedS3Top = s3Top;
+    bakedS3MaxH = Math.max(1, m.s3MaxH);
+    bakedBottomStartWorldY = bottomWorldStart;
+    bakedWorldH = worldH;
+
+    const liveWorldStops = [
+      0,
+      Math.max(1, m.boxes[1].top),
+      Math.max(2, s3Top),
+      Math.max(3, s3MaxEnd),
+      bottomWorldStart,
+      s6WorldTop,
+      s7WorldTop,
+      worldH
+    ];
+
+    const duskStart = Math.max(s6WorldTop, s7WorldTop - 920);
+    const duskSpan = Math.max(160, s7WorldTop - duskStart);
+    const stopRatio = (y) => Math.max(0, Math.min(1, y / worldH));
+    bakedDuskReactiveWorldTop = Math.max(s6WorldTop, Math.round(s7WorldTop - 700));
 
     const baseStops = [
       [0, '#F2F3EB'],
       [stopRatio(duskStart), '#F2F3EB'],
       [stopRatio(duskStart + duskSpan * 0.45), '#ECEEE5'],
       [stopRatio(duskStart + duskSpan * 0.76), '#D4D8D2'],
-      [stopRatio(s7w.top - 2), '#6B7A85'],
-      [stopRatio(s7w.top + Math.min(s7H * 0.24, 216)), '#2E3C4D'],
-      [stopRatio(s7w.top + Math.min(s7H * 0.48, 432)), '#253241'],
+      [stopRatio(s7WorldTop - 2), '#6B7A85'],
+      [stopRatio(s7WorldTop + Math.min(s7H * 0.24, 216)), '#2E3C4D'],
+      [stopRatio(s7WorldTop + Math.min(s7H * 0.48, 432)), '#253241'],
       [1, '#253241']
     ];
 
     const lightFadeStart = duskStart + duskSpan * 0.31;
-    const lightFadeEnd = Math.max(lightFadeStart + 1, s7w.top + s7H * 0.04);
+    const lightFadeEnd = Math.max(lightFadeStart + 1, s7WorldTop + s7H * 0.04);
     const nightFadeStart = duskStart + duskSpan * 0.53;
-    const nightFadeEnd = Math.max(nightFadeStart + 1, s7w.top + s7H * 0.07);
+    const nightFadeEnd = Math.max(nightFadeStart + 1, s7WorldTop + s7H * 0.07);
 
-    const mapY = makeYMapper(m.liveWorldStops);
-    const lightStrata = STRATA_SPECS.map((s) => prepareStratum(s, false, mapY, m.liveWorldStops));
-    const nightStrata = NIGHT_STRATA_SPECS.map((s) => prepareStratum(s, true, mapY, m.liveWorldStops));
-    const valleyCurves = buildValleyCurves(Math.ceil(s7w.top + 260));
+    const mapY = makeYMapper(liveWorldStops);
+    const lightStrata = STRATA_SPECS.map((s) => prepareStratum(s, false, mapY, liveWorldStops));
+    const nightStrata = NIGHT_STRATA_SPECS.map((s) => prepareStratum(s, true, mapY, liveWorldStops));
+    const valleyCurves = buildValleyCurves(Math.ceil(s7WorldTop + 260));
 
     const state = {
       hostW: m.hostW,
       dpr: m.dpr,
-      worldH: m.worldH,
+      worldH,
       scaleX: m.hostW / VIEW_W,
       baseStops,
       lightFadeStart,
@@ -640,108 +742,84 @@ export function initCanvasBg() {
 
     const maxSliceCssH = Math.min(2048, Math.floor(4096 / m.dpr));
 
+    topFixed.innerHTML = '';
+    topExpInner.innerHTML = '';
     topSeg.innerHTML = '';
     pinEl.innerHTML = '';
     bottomSeg.innerHTML = '';
 
-    // Segment 1: Top (Slides 01 -> 03 + Slide 04 intro)
-    const topH = Math.max(0, m.runwayTop);
-    topSeg.style.height = `${topH}px`;
-    if (topH > 0) {
-      renderSegmentSlices(topSeg, 0, topH, maxSliceCssH, state);
-      for (let i = 0; i < 3; i++) {
-        topSeg.appendChild(createBand(`sec-0${i + 1}`, m.boxes[i].top, m.boxes[i].h));
-      }
-      if (topH > m.boxes[3].top) {
-        topSeg.appendChild(createBand('sec-04-intro', m.boxes[3].top, topH - m.boxes[3].top));
-      }
+    // Segment 1: Top (Slides 01..02 fixed + Slide 03 pre-baked expanded)
+    if (s3Top > 0) {
+      renderSegmentSlices(topFixed, 0, s3Top, maxSliceCssH, state);
     }
+    topExpInner.style.height = `${bakedS3MaxH}px`;
+    renderSegmentSlices(topExpInner, s3Top, s3MaxEnd, maxSliceCssH, state);
 
-    // Segment 2: Sticky-pinned Slide 04 wheel runway
-    if (m.runwayH > 0 && m.stageH > 0) {
-      runwaySeg.style.display = '';
-      runwaySeg.style.height = `${m.runwayH}px`;
-      renderSegmentSlices(pinEl, m.runwayTop, m.runwayTop + m.stageH, maxSliceCssH, state);
-      pinEl.appendChild(createBand('sec-04-stage', null, null));
+    bandEls.s01 = createBand('sec-01', m.boxes[0].top, m.boxes[0].h);
+    bandEls.s02 = createBand('sec-02', m.boxes[1].top, m.boxes[1].h);
+    bandEls.s03 = createBand('sec-03', s3Top, m.boxes[2].h);
+    topSeg.append(topFixed, topExp, bandEls.s01, bandEls.s02, bandEls.s03);
+
+    // Segment 2: Sticky-pinned Slide 04 backdrop stage
+    renderSegmentSlices(pinEl, s3MaxEnd, bottomWorldStart, maxSliceCssH, state);
+    pinEl.appendChild(createBand('sec-04-stage', null, null));
+
+    // Segment 3: Bottom (Slides 05 -> 07)
+    renderSegmentSlices(bottomSeg, bottomWorldStart, worldH, maxSliceCssH, state);
+
+    bandEls.nightReactive = document.createElement('div');
+    bandEls.nightReactive.className = 'nightfall-reactive';
+    bandEls.nightReactive.setAttribute('aria-hidden', 'true');
+    bandEls.s05 = createBand('sec-05', 0, m.boxes[4].h);
+    bandEls.s06 = createBand('sec-06', m.boxes[5].top - s5Top, m.boxes[5].h);
+    bandEls.s07 = createBand('sec-07', m.boxes[6].top - s5Top, m.boxes[6].h);
+    bottomSeg.append(bandEls.nightReactive, bandEls.s05, bandEls.s06, bandEls.s07);
+
+    applyAnchors(m);
+  }
+
+  function syncAnchors() {
+    const m = measureLiveAnchors();
+    if (getBakeSig(m) !== lastBakeSig) {
+      render(m);
     } else {
-      runwaySeg.style.display = 'none';
-      runwaySeg.style.height = '0px';
+      applyAnchors(m);
     }
-
-    // Segment 3: Bottom (Slide 05 -> Slide 07)
-    const bottomSegH = Math.max(0, m.worldH - m.bottomWorldStart);
-    bottomSeg.style.height = `${bottomSegH}px`;
-    if (bottomSegH > 0) {
-      renderSegmentSlices(bottomSeg, m.bottomWorldStart, m.worldH, maxSliceCssH, state);
-
-      const reactiveWorldTop = Math.max(s6w.top, Math.round(s7w.top - 700));
-      const nightReactive = document.createElement('div');
-      nightReactive.className = 'nightfall-reactive';
-      nightReactive.setAttribute('aria-hidden', 'true');
-      nightReactive.style.top = `${reactiveWorldTop - m.bottomWorldStart}px`;
-      nightReactive.style.height = `${Math.max(1, m.worldH - reactiveWorldTop)}px`;
-      bottomSeg.appendChild(nightReactive);
-
-      for (let i = 4; i < 7; i++) {
-        bottomSeg.appendChild(createBand(`sec-0${i + 1}`, m.worldBoxes[i].top - m.bottomWorldStart, m.worldBoxes[i].h));
-      }
-    }
-
-    updateNightfallScroll();
   }
 
   function updateNightfallScroll() {
-    scrollRaf = 0;
     const start = Math.max(0, cachedS6DocTop - 420);
     const end = Math.max(start + 1, cachedS7DocTop);
     const p = Math.max(0, Math.min(1, (window.scrollY + window.innerHeight * 0.45 - start) / (end - start)));
     host.style.setProperty('--night-shift', p.toFixed(3));
   }
 
-  function scheduleRender() {
-    if (layoutRaf) return;
-    layoutRaf = requestAnimationFrame(render);
-  }
-
-  function scheduleDebouncedRender() {
-    clearTimeout(resizeTimer);
-    const sinceScroll = performance.now() - lastScrollAt;
-    const delay = sinceScroll < 260 ? 280 - sinceScroll : 160;
-    resizeTimer = setTimeout(() => {
-      if (performance.now() - lastScrollAt < 240) {
-        scheduleDebouncedRender();
-        return;
-      }
-      scheduleRender();
-    }, delay);
-  }
-
-  function scheduleResizeRender() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(scheduleRender, 140);
-  }
-
-  function scheduleScroll() {
-    lastScrollAt = performance.now();
-    if (scrollRaf) return;
-    scrollRaf = requestAnimationFrame(updateNightfallScroll);
+  let anchorRaf = 0;
+  function scheduleSyncAnchors() {
+    if (anchorRaf) return;
+    anchorRaf = requestAnimationFrame(() => {
+      anchorRaf = 0;
+      syncAnchors();
+    });
   }
 
   if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(scheduleDebouncedRender);
+    const ro = new ResizeObserver(syncAnchors);
     ro.observe(deckWrap);
     slides.forEach((s) => {
       if (s) ro.observe(s);
     });
   }
 
-  window.addEventListener('resize', scheduleResizeRender, { passive: true });
-  window.addEventListener('scroll', scheduleScroll, { passive: true });
+  window.addEventListener('resize', scheduleSyncAnchors, { passive: true });
+  window.addEventListener('scroll', syncAnchors, { passive: true });
+  deckWrap.addEventListener('transitionend', syncAnchors, { passive: true });
+  window.addEventListener('load', syncAnchors, { passive: true });
 
   render();
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(scheduleRender).catch(() => {});
+    document.fonts.ready.then(syncAnchors).catch(() => {});
   }
 
-  return { sync: render };
+  return { sync: render, syncAnchors };
 }

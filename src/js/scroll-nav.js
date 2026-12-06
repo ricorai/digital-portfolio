@@ -186,6 +186,7 @@ export function initScrollNav({ reduced, coarse } = {}) {
   return {
     clampY,
     lerpTo(y) {
+      currentY = window.scrollY;
       targetY = clampY(y);
       if (!rafId) rafId = requestAnimationFrame(stepScroll);
     },

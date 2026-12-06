@@ -130,6 +130,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const NOTCH_PX = 85;
   let wheelRaf = null;
   let wheelStepping = false;
+  let parkedAtStep15 = false;
   let lastZKey = '';
 
   function updateHub() {
@@ -302,16 +303,44 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   }
 
   // Native scroll listener -> drives wheel smoothly on Android touch-scroll, scrollbar drag, and desktop!
-  function syncWheelFromScroll() {
-    if (wheelStepping) return;
+  function syncWheelFromScroll(immediate = false) {
+    if (wheelStepping && !immediate) return;
     const { topY, runway } = getRunwayMetrics();
+    const endY = topY + runway;
+    if (!immediate && parkedAtStep15 && Math.abs(window.scrollY - endY) <= 4) {
+      return;
+    }
+    if (Math.abs(window.scrollY - endY) > 4 || window.scrollY > endY + 2) {
+      parkedAtStep15 = false;
+    }
     const progress = Math.max(0, Math.min(1, (window.scrollY - topY) / runway));
     const step = Math.round(progress * TOTAL_RUNWAY_STEPS);
-    setRunwayStep(step);
+    setRunwayStep(step, Boolean(immediate));
   }
 
-  window.addEventListener('scroll', syncWheelFromScroll, { passive: true });
-  window.addEventListener('resize', syncWheelFromScroll);
+  let pageSettled = document.readyState === 'complete';
+  let lastObservedScrollY = window.scrollY;
+
+  window.addEventListener('scroll', () => {
+    const isInitialRestore = !pageSettled || (lastObservedScrollY === 0 && window.scrollY > window.innerHeight * 0.5);
+    lastObservedScrollY = window.scrollY;
+    syncWheelFromScroll(isInitialRestore);
+  }, { passive: true });
+  window.addEventListener('resize', () => syncWheelFromScroll(true), { passive: true });
+  window.addEventListener('pageshow', () => {
+    lastObservedScrollY = window.scrollY;
+    if (window.scrollY > 0) syncWheelFromScroll(true);
+  });
+  window.addEventListener('load', () => {
+    pageSettled = true;
+    lastObservedScrollY = window.scrollY;
+    if (window.scrollY > 0) syncWheelFromScroll(true);
+  }, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (window.scrollY > 0) syncWheelFromScroll(true);
+    }).catch(() => {});
+  }
 
   // Desktop 1-tick = 1-slot pacing inside sticky runway; step 16 reveals ghost trail, next tick releases -> Section 05
   const controller = {
@@ -361,17 +390,24 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
         const nextY = clampY(topY + (nextStep / TOTAL_RUNWAY_STEPS) * runway);
         if (nextStep === TOTAL_RUNWAY_STEPS) {
           wheelStepping = false;
-          if (scrollNav) scrollNav.snapTo(nextY);
-          else window.scrollTo(0, nextY);
+          parkedAtStep15 = false;
+          if (Math.abs(window.scrollY - nextY) > 0.5) {
+            if (scrollNav) scrollNav.snapTo(nextY);
+            else window.scrollTo(0, nextY);
+          }
           setRunwayStep(nextStep);
         } else if (prevStep === TOTAL_RUNWAY_STEPS && nextStep === TOTAL_RUNWAY_STEPS - 1) {
           // Keep scrollY parked at runwayEndY while ghost smoothly fades out in place (zero USB-unplug slide!)
           wheelStepping = false;
+          parkedAtStep15 = true;
           const endY = clampY(topY + runway);
-          if (scrollNav) scrollNav.snapTo(endY);
-          else window.scrollTo(0, endY);
+          if (Math.abs(window.scrollY - endY) > 0.5) {
+            if (scrollNav) scrollNav.snapTo(endY);
+            else window.scrollTo(0, endY);
+          }
           setRunwayStep(nextStep);
         } else {
+          parkedAtStep15 = false;
           wheelStepping = true;
           if (scrollNav) scrollNav.lerpTo(nextY);
           setRunwayStep(nextStep);
@@ -388,6 +424,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       const clampY = scrollNav ? scrollNav.clampY : (v) => v;
       const y = clampY(topY + (clamped / TOTAL_RUNWAY_STEPS) * runway);
       wheelStepping = false;
+      parkedAtStep15 = false;
       if (scrollNav) scrollNav.snapTo(y, y);
       else window.scrollTo(0, y);
       setRunwayStep(clamped, true);
@@ -398,7 +435,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   };
 
   updateHub();
-  syncWheelFromScroll();
+  syncWheelFromScroll(true);
   renderWheel();
 
   return {
