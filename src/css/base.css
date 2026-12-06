@@ -142,6 +142,7 @@ header.site-header.site-header--fixed.is-dark-theme {
   width: 1px;
   height: clamp(18px, 1.8vw, 28px);
   background: var(--nav-divider, var(--divider));
+  transition: background-color 0.22s ease;
 }
 .brand-kicker,
 #kickerText {
@@ -150,6 +151,7 @@ header.site-header.site-header--fixed.is-dark-theme {
   color: var(--nav-ink-muted, var(--ink-muted));
   font-weight: 500;
   white-space: nowrap;
+  transition: color 0.22s ease;
 }
 
 .primary-nav {

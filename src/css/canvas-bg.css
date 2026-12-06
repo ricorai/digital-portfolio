@@ -25,80 +25,48 @@
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  overflow: hidden;
+  overflow-x: clip;
   user-select: none;
 }
 
-#canvasBgSvg,
-.canvas-bg-svg {
-  position: absolute;
-  inset: 0;
+.canvas-bg-seg {
+  position: relative;
   width: 100%;
-  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.canvas-bg-runway {
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+}
+
+.canvas-bg-pin {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.canvas-bg-slice {
+  position: absolute;
+  left: 0;
+  width: 100%;
   display: block;
   pointer-events: none;
   z-index: 1;
-}
-
-#canvasBg .strata-layer {
-  opacity: var(--strata-opacity);
-}
-
-#canvasBg .strata-line-a {
-  fill: none;
-  stroke-width: 0.7;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: var(--line-op-a);
-}
-
-#canvasBg .strata-line-b {
-  fill: none;
-  stroke-width: 0.7;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: var(--line-op-b);
-}
-
-#canvasBg .strata-crest {
-  fill: none;
-  stroke-width: 1.15;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: var(--crest-op);
-}
-
-#canvasBg .strata-crest-hi {
-  fill: none;
-  stroke: #FAFBF5;
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: var(--crest-hi-op);
-}
-
-#canvasBg .valley-lines {
-  fill: none;
-  stroke: #4E6359;
-  stroke-width: 0.7;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: var(--valley-line-op);
-}
-
-#canvasBg .night-strata-line {
-  fill: none;
-  stroke-width: 0.7;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-  opacity: var(--night-line-op);
+  transform: translateZ(0);
 }
 
 #canvasBg .nightfall-reactive {
   position: absolute;
   left: 0;
   right: 0;
-  top: 8220px;
+  top: 0;
   height: 1598px;
   z-index: 2;
   pointer-events: none;
@@ -135,10 +103,13 @@
   background: radial-gradient(56% 54% at 50% 50%, rgba(242, 243, 235, 0.84) 0%, rgba(242, 243, 235, 0.36) 54%, transparent 78%);
 }
 
-#canvasBg .sec-04 {
-  background:
-    radial-gradient(48% 26% at 50% 24%, rgba(242, 243, 235, 0.88) 0%, rgba(242, 243, 235, 0.44) 56%, transparent 82%),
-    radial-gradient(46% 30% at 50% 62%, rgba(242, 243, 235, 0.72) 0%, transparent 76%);
+#canvasBg .sec-04-intro {
+  background: radial-gradient(56% 86% at 50% 58%, rgba(242, 243, 235, 0.78) 0%, rgba(242, 243, 235, 0.34) 55%, transparent 82%);
+}
+
+#canvasBg .sec-04-stage {
+  inset: 0;
+  background: radial-gradient(54% 52% at 50% 52%, rgba(242, 243, 235, 0.84) 0%, rgba(242, 243, 235, 0.38) 54%, transparent 80%);
 }
 
 #canvasBg .sec-05 {

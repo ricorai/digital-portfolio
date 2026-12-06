@@ -9,13 +9,6 @@ export function initContactSection({ reduced, scrollNav } = {}) {
 
   const CREAM = [242, 243, 235]; // #F2F3EB
   const NAVY = [37, 50, 65];     // #253241
-  const ORB_INACTIVE_LIGHT = [196, 188, 180]; // #C4BCB4
-  const ORB_HOVER_LIGHT = [122, 117, 110];    // #7A756E
-  const ORB_ACTIVE_LIGHT = [43, 43, 41];      // #2B2B29
-  const INK_MUTED_LIGHT = [92, 96, 102];      // #5C6066
-  const INK_SUBTLE_LIGHT = [106, 112, 120];   // #6A7078
-  const CTA_BG_LIGHT = [36, 48, 61];          // #24303D
-  const CTA_TEXT_LIGHT = [244, 244, 236];     // #F4F4EC
 
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -64,6 +57,7 @@ export function initContactSection({ reduced, scrollNav } = {}) {
     currentT = rounded;
 
     const isDark = rounded >= 0.5;
+    const isNavDark = rounded >= 0.48;
     slide07.style.setProperty('--nav-dark-t', String(rounded));
     slide07.style.setProperty('--contact-bg', rgb(CREAM, NAVY, rounded));
     slide07.style.setProperty('--contact-ink', rgb(NAVY, CREAM, rounded));
@@ -74,37 +68,15 @@ export function initContactSection({ reduced, scrollNav } = {}) {
     slide07.classList.toggle('is-dark-theme', isDark);
 
     if (siteHeader) {
-      siteHeader.classList.toggle('is-dark-theme', isDark);
-      if (rounded <= 0) {
-        NAV_VARS.forEach((prop) => siteHeader.style.removeProperty(prop));
-      } else {
-        siteHeader.style.setProperty('--nav-dark-t', String(rounded));
-        siteHeader.style.setProperty('--nav-ink-primary', rgb(NAVY, CREAM, rounded));
-        siteHeader.style.setProperty('--nav-ink-muted', rgba(INK_MUTED_LIGHT, 1, CREAM, 0.72, rounded));
-        siteHeader.style.setProperty('--nav-ink-subtle', rgba(INK_SUBTLE_LIGHT, 1, CREAM, 0.78, rounded));
-        siteHeader.style.setProperty('--nav-divider', rgba(NAVY, 0.22, CREAM, 0.24, rounded));
-        siteHeader.style.setProperty('--nav-bg-scrolled', rgba(CREAM, 0.88, NAVY, 0.92, rounded));
-        siteHeader.style.setProperty(
-          '--nav-shadow',
-          `0 1px 0 ${rgba(NAVY, 0.08, CREAM, 0.14, rounded)}, 0 8px 24px ${rgba(NAVY, 0.04, [10, 16, 24], 0.18, rounded)}`
-        );
-        siteHeader.style.setProperty('--nav-mobile-border', rgba(NAVY, 0.10, CREAM, 0.14, rounded));
-      }
+      siteHeader.classList.toggle('is-dark-theme', isNavDark);
+      NAV_VARS.forEach((prop) => siteHeader.style.removeProperty(prop));
+      siteHeader.style.setProperty('--nav-dark-t', isNavDark ? '1' : '0');
     }
 
     if (orbRail) {
-      orbRail.classList.toggle('is-dark-theme', isDark);
-      if (rounded <= 0) {
-        RAIL_VARS.forEach((prop) => orbRail.style.removeProperty(prop));
-      } else {
-        orbRail.style.setProperty('--nav-dark-t', String(rounded));
-        orbRail.style.setProperty('--rail-dot', rgba(ORB_INACTIVE_LIGHT, 1, CREAM, 0.34, rounded));
-        orbRail.style.setProperty('--rail-dot-hover', rgba(ORB_HOVER_LIGHT, 1, CREAM, 0.72, rounded));
-        orbRail.style.setProperty('--rail-dot-active', rgb(ORB_ACTIVE_LIGHT, CREAM, rounded));
-        orbRail.style.setProperty('--rail-dot-ring', rgba(ORB_ACTIVE_LIGHT, 0.11, CREAM, 0.18, rounded));
-        orbRail.style.setProperty('--rail-tip-bg', rgb(CTA_BG_LIGHT, CREAM, rounded));
-        orbRail.style.setProperty('--rail-tip-ink', rgb(CTA_TEXT_LIGHT, NAVY, rounded));
-      }
+      orbRail.classList.toggle('is-dark-theme', isNavDark);
+      RAIL_VARS.forEach((prop) => orbRail.style.removeProperty(prop));
+      orbRail.style.setProperty('--nav-dark-t', isNavDark ? '1' : '0');
     }
   }
 
