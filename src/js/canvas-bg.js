@@ -370,31 +370,21 @@ export function initCanvasBg() {
 
   const runway = document.getElementById('toolsRunway') || (slides[3] ? slides[3].querySelector('.tools-runway') : null);
   const stage = runway ? runway.querySelector('.tools-stage') : null;
+  let pinCanvas = null;
+  if (stage) {
+    pinCanvas = document.getElementById('toolsBgPin');
+    if (!pinCanvas) {
+      pinCanvas = document.createElement('canvas');
+      pinCanvas.id = 'toolsBgPin';
+      pinCanvas.className = 'tools-bg-pin';
+      pinCanvas.setAttribute('aria-hidden', 'true');
+      stage.insertBefore(pinCanvas, stage.firstChild);
+    }
+  }
 
   const scratchA = document.createElement('canvas');
   let lastRenderW = 0;
   let lastDpr = 0;
-  let pinStart = 0;
-  let pinSpan = 0;
-  let lastDelta = -1;
-
-  function updatePinMetrics() {
-    if (!runway || !stage) {
-      pinStart = 0;
-      pinSpan = 0;
-      return;
-    }
-    pinStart = Math.round(runway.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0));
-    pinSpan = Math.max(0, Math.round(runway.offsetHeight - stage.offsetHeight));
-  }
-
-  function updateCanvasPin() {
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    const delta = pinSpan > 0 ? Math.max(0, Math.min(pinSpan, scrollY - pinStart)) : 0;
-    if (delta === lastDelta) return;
-    lastDelta = delta;
-    host.style.transform = `translate3d(0, ${delta}px, 0)`;
-  }
 
   function getDocOffset(el) {
     if (!el) return 0;
@@ -447,31 +437,25 @@ export function initCanvasBg() {
     const s3MaxH = measureMaxS3Height(slides[2]);
     const extraS3H = slides[2] ? Math.max(0, s3MaxH - boxes[2].h) : 0;
     const maxWorldH = Math.max(docH, docH + extraS3H + 120);
-    const bakeH = Math.max(1, Math.round(maxWorldH - pinSpan));
 
     return {
       hostW,
       dpr,
       docH,
+      extraS3H,
       maxWorldH,
-      bakeH,
       boxes
     };
   }
 
-  function renderSlice(worldY0, sliceH, state) {
+  function paintRegion(canvas, worldY0, sliceH, state) {
     if (sliceH <= 0) return;
     const { hostW, dpr, scaleX, valleyCurves, lightStrata } = state;
     const physW = Math.max(1, Math.round(hostW * dpr));
     const physH = Math.max(1, Math.round(sliceH * dpr));
 
-    const canvas = document.createElement('canvas');
-    canvas.className = 'canvas-bg-slice';
     canvas.width = physW;
     canvas.height = physH;
-    canvas.style.top = `${worldY0}px`;
-    canvas.style.height = `${sliceH}px`;
-    host.appendChild(canvas);
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
@@ -500,6 +484,16 @@ export function initCanvasBg() {
     ctx.restore();
   }
 
+  function renderSlice(docY0, worldY0, sliceH, state) {
+    if (sliceH <= 0) return;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'canvas-bg-slice';
+    canvas.style.top = `${docY0}px`;
+    canvas.style.height = `${sliceH}px`;
+    host.appendChild(canvas);
+    paintRegion(canvas, worldY0, sliceH, state);
+  }
+
   function render(force = false) {
     const m = measureLayerMetrics();
     if (!force && m.hostW === lastRenderW && m.dpr === lastDpr) {
@@ -508,20 +502,27 @@ export function initCanvasBg() {
     lastRenderW = m.hostW;
     lastDpr = m.dpr;
 
+    const pinStart = runway && stage ? Math.round(getDocOffset(runway)) : 0;
+    const expandedPinStart = pinStart + m.extraS3H;
+    const stageH = runway && stage ? Math.max(1, Math.round(stage.offsetHeight || window.innerHeight || 900)) : 0;
+    const runwayH = runway && stage ? Math.max(stageH, Math.round(runway.offsetHeight || stageH)) : 0;
+    const pinSpan = Math.max(0, runwayH - stageH);
+    const expandedRunwayBottom = expandedPinStart + runwayH;
+
     const liveWorldStops = [
       0,
       Math.max(1, m.boxes[1].top),
       Math.max(2, m.boxes[2].top),
-      Math.max(3, m.boxes[3].top),
-      Math.max(4, m.boxes[4].top - pinSpan),
-      Math.max(5, m.boxes[5].top - pinSpan),
-      Math.max(6, m.boxes[6].top - pinSpan),
-      Math.max(7, m.docH - pinSpan)
+      Math.max(3, m.boxes[3].top + m.extraS3H),
+      Math.max(4, m.boxes[4].top + m.extraS3H - pinSpan),
+      Math.max(5, m.boxes[5].top + m.extraS3H - pinSpan),
+      Math.max(6, m.boxes[6].top + m.extraS3H - pinSpan),
+      Math.max(7, m.docH + m.extraS3H - pinSpan)
     ];
 
     const mapY = makeYMapper(liveWorldStops);
     const lightStrata = STRATA_SPECS.map((s) => prepareStratum(s, false, mapY, liveWorldStops));
-    const valleyCurves = buildValleyCurves(Math.ceil(m.bakeH + 320));
+    const valleyCurves = buildValleyCurves(Math.ceil((m.maxWorldH - pinSpan) + 320));
 
     const state = {
       hostW: m.hostW,
@@ -532,14 +533,23 @@ export function initCanvasBg() {
     };
 
     const maxSliceCssH = Math.min(2048, Math.floor(4096 / m.dpr));
-    host.style.height = `${m.bakeH}px`;
     host.innerHTML = '';
 
-    let y = 0;
-    while (y < m.bakeH) {
-      const nextY = Math.min(m.bakeH, y + maxSliceCssH);
-      renderSlice(y, nextY - y, state);
-      y = nextY;
+    function renderBand(docStart, worldStart, bandH) {
+      let offset = 0;
+      while (offset < bandH) {
+        const sliceH = Math.min(maxSliceCssH, bandH - offset);
+        renderSlice(docStart + offset, worldStart + offset, sliceH, state);
+        offset += sliceH;
+      }
+    }
+
+    if (pinCanvas && runway && stage && pinSpan > 0) {
+      renderBand(0, 0, expandedPinStart);
+      paintRegion(pinCanvas, expandedPinStart, stageH, state);
+      renderBand(expandedRunwayBottom, expandedPinStart + stageH, Math.max(0, m.maxWorldH - expandedRunwayBottom));
+    } else {
+      renderBand(0, 0, m.maxWorldH);
     }
   }
 
@@ -548,26 +558,12 @@ export function initCanvasBg() {
     if (resizeRaf) return;
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = 0;
-      updatePinMetrics();
       render(false);
-      updateCanvasPin();
     });
   }
 
-  if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => {
-      updatePinMetrics();
-      updateCanvasPin();
-    });
-    ro.observe(deckWrap);
-    if (runway) ro.observe(runway);
-  }
-
-  window.addEventListener('scroll', updateCanvasPin, { passive: true });
   window.addEventListener('resize', scheduleResizeRender, { passive: true });
-  updatePinMetrics();
   render(true);
-  updateCanvasPin();
 
   return {
     sync: () => render(false),
