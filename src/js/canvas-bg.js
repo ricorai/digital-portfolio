@@ -534,7 +534,7 @@ export function initCanvasBg() {
     }
 
     if (runway && stage && pinSpan > 0) {
-      renderBand(0, 0, expandedPinStart);
+      renderBand(0, 0, expandedPinStart + 2);
 
       const bgRunway = document.createElement('div');
       bgRunway.className = 'tools-bg-runway';
@@ -548,8 +548,8 @@ export function initCanvasBg() {
       host.appendChild(bgRunway);
       paintRegion(pinCanvas, expandedPinStart, stageH, state);
 
-      const bottomDocStart = Math.max(0, expandedRunwayBottom - 1);
-      const bottomWorldStart = Math.max(0, expandedPinStart + stageH - 1);
+      const bottomDocStart = Math.max(0, expandedRunwayBottom - 2);
+      const bottomWorldStart = Math.max(0, expandedPinStart + stageH - 2);
       renderBand(bottomDocStart, bottomWorldStart, Math.max(0, m.maxWorldH - bottomDocStart));
     } else {
       renderBand(0, 0, m.maxWorldH);

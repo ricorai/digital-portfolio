@@ -1,4 +1,4 @@
-import { initCanvasBg } from './canvas-bg.js?v=33';
+import { initCanvasBg } from './canvas-bg.js?v=34';
 import { initScrollNav } from './scroll-nav.js?v=28';
 import { initSlides01To03 } from './slides-01-03.js?v=25';
 import { initSlide04Tools } from './slide-04-tools.js?v=28';
