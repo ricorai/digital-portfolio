@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ric / Digital Portfolio</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23253241'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='40' font-weight='500' fill='%23F2F3EB'%3ER%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="src/css/base.css?v=6" />
+  <link rel="stylesheet" href="src/css/base.css?v=25" />
   <link rel="stylesheet" href="src/css/slide-01-hero.css?v=24" />
   <link rel="stylesheet" href="src/css/slide-02-cards.css?v=11" />
   <link rel="stylesheet" href="src/css/slide-03-experience.css?v=20" />
   <link rel="stylesheet" href="src/css/slide-04-tools.css?v=14" />
   <link rel="stylesheet" href="src/css/slide-05-projects.css?v=18" />
   <link rel="stylesheet" href="src/css/slide-06-direction.css?v=23" />
+  <link rel="stylesheet" href="src/css/slide-07-contact.css?v=25" />
 </head>
 <body>
   <!-- Fixed Persistent Single-Row Header -->
-  <header class="site-header site-header--fixed">
+  <header id="siteHeader" class="site-header site-header--fixed">
     <div class="brand-lockup">
       <a href="#slide-01" class="brand-monogram" data-target="#slide-01" aria-label="Ric Home">R</a>
       <span class="brand-divider" aria-hidden="true"></span>
@@ -30,8 +31,8 @@
         <li><button class="nav-link" type="button" data-target="#slide-04">TOOLS</button></li>
         <li><button class="nav-link" type="button" data-target="#slide-05">PROJECTS</button></li>
         <li><button class="nav-link" type="button" data-target="#slide-06">DIRECTION</button></li>
-        <li><button class="nav-link" type="button" data-slide="6">CONTACT</button></li>
-        <li><button class="nav-link" type="button" data-slide="6">RESUME</button></li>
+        <li><button class="nav-link" type="button" data-target="#slide-07">CONTACT</button></li>
+        <li><a class="nav-link" href="assets/Ric_Ryan_Mahusay_Resume.pdf" target="_blank" rel="noreferrer">RESUME</a></li>
       </ul>
     </nav>
 
@@ -39,7 +40,7 @@
       <a class="social-link" href="https://github.com/ricorai" target="_blank" rel="noreferrer" aria-label="GitHub">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
       </a>
-      <a class="social-link" href="#linkedin" aria-label="LinkedIn">
+      <a class="social-link" href="https://www.linkedin.com/in/ric-ryan-mahusay-4215143b6/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5A1.96 1.96 0 1 0 5.25 7.42 1.96 1.96 0 0 0 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.22 8.22C14.42 8.22 13.52 9.21 13.06 9.93V8.5H9.69C9.73 9.48 9.69 19.5 9.69 19.5H13.06V13.36C13.06 13.03 13.09 12.7 13.19 12.46C13.45 11.8 14.04 11.12 15.04 11.12C16.34 11.12 17.07 12.11 17.07 13.56V19.5H20.44V13.02Z"/></svg>
       </a>
       <a class="social-link" href="mailto:ricryan2023@gmail.com" aria-label="Email">
@@ -68,7 +69,7 @@
     <button type="button" class="orb-btn" data-index="5" data-target="#slide-06" aria-label="06 DIRECTION">
       <span class="orb-tip">06 / DIRECTION</span><span class="orb-dot"></span>
     </button>
-    <button type="button" class="orb-btn" data-index="6" aria-label="07 CONTACT">
+    <button type="button" class="orb-btn" data-index="6" data-target="#slide-07" aria-label="07 CONTACT">
       <span class="orb-tip">07 / CONTACT</span><span class="orb-dot"></span>
     </button>
   </aside>
@@ -394,6 +395,58 @@
         </div>
       </div>
     </section>
+
+    <!-- Slide 07: CONTACT -->
+    <section id="slide-07" class="deck-slide deck-slide--contact" data-slide="6" data-num="07" data-name="CONTACT" aria-labelledby="contact-heading">
+      <main class="contact-stage">
+        <div class="contact-grid">
+          <div class="contact-left">
+            <p class="contact-kicker reveal r2">07 / CONTACT</p>
+            <h2 id="contact-heading" class="contact-heading reveal r2">GET IN TOUCH</h2>
+            <p class="contact-headline reveal r3">
+              LET'S MAKE<br />
+              SOMETHING<br />
+              <em>USEFUL.</em>
+            </p>
+          </div>
+
+          <div class="contact-right reveal r4">
+            <p class="contact-intro">If you have a project, role, or idea where I could help, feel free to reach out!</p>
+            <ul class="contact-list">
+              <li class="contact-item">
+                <a class="contact-row" href="mailto:ricryan2023@gmail.com">
+                  <span class="contact-row-label">EMAIL</span>
+                  <span class="contact-row-arrow" aria-hidden="true">&#8599;</span>
+                </a>
+              </li>
+              <li class="contact-item">
+                <a class="contact-row" href="https://www.linkedin.com/in/ric-ryan-mahusay-4215143b6/" target="_blank" rel="noreferrer">
+                  <span class="contact-row-label">LINKEDIN</span>
+                  <span class="contact-row-arrow" aria-hidden="true">&#8599;</span>
+                </a>
+              </li>
+              <li class="contact-item">
+                <a class="contact-row" href="https://github.com/ricorai" target="_blank" rel="noreferrer">
+                  <span class="contact-row-label">GITHUB</span>
+                  <span class="contact-row-arrow" aria-hidden="true">&#8599;</span>
+                </a>
+              </li>
+              <li class="contact-item">
+                <a class="contact-row" href="assets/Ric_Ryan_Mahusay_Resume.pdf" target="_blank" rel="noreferrer">
+                  <span class="contact-row-label">RESUME</span>
+                  <span class="contact-row-arrow" aria-hidden="true">&#8599;</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <footer class="contact-footer reveal r5">
+          <span class="contact-footer-meta">RIC RYAN MAHUSAY / DAVAO, PH</span>
+          <button type="button" id="backToTopBtn" class="contact-back-top">BACK TO TOP <span class="back-top-arrow" aria-hidden="true">&#8593;</span></button>
+        </footer>
+      </main>
+    </section>
   </div>
 
   <!-- Slide 05 Accessible Case Drawer Modal -->
@@ -441,6 +494,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/js/main.js?v=24"></script>
+  <script type="module" src="src/js/main.js?v=25"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ export function initScrollNav({ reduced, coarse } = {}) {
   let currentY = targetY;
   let lastScriptedY = targetY;
   let rafId = null;
+  let lastFrameTs = 0;
 
   // Hooks wired from Slide 04 & Slide 05
   let toolsWheelController = null;
@@ -26,17 +27,22 @@ export function initScrollNav({ reduced, coarse } = {}) {
     return Math.max(0, Math.min(max, y));
   };
 
-  function stepScroll() {
+  function stepScroll(now) {
     const diff = targetY - currentY;
     if (Math.abs(diff) < 0.5) {
       currentY = targetY;
       window.scrollTo(0, currentY);
       lastScriptedY = window.scrollY;
       rafId = null;
+      lastFrameTs = 0;
       if (toolsWheelController) toolsWheelController.clearStepping();
       return;
     }
-    currentY += diff * 0.11;
+    const ts = typeof now === 'number' ? now : performance.now();
+    const dt = lastFrameTs ? Math.min(120, Math.max(4, ts - lastFrameTs)) : 16.67;
+    lastFrameTs = ts;
+    const ease = 1 - Math.pow(1 - 0.11, dt / 16.67);
+    currentY += diff * ease;
     window.scrollTo(0, currentY);
     lastScriptedY = window.scrollY;
     rafId = requestAnimationFrame(stepScroll);
@@ -68,13 +74,13 @@ export function initScrollNav({ reduced, coarse } = {}) {
 
   window.addEventListener('scroll', () => {
     if (Math.abs(window.scrollY - lastScriptedY) <= 1) return;
-    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; lastFrameTs = 0; }
     if (toolsWheelController) toolsWheelController.clearStepping();
     targetY = currentY = lastScriptedY = window.scrollY;
   }, { passive: true });
 
   window.addEventListener('resize', () => {
-    if (rafId && !lerpEnabled()) { cancelAnimationFrame(rafId); rafId = null; }
+    if (rafId && !lerpEnabled()) { cancelAnimationFrame(rafId); rafId = null; lastFrameTs = 0; }
     targetY = clampY(targetY);
     currentY = lastScriptedY = window.scrollY;
   });
@@ -183,10 +189,20 @@ export function initScrollNav({ reduced, coarse } = {}) {
       targetY = clampY(y);
       if (!rafId) rafId = requestAnimationFrame(stepScroll);
     },
+    scrollToTop() {
+      if (lerpEnabled()) {
+        currentY = window.scrollY;
+        targetY = 0;
+        if (!rafId) rafId = requestAnimationFrame(stepScroll);
+      } else {
+        window.scrollTo({ top: 0, behavior: reducedQuery.matches ? 'auto' : 'smooth' });
+      }
+    },
     snapTo(y, syncValue) {
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
+        lastFrameTs = 0;
       }
       window.scrollTo(0, y);
       const synced = syncValue !== undefined ? syncValue : window.scrollY;

@@ -1,8 +1,9 @@
-import { initScrollNav } from './scroll-nav.js?v=24';
-import { initSlides01To03 } from './slides-01-03.js?v=20';
-import { initSlide04Tools } from './slide-04-tools.js?v=23';
-import { initSlide05Projects } from './slide-05-projects.js?v=24';
-import { initDirectionSection } from './slide-06-direction.js?v=23';
+import { initScrollNav } from './scroll-nav.js?v=25';
+import { initSlides01To03 } from './slides-01-03.js?v=25';
+import { initSlide04Tools } from './slide-04-tools.js?v=25';
+import { initSlide05Projects } from './slide-05-projects.js?v=25';
+import { initDirectionSection } from './slide-06-direction.js?v=25';
+import { initContactSection } from './slide-07-contact.js?v=25';
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = window.matchMedia('(pointer: coarse)');
@@ -18,6 +19,7 @@ const projectsApi = initSlide05Projects({
 });
 
 initDirectionSection({ reduced });
+initContactSection({ reduced, scrollNav });
 
 toolsApi.setOnToolsSync((immediate) => projectsApi.syncProjectsTrail(Boolean(immediate)));
 scrollNav.setHooks({

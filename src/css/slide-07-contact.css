@@ -1,0 +1,356 @@
+/* ==========================================================================
+   Slide 07 - Contact (Asymmetric Editorial Split + Scroll-Driven #F2F3EB -> #253241)
+   5-line Dimension / Token Map:
+   - Outer stage: max-width 1760px, padding-inline clamp(28px, 7.5vw, 140px) -> 108px at 1440px
+   - Grid: minmax(0, 1.06fr) minmax(0, 0.94fr), col-gap clamp(48px, 6.5vw, 96px)
+   - Colors: --contact-bg (#F2F3EB -> #253241), --contact-ink (#253241 -> #F2F3EB)
+   - Rows: 4 hairline-separated links (EMAIL, LINKEDIN, GITHUB, RESUME) + footer hairline
+   - Breakpoints: <=680px short desktop fit, <=900px 1-col mobile stack
+   ========================================================================== */
+
+section.deck-slide.deck-slide--contact,
+.deck-slide--contact {
+  --contact-bg: #F2F3EB;
+  --contact-ink: #253241;
+  --contact-muted: rgba(37, 50, 65, 0.68);
+  --contact-body: rgba(37, 50, 65, 0.88);
+  --contact-hairline: rgba(37, 50, 65, 0.22);
+  --contact-hairline-hover: rgba(37, 50, 65, 0.56);
+  background: var(--contact-bg);
+  color: var(--contact-ink);
+}
+
+#slide-07 .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+#slide-07 .contact-stage {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: clamp(104px, 13.5vh, 136px) clamp(28px, 7.5vw, 140px) clamp(24px, 3.6vh, 42px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(24px, 3.6vh, 44px);
+}
+
+#slide-07 .contact-grid {
+  width: 100%;
+  margin: auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  column-gap: clamp(48px, 6.5vw, 96px);
+  align-items: start;
+}
+
+/* Left Column: Kicker + GET IN TOUCH + LET'S MAKE SOMETHING USEFUL. */
+#slide-07 .contact-left {
+  min-width: 0;
+}
+
+#slide-07 .contact-kicker {
+  margin: 0 0 clamp(12px, 1.6vh, 18px);
+  font-family: var(--font-sans);
+  font-size: clamp(11px, 0.82vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--contact-muted);
+}
+
+#slide-07 .contact-heading {
+  margin: 0 0 clamp(22px, 3.5vh, 40px);
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 3.1vw, 50px);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: 0.03em;
+  color: var(--contact-ink);
+}
+
+#slide-07 .contact-headline {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(50px, 5.4vw, 86px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.015em;
+  color: var(--contact-ink);
+}
+
+#slide-07 .contact-headline em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--contact-ink);
+}
+
+/* Right Column: Calm Intro + 4 Hairline-Separated Rows */
+#slide-07 .contact-right {
+  min-width: 0;
+  padding-top: clamp(12px, 5.2vh, 52px);
+}
+
+#slide-07 .contact-intro {
+  margin: 0 0 clamp(26px, 4.2vh, 44px);
+  font-family: var(--font-sans);
+  font-size: clamp(14.5px, 1.12vw, 17.5px);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--contact-body);
+  max-width: 40ch;
+}
+
+#slide-07 .contact-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--contact-hairline);
+}
+
+#slide-07 .contact-item {
+  border-bottom: 1px solid var(--contact-hairline);
+  transition: border-color 0.28s var(--ease-out);
+}
+
+#slide-07 .contact-item:has(.contact-row:hover),
+#slide-07 .contact-item:has(.contact-row:focus-visible) {
+  border-bottom-color: var(--contact-hairline-hover);
+}
+
+#slide-07 .contact-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(15px, 2.2vh, 22px) 0;
+  font-family: var(--font-sans);
+  font-size: clamp(13px, 1.02vw, 16px);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--contact-ink);
+  text-decoration: none;
+  opacity: 0.86;
+  transition: opacity 0.28s var(--ease-out);
+  outline: none;
+}
+
+#slide-07 .contact-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--contact-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.34s var(--ease-out);
+  pointer-events: none;
+}
+
+#slide-07 .contact-row-label {
+  display: inline-block;
+  transition: transform 0.28s var(--ease-out);
+}
+
+#slide-07 .contact-row-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.08em;
+  line-height: 1;
+  opacity: 0.8;
+  transition: transform 0.28s var(--ease-out), opacity 0.28s var(--ease-out);
+}
+
+#slide-07 .contact-row:hover,
+#slide-07 .contact-row:focus-visible {
+  opacity: 1;
+}
+
+#slide-07 .contact-row:hover::after,
+#slide-07 .contact-row:focus-visible::after {
+  transform: scaleX(1);
+}
+
+#slide-07 .contact-row:hover .contact-row-label,
+#slide-07 .contact-row:focus-visible .contact-row-label {
+  transform: translateX(4px);
+}
+
+#slide-07 .contact-row:hover .contact-row-arrow,
+#slide-07 .contact-row:focus-visible .contact-row-arrow {
+  opacity: 1;
+  transform: translate(4px, -4px);
+}
+
+/* Bottom Footer Hairline */
+#slide-07 .contact-footer {
+  width: 100%;
+  border-top: 1px solid var(--contact-hairline);
+  padding-top: clamp(16px, 2.2vh, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+#slide-07 .contact-footer-meta {
+  font-family: var(--font-sans);
+  font-size: clamp(11px, 0.8vw, 12.5px);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--contact-muted);
+}
+
+#slide-07 .contact-back-top {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-family: var(--font-sans);
+  font-size: clamp(11px, 0.8vw, 12.5px);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--contact-ink);
+  opacity: 0.84;
+  cursor: pointer;
+  transition: opacity 0.24s ease;
+}
+
+#slide-07 .contact-back-top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--contact-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s var(--ease-out);
+}
+
+#slide-07 .contact-back-top .back-top-arrow {
+  display: inline-block;
+  transition: transform 0.26s var(--ease-out);
+}
+
+#slide-07 .contact-back-top:hover,
+#slide-07 .contact-back-top:focus-visible {
+  opacity: 1;
+}
+
+#slide-07 .contact-back-top:hover::after,
+#slide-07 .contact-back-top:focus-visible::after {
+  transform: scaleX(1);
+}
+
+#slide-07 .contact-back-top:hover .back-top-arrow,
+#slide-07 .contact-back-top:focus-visible .back-top-arrow {
+  transform: translateY(-3px);
+}
+
+/* Laptop Short-Height Fit (<=680px tall, >900px wide, e.g. 1280x600) */
+@media (max-height: 680px) and (min-width: 901px) {
+  #slide-07 .contact-stage {
+    padding-top: 80px;
+    padding-bottom: 18px;
+    gap: 16px;
+  }
+  #slide-07 .contact-kicker {
+    margin-bottom: 8px;
+  }
+  #slide-07 .contact-heading {
+    font-size: clamp(26px, 4.4vh, 36px);
+    margin-bottom: 16px;
+  }
+  #slide-07 .contact-headline {
+    font-size: clamp(38px, 7vh, 56px);
+  }
+  #slide-07 .contact-right {
+    padding-top: 14px;
+  }
+  #slide-07 .contact-intro {
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+  #slide-07 .contact-row {
+    padding: 11px 0;
+    font-size: 13px;
+  }
+  #slide-07 .contact-footer {
+    padding-top: 12px;
+  }
+}
+
+/* Mobile Responsive Flow (<=900px, e.g. 500x844) */
+@media (max-width: 900px) {
+  #slide-07 .contact-stage {
+    padding: 132px 20px 36px;
+    gap: 36px;
+    justify-content: space-between;
+  }
+  #slide-07 .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 36px;
+    margin: 0;
+  }
+  #slide-07 .contact-heading {
+    font-size: 32px;
+    margin-bottom: 20px;
+  }
+  #slide-07 .contact-headline {
+    font-size: clamp(44px, 11.5vw, 58px);
+  }
+  #slide-07 .contact-right {
+    padding-top: 0;
+  }
+  #slide-07 .contact-intro {
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+  #slide-07 .contact-row {
+    padding: 16px 0;
+    font-size: 14px;
+  }
+  #slide-07 .contact-footer {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding-top: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #slide-07 .contact-item,
+  #slide-07 .contact-row,
+  #slide-07 .contact-row::after,
+  #slide-07 .contact-row-label,
+  #slide-07 .contact-row-arrow,
+  #slide-07 .contact-back-top,
+  #slide-07 .contact-back-top::after,
+  #slide-07 .contact-back-top .back-top-arrow {
+    transition: none !important;
+  }
+  #slide-07 .contact-row:hover .contact-row-label,
+  #slide-07 .contact-row:focus-visible .contact-row-label,
+  #slide-07 .contact-row:hover .contact-row-arrow,
+  #slide-07 .contact-row:focus-visible .contact-row-arrow,
+  #slide-07 .contact-back-top:hover .back-top-arrow,
+  #slide-07 .contact-back-top:focus-visible .back-top-arrow {
+    transform: none;
+  }
+}
