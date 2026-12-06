@@ -124,7 +124,10 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   let activeIdx = 0;
   let ghostRevealed = false;
   let smoothFocus = 0;
+  let smoothFocusVel = 0;
   let smoothMarkerDeg = 0;
+  let smoothMarkerVel = 0;
+  let lastWheelFrameTs = 0;
   let wheelAccum = 0;
   let lastWheelTs = 0;
   const NOTCH_PX = 85;
@@ -220,22 +223,31 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     return { scale, radialShift, opacity, tuck: s };
   }
 
-  function renderWheel() {
+  function renderWheel(now) {
+    const ts = typeof now === 'number' ? now : performance.now();
+    const dtMs = lastWheelFrameTs ? Math.min(50, Math.max(4, ts - lastWheelFrameTs)) : 16.67;
+    lastWheelFrameTs = ts;
+    const dtSec = dtMs / 1000;
+
     const diff = activeIdx - smoothFocus;
     let moving = false;
-    if (Math.abs(diff) < 0.0005 || reducedQuery.matches) {
+    if (reducedQuery.matches || (Math.abs(diff) < 0.0005 && Math.abs(smoothFocusVel) < 0.005)) {
       smoothFocus = activeIdx;
+      smoothFocusVel = 0;
     } else {
-      smoothFocus += diff * 0.20;
+      smoothFocusVel += (diff * 180 - smoothFocusVel * 24.5) * dtSec;
+      smoothFocus += smoothFocusVel * dtSec;
       moving = true;
     }
 
     const targetDeg = activeIdx * STEP_DEG;
     const degDiff = targetDeg - smoothMarkerDeg;
-    if (Math.abs(degDiff) < 0.02 || reducedQuery.matches) {
+    if (reducedQuery.matches || (Math.abs(degDiff) < 0.02 && Math.abs(smoothMarkerVel) < 0.2)) {
       smoothMarkerDeg = targetDeg;
+      smoothMarkerVel = 0;
     } else {
-      smoothMarkerDeg += degDiff * 0.24;
+      smoothMarkerVel += (degDiff * 210 - smoothMarkerVel * 26.5) * dtSec;
+      smoothMarkerDeg += smoothMarkerVel * dtSec;
       moving = true;
     }
 
@@ -298,6 +310,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     if (moving) {
       wheelRaf = requestAnimationFrame(renderWheel);
     } else {
+      lastWheelFrameTs = 0;
       wheelRaf = null;
     }
   }
@@ -356,7 +369,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     },
     handleWheel(e) {
       const { rect, topY, runway } = getRunwayMetrics();
-      const inRunway = rect.top <= 48 && rect.bottom >= window.innerHeight - 48;
+      const inRunway = rect.top <= 14 && rect.bottom >= window.innerHeight - 14;
       if (!inRunway) return false;
 
       const mult = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1;
@@ -367,6 +380,15 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       if (dy > 0 && runwayStep >= TOTAL_RUNWAY_STEPS) return false;
       // At step 0 (Slot 01) scrolling up -> release cleanly back into Section 03!
       if (dy < 0 && runwayStep <= 0) return false;
+
+      // First downward tick before stage settles at top:0 -> cushion-settle onto step 0 instead of yanking into step 1
+      if (dy > 0 && runwayStep === 0 && rect.top > 8) {
+        e.preventDefault();
+        wheelStepping = true;
+        const clampY = scrollNav ? scrollNav.clampY : (v) => v;
+        if (scrollNav) scrollNav.lerpTo(clampY(topY));
+        return true;
+      }
 
       e.preventDefault();
       const now = performance.now();

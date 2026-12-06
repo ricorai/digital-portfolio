@@ -10,9 +10,10 @@ export function initScrollNav({ reduced, coarse } = {}) {
   const orbBtns = [...document.querySelectorAll('#orbRail .orb-btn')];
   const siteHeader = document.querySelector('.site-header--fixed');
 
-  // Desktop Smooth-Wheel Lerp (off on touch / <=900px / reduced-motion; syncs external scroll)
+  // Desktop Smooth-Wheel Spring (off on touch / <=900px / reduced-motion; syncs external scroll)
   let targetY = window.scrollY;
   let currentY = targetY;
+  let velY = 0;
   let lastScriptedY = targetY;
   let rafId = null;
   let lastFrameTs = 0;
@@ -29,8 +30,9 @@ export function initScrollNav({ reduced, coarse } = {}) {
 
   function stepScroll(now) {
     const diff = targetY - currentY;
-    if (Math.abs(diff) < 0.5) {
+    if (Math.abs(diff) < 0.5 && Math.abs(velY) < 2) {
       currentY = targetY;
+      velY = 0;
       window.scrollTo(0, currentY);
       lastScriptedY = window.scrollY;
       rafId = null;
@@ -39,10 +41,16 @@ export function initScrollNav({ reduced, coarse } = {}) {
       return;
     }
     const ts = typeof now === 'number' ? now : performance.now();
-    const dt = lastFrameTs ? Math.min(120, Math.max(4, ts - lastFrameTs)) : 16.67;
+    const dtMs = lastFrameTs ? Math.min(50, Math.max(4, ts - lastFrameTs)) : 16.67;
     lastFrameTs = ts;
-    const ease = 1 - Math.pow(1 - 0.11, dt / 16.67);
-    currentY += diff * ease;
+    const dtSec = dtMs / 1000;
+    const stiffness = 115;
+    const damping = 21;
+    velY += (diff * stiffness - velY * damping) * dtSec;
+    currentY = clampY(currentY + velY * dtSec);
+    if ((currentY <= 0 && velY < 0) || (currentY >= clampY(Infinity) && velY > 0)) {
+      velY = 0;
+    }
     window.scrollTo(0, currentY);
     lastScriptedY = window.scrollY;
     rafId = requestAnimationFrame(stepScroll);
@@ -61,11 +69,13 @@ export function initScrollNav({ reduced, coarse } = {}) {
       const topY = toolsWheelController.getRunwayTopY();
       if (currentY < topY - 4 && nextTargetY > topY) {
         nextTargetY = topY;
+        velY = Math.min(velY, Math.max(0, (topY - currentY) * 6));
       }
     } else if (e.deltaY < 0 && toolsWheelController && toolsWheelController.getRunwayEndY) {
       const endY = toolsWheelController.getRunwayEndY();
       if (currentY > endY + 4 && nextTargetY < endY) {
         nextTargetY = endY;
+        velY = Math.max(velY, Math.min(0, (endY - currentY) * 6));
       }
     }
     targetY = nextTargetY;
@@ -76,11 +86,13 @@ export function initScrollNav({ reduced, coarse } = {}) {
     if (Math.abs(window.scrollY - lastScriptedY) <= 1) return;
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; lastFrameTs = 0; }
     if (toolsWheelController) toolsWheelController.clearStepping();
+    velY = 0;
     targetY = currentY = lastScriptedY = window.scrollY;
   }, { passive: true });
 
   window.addEventListener('resize', () => {
     if (rafId && !lerpEnabled()) { cancelAnimationFrame(rafId); rafId = null; lastFrameTs = 0; }
+    velY = 0;
     targetY = clampY(targetY);
     currentY = lastScriptedY = window.scrollY;
   });
@@ -205,6 +217,7 @@ export function initScrollNav({ reduced, coarse } = {}) {
         rafId = null;
         lastFrameTs = 0;
       }
+      velY = 0;
       window.scrollTo(0, y);
       const synced = syncValue !== undefined ? syncValue : window.scrollY;
       targetY = currentY = lastScriptedY = synced;

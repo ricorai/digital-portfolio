@@ -1,7 +1,7 @@
 import { initCanvasBg } from './canvas-bg.js?v=35';
-import { initScrollNav } from './scroll-nav.js?v=28';
+import { initScrollNav } from './scroll-nav.js?v=36';
 import { initSlides01To03 } from './slides-01-03.js?v=25';
-import { initSlide04Tools } from './slide-04-tools.js?v=28';
+import { initSlide04Tools } from './slide-04-tools.js?v=36';
 import { initSlide05Projects } from './slide-05-projects.js?v=25';
 import { initDirectionSection } from './slide-06-direction.js?v=25';
 import { initContactSection } from './slide-07-contact.js?v=30';
