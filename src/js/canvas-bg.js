@@ -370,17 +370,6 @@ export function initCanvasBg() {
 
   const runway = document.getElementById('toolsRunway') || (slides[3] ? slides[3].querySelector('.tools-runway') : null);
   const stage = runway ? runway.querySelector('.tools-stage') : null;
-  let pinCanvas = null;
-  if (stage) {
-    pinCanvas = document.getElementById('toolsBgPin');
-    if (!pinCanvas) {
-      pinCanvas = document.createElement('canvas');
-      pinCanvas.id = 'toolsBgPin';
-      pinCanvas.className = 'tools-bg-pin';
-      pinCanvas.setAttribute('aria-hidden', 'true');
-      stage.insertBefore(pinCanvas, stage.firstChild);
-    }
-  }
 
   const scratchA = document.createElement('canvas');
   let lastRenderW = 0;
@@ -544,10 +533,24 @@ export function initCanvasBg() {
       }
     }
 
-    if (pinCanvas && runway && stage && pinSpan > 0) {
+    if (runway && stage && pinSpan > 0) {
       renderBand(0, 0, expandedPinStart);
+
+      const bgRunway = document.createElement('div');
+      bgRunway.className = 'tools-bg-runway';
+      bgRunway.style.top = `${expandedPinStart}px`;
+      bgRunway.style.height = `${runwayH}px`;
+      const pinCanvas = document.createElement('canvas');
+      pinCanvas.id = 'toolsBgPin';
+      pinCanvas.className = 'tools-bg-pin';
+      pinCanvas.setAttribute('aria-hidden', 'true');
+      bgRunway.appendChild(pinCanvas);
+      host.appendChild(bgRunway);
       paintRegion(pinCanvas, expandedPinStart, stageH, state);
-      renderBand(expandedRunwayBottom, expandedPinStart + stageH, Math.max(0, m.maxWorldH - expandedRunwayBottom));
+
+      const bottomDocStart = Math.max(0, expandedRunwayBottom - 1);
+      const bottomWorldStart = Math.max(0, expandedPinStart + stageH - 1);
+      renderBand(bottomDocStart, bottomWorldStart, Math.max(0, m.maxWorldH - bottomDocStart));
     } else {
       renderBand(0, 0, m.maxWorldH);
     }
