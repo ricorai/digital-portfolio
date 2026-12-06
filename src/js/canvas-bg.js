@@ -342,12 +342,25 @@ export function initCanvasBg() {
   if (!deckWrap) return { sync: () => {}, syncAnchors: () => {} };
 
   let host = document.getElementById('canvasBg');
+  let clip = host && host.parentElement && host.parentElement.classList.contains('canvas-bg-clip')
+    ? host.parentElement
+    : null;
+  if (!clip) {
+    clip = document.createElement('div');
+    clip.className = 'canvas-bg-clip';
+    clip.setAttribute('aria-hidden', 'true');
+    if (host) {
+      host.parentNode.insertBefore(clip, host);
+      clip.appendChild(host);
+    } else {
+      deckWrap.insertBefore(clip, deckWrap.firstChild);
+    }
+  }
   if (!host) {
     host = document.createElement('div');
     host.id = 'canvasBg';
     host.className = 'canvas-bg';
-    host.setAttribute('aria-hidden', 'true');
-    deckWrap.insertBefore(host, deckWrap.firstChild);
+    clip.appendChild(host);
   }
 
   const slides = [];
@@ -355,9 +368,33 @@ export function initCanvasBg() {
     slides.push(document.getElementById(`slide-0${i}`));
   }
 
+  const runway = document.getElementById('toolsRunway') || (slides[3] ? slides[3].querySelector('.tools-runway') : null);
+  const stage = runway ? runway.querySelector('.tools-stage') : null;
+
   const scratchA = document.createElement('canvas');
   let lastRenderW = 0;
   let lastDpr = 0;
+  let pinStart = 0;
+  let pinSpan = 0;
+  let lastDelta = -1;
+
+  function updatePinMetrics() {
+    if (!runway || !stage) {
+      pinStart = 0;
+      pinSpan = 0;
+      return;
+    }
+    pinStart = Math.round(runway.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0));
+    pinSpan = Math.max(0, Math.round(runway.offsetHeight - stage.offsetHeight));
+  }
+
+  function updateCanvasPin() {
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const delta = pinSpan > 0 ? Math.max(0, Math.min(pinSpan, scrollY - pinStart)) : 0;
+    if (delta === lastDelta) return;
+    lastDelta = delta;
+    host.style.transform = `translate3d(0, ${delta}px, 0)`;
+  }
 
   function getDocOffset(el) {
     if (!el) return 0;
@@ -410,12 +447,14 @@ export function initCanvasBg() {
     const s3MaxH = measureMaxS3Height(slides[2]);
     const extraS3H = slides[2] ? Math.max(0, s3MaxH - boxes[2].h) : 0;
     const maxWorldH = Math.max(docH, docH + extraS3H + 120);
+    const bakeH = Math.max(1, Math.round(maxWorldH - pinSpan));
 
     return {
       hostW,
       dpr,
       docH,
       maxWorldH,
+      bakeH,
       boxes
     };
   }
@@ -474,15 +513,15 @@ export function initCanvasBg() {
       Math.max(1, m.boxes[1].top),
       Math.max(2, m.boxes[2].top),
       Math.max(3, m.boxes[3].top),
-      Math.max(4, m.boxes[4].top),
-      Math.max(5, m.boxes[5].top),
-      Math.max(6, m.boxes[6].top),
-      Math.max(7, m.docH)
+      Math.max(4, m.boxes[4].top - pinSpan),
+      Math.max(5, m.boxes[5].top - pinSpan),
+      Math.max(6, m.boxes[6].top - pinSpan),
+      Math.max(7, m.docH - pinSpan)
     ];
 
     const mapY = makeYMapper(liveWorldStops);
     const lightStrata = STRATA_SPECS.map((s) => prepareStratum(s, false, mapY, liveWorldStops));
-    const valleyCurves = buildValleyCurves(Math.ceil(m.maxWorldH + 320));
+    const valleyCurves = buildValleyCurves(Math.ceil(m.bakeH + 320));
 
     const state = {
       hostW: m.hostW,
@@ -493,11 +532,12 @@ export function initCanvasBg() {
     };
 
     const maxSliceCssH = Math.min(2048, Math.floor(4096 / m.dpr));
+    host.style.height = `${m.bakeH}px`;
     host.innerHTML = '';
 
     let y = 0;
-    while (y < m.maxWorldH) {
-      const nextY = Math.min(m.maxWorldH, y + maxSliceCssH);
+    while (y < m.bakeH) {
+      const nextY = Math.min(m.bakeH, y + maxSliceCssH);
       renderSlice(y, nextY - y, state);
       y = nextY;
     }
@@ -508,12 +548,26 @@ export function initCanvasBg() {
     if (resizeRaf) return;
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = 0;
+      updatePinMetrics();
       render(false);
+      updateCanvasPin();
     });
   }
 
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => {
+      updatePinMetrics();
+      updateCanvasPin();
+    });
+    ro.observe(deckWrap);
+    if (runway) ro.observe(runway);
+  }
+
+  window.addEventListener('scroll', updateCanvasPin, { passive: true });
   window.addEventListener('resize', scheduleResizeRender, { passive: true });
+  updatePinMetrics();
   render(true);
+  updateCanvasPin();
 
   return {
     sync: () => render(false),

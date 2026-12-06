@@ -14,6 +14,15 @@
   --valley-line-op: 0.058;
 }
 
+.canvas-bg-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
 #canvasBg,
 .canvas-bg {
   position: absolute;
@@ -26,6 +35,8 @@
   pointer-events: none;
   overflow: hidden;
   user-select: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
 }
 
 .canvas-bg-slice {
