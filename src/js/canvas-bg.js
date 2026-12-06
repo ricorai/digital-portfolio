@@ -440,8 +440,8 @@ export function initCanvasBg() {
   function paintRegion(canvas, worldY0, sliceH, state) {
     if (sliceH <= 0) return;
     const { hostW, dpr, scaleX, valleyCurves, lightStrata } = state;
-    const physW = Math.max(1, Math.round(hostW * dpr));
-    const physH = Math.max(1, Math.round(sliceH * dpr));
+    const physW = Math.max(1, Math.ceil(hostW * dpr));
+    const physH = Math.max(1, Math.ceil(sliceH * dpr));
 
     canvas.width = physW;
     canvas.height = physH;
@@ -452,9 +452,9 @@ export function initCanvasBg() {
     const worldY1 = worldY0 + sliceH;
     ctx.setTransform(dpr, 0, 0, dpr, 0, -worldY0 * dpr);
 
-    // 1. Continuous solid parchment base
+    // 1. Continuous solid parchment base (2px overfill prevents fractional-DPR edge sampling)
     ctx.fillStyle = '#F2F3EB';
-    ctx.fillRect(0, worldY0, hostW, sliceH);
+    ctx.fillRect(0, worldY0 - 2, hostW + 2, sliceH + 4);
 
     // 2. Valley contour field
     drawValleyLines(ctx, valleyCurves, worldY0, worldY1, scaleX);
@@ -534,7 +534,7 @@ export function initCanvasBg() {
     }
 
     if (runway && stage && pinSpan > 0) {
-      renderBand(0, 0, expandedPinStart + 2);
+      renderBand(0, 0, expandedPinStart + 16);
 
       const bgRunway = document.createElement('div');
       bgRunway.className = 'tools-bg-runway';
@@ -543,13 +543,14 @@ export function initCanvasBg() {
       const pinCanvas = document.createElement('canvas');
       pinCanvas.id = 'toolsBgPin';
       pinCanvas.className = 'tools-bg-pin';
+      pinCanvas.style.height = `${stageH}px`;
       pinCanvas.setAttribute('aria-hidden', 'true');
       bgRunway.appendChild(pinCanvas);
       host.appendChild(bgRunway);
       paintRegion(pinCanvas, expandedPinStart, stageH, state);
 
-      const bottomDocStart = Math.max(0, expandedRunwayBottom - 2);
-      const bottomWorldStart = Math.max(0, expandedPinStart + stageH - 2);
+      const bottomDocStart = Math.max(0, expandedRunwayBottom - 16);
+      const bottomWorldStart = Math.max(0, expandedPinStart + stageH - 16);
       renderBand(bottomDocStart, bottomWorldStart, Math.max(0, m.maxWorldH - bottomDocStart));
     } else {
       renderBand(0, 0, m.maxWorldH);
