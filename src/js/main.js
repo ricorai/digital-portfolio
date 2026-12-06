@@ -1,3 +1,4 @@
+import { initCanvasBg } from './canvas-bg.js?v=26';
 import { initScrollNav } from './scroll-nav.js?v=25';
 import { initSlides01To03 } from './slides-01-03.js?v=25';
 import { initSlide04Tools } from './slide-04-tools.js?v=25';
@@ -8,6 +9,7 @@ import { initContactSection } from './slide-07-contact.js?v=25';
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const coarse = window.matchMedia('(pointer: coarse)');
 
+initCanvasBg();
 const scrollNav = initScrollNav({ reduced, coarse });
 initSlides01To03({ reduced, coarse });
 

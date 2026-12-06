@@ -16,7 +16,7 @@ section.deck-slide.deck-slide--contact,
   --contact-body: rgba(37, 50, 65, 0.88);
   --contact-hairline: rgba(37, 50, 65, 0.22);
   --contact-hairline-hover: rgba(37, 50, 65, 0.56);
-  background: var(--contact-bg);
+  background: transparent;
   color: var(--contact-ink);
 }
 
