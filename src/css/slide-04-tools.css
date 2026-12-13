@@ -67,8 +67,8 @@ section.deck-slide.deck-slide--tools,
 
 .tools-wheel-shell {
   position: relative;
-  width: min(1060px, 100dvh, 92vw);
-  height: min(1060px, 100dvh, 92vw);
+  width: min(960px, 89dvh, 84vw);
+  height: min(960px, 89dvh, 84vw);
   display: grid;
   place-items: center;
   user-select: none;
