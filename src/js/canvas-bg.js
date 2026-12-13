@@ -374,10 +374,20 @@ export function initCanvasBg() {
   const scratchA = document.createElement('canvas');
   let lastRenderW = 0;
   let lastDpr = 0;
+  let lastPinStart = -1;
+  let lastStageH = 0;
+  let lastRunwayH = 0;
+  let lastDocH = 0;
 
   function getDocOffset(el) {
     if (!el) return 0;
-    if (el.offsetParent === deckWrap) return el.offsetTop;
+    let top = 0;
+    let cur = el;
+    while (cur && cur !== deckWrap) {
+      top += cur.offsetTop || 0;
+      cur = cur.offsetParent;
+    }
+    if (cur === deckWrap) return top;
     return Math.round(el.getBoundingClientRect().top - deckWrap.getBoundingClientRect().top);
   }
 
@@ -485,28 +495,38 @@ export function initCanvasBg() {
 
   function render(force = false) {
     const m = measureLayerMetrics();
-    if (!force && m.hostW === lastRenderW && m.dpr === lastDpr) {
+    const pinStart = runway && stage ? Math.round(getDocOffset(runway)) : 0;
+    const stageH = runway && stage ? Math.max(1, Math.round(stage.offsetHeight || window.innerHeight || 900)) : 0;
+    const runwayH = runway && stage ? Math.max(stageH, Math.round(runway.offsetHeight || stageH)) : 0;
+    if (
+      !force &&
+      m.hostW === lastRenderW &&
+      m.dpr === lastDpr &&
+      pinStart === lastPinStart &&
+      stageH === lastStageH &&
+      runwayH === lastRunwayH &&
+      m.docH === lastDocH
+    ) {
       return;
     }
     lastRenderW = m.hostW;
     lastDpr = m.dpr;
+    lastPinStart = pinStart;
+    lastStageH = stageH;
+    lastRunwayH = runwayH;
+    lastDocH = m.docH;
 
-    const pinStart = runway && stage ? Math.round(getDocOffset(runway)) : 0;
-    const expandedPinStart = pinStart + m.extraS3H;
-    const stageH = runway && stage ? Math.max(1, Math.round(stage.offsetHeight || window.innerHeight || 900)) : 0;
-    const runwayH = runway && stage ? Math.max(stageH, Math.round(runway.offsetHeight || stageH)) : 0;
     const pinSpan = Math.max(0, runwayH - stageH);
-    const expandedRunwayBottom = expandedPinStart + runwayH;
 
     const liveWorldStops = [
       0,
       Math.max(1, m.boxes[1].top),
       Math.max(2, m.boxes[2].top),
-      Math.max(3, m.boxes[3].top + m.extraS3H),
-      Math.max(4, m.boxes[4].top + m.extraS3H - pinSpan),
-      Math.max(5, m.boxes[5].top + m.extraS3H - pinSpan),
-      Math.max(6, m.boxes[6].top + m.extraS3H - pinSpan),
-      Math.max(7, m.docH + m.extraS3H - pinSpan)
+      Math.max(3, m.boxes[3].top),
+      Math.max(4, m.boxes[4].top - pinSpan),
+      Math.max(5, m.boxes[5].top - pinSpan),
+      Math.max(6, m.boxes[6].top - pinSpan),
+      Math.max(7, m.docH - pinSpan)
     ];
 
     const mapY = makeYMapper(liveWorldStops);
@@ -534,11 +554,11 @@ export function initCanvasBg() {
     }
 
     if (runway && stage && pinSpan > 0) {
-      renderBand(0, 0, expandedPinStart + 16);
+      renderBand(0, 0, pinStart + 16);
 
       const bgRunway = document.createElement('div');
       bgRunway.className = 'tools-bg-runway';
-      bgRunway.style.top = `${expandedPinStart}px`;
+      bgRunway.style.top = `${pinStart}px`;
       bgRunway.style.height = `${runwayH}px`;
       const pinCanvas = document.createElement('canvas');
       pinCanvas.id = 'toolsBgPin';
@@ -547,10 +567,10 @@ export function initCanvasBg() {
       pinCanvas.setAttribute('aria-hidden', 'true');
       bgRunway.appendChild(pinCanvas);
       host.appendChild(bgRunway);
-      paintRegion(pinCanvas, expandedPinStart, stageH, state);
+      paintRegion(pinCanvas, pinStart, stageH, state);
 
-      const bottomDocStart = Math.max(0, expandedRunwayBottom - 16);
-      const bottomWorldStart = Math.max(0, expandedPinStart + stageH - 16);
+      const bottomDocStart = Math.max(0, pinStart + runwayH - 16);
+      const bottomWorldStart = Math.max(0, pinStart + stageH - 16);
       renderBand(bottomDocStart, bottomWorldStart, Math.max(0, m.maxWorldH - bottomDocStart));
     } else {
       renderBand(0, 0, m.maxWorldH);
@@ -574,6 +594,6 @@ export function initCanvasBg() {
 
   return {
     sync: () => render(false),
-    syncAnchors: () => {}
+    syncAnchors: () => render(false)
   };
 }
