@@ -568,6 +568,9 @@ export function initCanvasBg() {
 
   window.addEventListener('resize', scheduleResizeRender, { passive: true });
   render(true);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => render(true));
+  }
 
   return {
     sync: () => render(false),

@@ -45,9 +45,17 @@ export function initScrollNav({ reduced, coarse } = {}) {
     lastFrameTs = ts;
     const dtSec = dtMs / 1000;
     const stiffness = 115;
-    const damping = 21;
+    const damping = 23;
     velY += (diff * stiffness - velY * damping) * dtSec;
+    const prevY = currentY;
     currentY = clampY(currentY + velY * dtSec);
+    if (toolsWheelController && toolsWheelController.getRunwayTopY) {
+      const topY = toolsWheelController.getRunwayTopY();
+      if (prevY <= topY && targetY <= topY && currentY > topY) {
+        currentY = topY;
+        velY = 0;
+      }
+    }
     if ((currentY <= 0 && velY < 0) || (currentY >= clampY(Infinity) && velY > 0)) {
       velY = 0;
     }
@@ -67,7 +75,7 @@ export function initScrollNav({ reduced, coarse } = {}) {
     let nextTargetY = clampY(targetY + e.deltaY * mult);
     if (e.deltaY > 0 && toolsWheelController && toolsWheelController.getRunwayTopY) {
       const topY = toolsWheelController.getRunwayTopY();
-      if (currentY < topY - 4 && nextTargetY > topY) {
+      if (currentY < topY && nextTargetY > topY) {
         nextTargetY = topY;
         velY = Math.min(velY, Math.max(0, (topY - currentY) * 6));
       }
@@ -199,6 +207,7 @@ export function initScrollNav({ reduced, coarse } = {}) {
     clampY,
     lerpTo(y) {
       if (!rafId) currentY = window.scrollY;
+      velY *= 0.35;
       targetY = clampY(y);
       if (!rafId) rafId = requestAnimationFrame(stepScroll);
     },

@@ -374,7 +374,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       const clampY = scrollNav ? scrollNav.clampY : (v) => v;
 
       // First downward tick before stage settles at top:0 -> cushion-settle onto step 0 instead of rotating wedges early
-      if (dy > 0 && runwayStep === 0 && rect.top <= 24 && rect.top > 1.5) {
+      if (dy > 0 && runwayStep === 0 && rect.top <= 24 && rect.top > 0.5) {
         e.preventDefault();
         wheelAccum = 0;
         wheelStepping = true;
@@ -383,7 +383,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       }
 
       // First upward tick from Slide 05 before stage settles at bottom -> cushion-settle onto endY first
-      if (dy < 0 && runwayStep >= TOTAL_RUNWAY_STEPS && rect.bottom >= window.innerHeight - 24 && rect.bottom < window.innerHeight - 1.5) {
+      if (dy < 0 && runwayStep >= TOTAL_RUNWAY_STEPS && rect.bottom >= window.innerHeight - 24 && rect.bottom < window.innerHeight - 0.5) {
         e.preventDefault();
         wheelAccum = 0;
         wheelStepping = true;
@@ -391,7 +391,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
         return true;
       }
 
-      const inRunway = rect.top <= 1.5 && rect.bottom >= window.innerHeight - 1.5;
+      const inRunway = rect.top <= 0.5 && rect.bottom >= window.innerHeight - 0.5;
       if (!inRunway) return false;
 
       // At step 16 (ghost trail revealed) scrolling down -> release cleanly into Section 05!
