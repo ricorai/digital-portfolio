@@ -367,26 +367,37 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     },
     handleWheel(e) {
       const { rect, topY, runway } = getRunwayMetrics();
-      const inRunway = rect.top <= 14 && rect.bottom >= window.innerHeight - 14;
-      if (!inRunway) return false;
-
       const mult = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? window.innerHeight : 1;
       const dy = e.deltaY * mult;
       if (dy === 0) return false;
+
+      const clampY = scrollNav ? scrollNav.clampY : (v) => v;
+
+      // First downward tick before stage settles at top:0 -> cushion-settle onto step 0 instead of rotating wedges early
+      if (dy > 0 && runwayStep === 0 && rect.top <= 24 && rect.top > 1.5) {
+        e.preventDefault();
+        wheelAccum = 0;
+        wheelStepping = true;
+        if (scrollNav) scrollNav.lerpTo(clampY(topY));
+        return true;
+      }
+
+      // First upward tick from Slide 05 before stage settles at bottom -> cushion-settle onto endY first
+      if (dy < 0 && runwayStep >= TOTAL_RUNWAY_STEPS && rect.bottom >= window.innerHeight - 24 && rect.bottom < window.innerHeight - 1.5) {
+        e.preventDefault();
+        wheelAccum = 0;
+        wheelStepping = true;
+        if (scrollNav) scrollNav.lerpTo(clampY(topY + runway));
+        return true;
+      }
+
+      const inRunway = rect.top <= 1.5 && rect.bottom >= window.innerHeight - 1.5;
+      if (!inRunway) return false;
 
       // At step 16 (ghost trail revealed) scrolling down -> release cleanly into Section 05!
       if (dy > 0 && runwayStep >= TOTAL_RUNWAY_STEPS) return false;
       // At step 0 (Slot 01) scrolling up -> release cleanly back into Section 03!
       if (dy < 0 && runwayStep <= 0) return false;
-
-      // First downward tick before stage settles at top:0 -> cushion-settle onto step 0 instead of yanking into step 1
-      if (dy > 0 && runwayStep === 0 && rect.top > 8) {
-        e.preventDefault();
-        wheelStepping = true;
-        const clampY = scrollNav ? scrollNav.clampY : (v) => v;
-        if (scrollNav) scrollNav.lerpTo(clampY(topY));
-        return true;
-      }
 
       e.preventDefault();
       const now = performance.now();
@@ -406,24 +417,35 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       if (steps !== 0) {
         const prevStep = runwayStep;
         const nextStep = clampRunwayStep(runwayStep + steps);
-        const clampY = scrollNav ? scrollNav.clampY : (v) => v;
         const nextY = clampY(topY + (nextStep / TOTAL_RUNWAY_STEPS) * runway);
         if (nextStep === TOTAL_RUNWAY_STEPS) {
-          wheelStepping = false;
           parkedAtStep15 = false;
           if (Math.abs(window.scrollY - nextY) > 0.5) {
-            if (scrollNav) scrollNav.snapTo(nextY);
-            else window.scrollTo(0, nextY);
+            if (scrollNav) {
+              wheelStepping = true;
+              scrollNav.lerpTo(nextY);
+            } else {
+              wheelStepping = false;
+              window.scrollTo(0, nextY);
+            }
+          } else {
+            wheelStepping = false;
           }
           setRunwayStep(nextStep);
         } else if (prevStep === TOTAL_RUNWAY_STEPS && nextStep === TOTAL_RUNWAY_STEPS - 1) {
           // Keep scrollY parked at runwayEndY while ghost smoothly fades out in place (zero USB-unplug slide!)
-          wheelStepping = false;
           parkedAtStep15 = true;
           const endY = clampY(topY + runway);
           if (Math.abs(window.scrollY - endY) > 0.5) {
-            if (scrollNav) scrollNav.snapTo(endY);
-            else window.scrollTo(0, endY);
+            if (scrollNav) {
+              wheelStepping = true;
+              scrollNav.lerpTo(endY);
+            } else {
+              wheelStepping = false;
+              window.scrollTo(0, endY);
+            }
+          } else {
+            wheelStepping = false;
           }
           setRunwayStep(nextStep);
         } else {

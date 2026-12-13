@@ -30,7 +30,7 @@ export function initScrollNav({ reduced, coarse } = {}) {
 
   function stepScroll(now) {
     const diff = targetY - currentY;
-    if (Math.abs(diff) < 0.5 && Math.abs(velY) < 2) {
+    if (Math.abs(diff) < 0.25 && Math.abs(velY) < 1.5) {
       currentY = targetY;
       velY = 0;
       window.scrollTo(0, currentY);
@@ -198,7 +198,7 @@ export function initScrollNav({ reduced, coarse } = {}) {
   return {
     clampY,
     lerpTo(y) {
-      currentY = window.scrollY;
+      if (!rafId) currentY = window.scrollY;
       targetY = clampY(y);
       if (!rafId) rafId = requestAnimationFrame(stepScroll);
     },
