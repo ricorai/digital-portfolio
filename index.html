@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="src/css/slide-01-hero.css?v=24" />
   <link rel="stylesheet" href="src/css/slide-02-cards.css?v=11" />
   <link rel="stylesheet" href="src/css/slide-03-experience.css?v=20" />
-  <link rel="stylesheet" href="src/css/slide-04-tools.css?v=14" />
+  <link rel="stylesheet" href="src/css/slide-04-tools.css?v=37" />
   <link rel="stylesheet" href="src/css/slide-05-projects.css?v=18" />
   <link rel="stylesheet" href="src/css/slide-06-direction.css?v=23" />
   <link rel="stylesheet" href="src/css/slide-07-contact.css?v=30" />
@@ -291,17 +291,29 @@
           <div class="tools-wheel-wrap">
             <div id="toolsWheelShell" class="tools-wheel-shell reveal r3" aria-label="Interactive spiral tool wheel">
               <svg id="toolsWheelSvg" class="tools-wheel-svg" viewBox="-400 -400 800 800" role="listbox" aria-label="Tools I Use">
+                <defs>
+                  <linearGradient id="hubBezelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#EAEAE3" />
+                    <stop offset="50%" stop-color="#C6C7C1" />
+                    <stop offset="100%" stop-color="#7E8485" />
+                  </linearGradient>
+                </defs>
                 <g id="toolsWedgesLayer"></g>
+                <g id="toolsHubFrame" aria-hidden="true">
+                  <circle cx="0" cy="0" r="112" fill="url(#hubBezelGrad)" stroke="#172B3A" stroke-width="2.4" />
+                  <circle cx="0" cy="0" r="105" fill="#F5F4EE" stroke="#172B3A" stroke-width="2.4" />
+                </g>
                 <g id="toolsMarkerLayer">
                   <polygon id="toolsActiveDiamond" class="tools-active-diamond" points="0,-9.5 5.5,0 0,9.5 -5.5,0" />
                 </g>
               </svg>
 
               <div class="tools-hub" aria-live="polite">
-                <div id="toolsHubCat" class="tools-hub-cat">AI OPERATIONS</div>
-                <h3 id="toolsHubTitle" class="tools-hub-title">Ryos Framework</h3>
-                <p id="toolsHubDesc" class="tools-hub-desc">Anti-hallucination rules and multi-model workflows that keep builds grounded.</p>
-                <div id="toolsHubCounter" class="tools-hub-counter">1/16</div>
+                <div class="tools-hub-group">
+                  <h3 id="toolsHubTitle" class="tools-hub-title">Ryos Framework</h3>
+                  <p id="toolsHubDesc" class="tools-hub-desc">Keep AI builds grounded with clear rules.</p>
+                  <div id="toolsHubCounter" class="tools-hub-counter">1 / 16</div>
+                </div>
               </div>
             </div>
           </div>
@@ -496,6 +508,6 @@
     </div>
   </div>
 
-  <script type="module" src="src/js/main.js?v=36"></script>
+  <script type="module" src="src/js/main.js?v=37"></script>
 </body>
 </html>

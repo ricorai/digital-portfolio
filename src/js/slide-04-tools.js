@@ -1,4 +1,4 @@
-import { TOOLS } from '../data/tools.js?v=23';
+import { TOOLS } from '../data/tools.js?v=37';
 
 export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,7 +9,6 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const toolsWheelSvg = document.getElementById('toolsWheelSvg');
   const toolsWedgesLayer = document.getElementById('toolsWedgesLayer');
   const toolsActiveDiamond = document.getElementById('toolsActiveDiamond');
-  const toolsHubCat = document.getElementById('toolsHubCat');
   const toolsHubTitle = document.getElementById('toolsHubTitle');
   const toolsHubDesc = document.getElementById('toolsHubDesc');
   const toolsHubCounter = document.getElementById('toolsHubCounter');
@@ -138,10 +137,9 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
 
   function updateHub() {
     const item = TOOLS[activeIdx];
-    if (toolsHubCat) toolsHubCat.textContent = item.cat;
     if (toolsHubTitle) toolsHubTitle.textContent = item.title;
     if (toolsHubDesc) toolsHubDesc.textContent = item.desc;
-    if (toolsHubCounter) toolsHubCounter.textContent = `${activeIdx + 1}/${TOOLS.length}`;
+    if (toolsHubCounter) toolsHubCounter.textContent = `${activeIdx + 1} / ${TOOLS.length}`;
   }
 
   function kickWheel() {
