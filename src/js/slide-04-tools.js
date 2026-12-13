@@ -1,4 +1,4 @@
-import { TOOLS } from '../data/tools.js?v=37';
+import { TOOLS } from '../data/tools.js?v=38';
 
 export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,7 +46,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       const svgOffsetInStage = (svgRect.top - shellTransformY) - toolsStageRect.top;
       const unpinnedStageTop = runwayRect.bottom - toolsStageRect.height;
       const dyViewport = unpinnedStageTop + svgOffsetInStage + ((0 + 400) / 800) * svgRect.height;
-      const startHalfW = (5.5 / 800) * svgRect.width;
+      const startHalfW = (5.9 / 800) * svgRect.width;
 
       return {
         dx: dxViewport - stageRect.left,
@@ -54,7 +54,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
         startHalfW
       };
     }
-    return { dx: stageRect.width * 0.72, dy: -24, startHalfW: window.innerWidth <= 820 ? 3.2 : 5.5 };
+    return { dx: stageRect.width * 0.72, dy: -24, startHalfW: window.innerWidth <= 820 ? 3.2 : 5.9 };
   }
 
   if (!slide04 || !toolsWheelShell || !toolsWheelSvg || !toolsWedgesLayer || !toolsActiveDiamond) {
@@ -69,7 +69,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const SLOTS_PER_TURN = 12;
   const STEP_DEG = 360 / SLOTS_PER_TURN;
   const GAP_DEG = 2.6;
-  const R_INNER = 172;
+  const R_INNER = 171;
   const R_OUTER = 312;
   const CORNER_R = 9;
   const POP_OUT = 18;
@@ -211,12 +211,12 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     if (d < 0) {
       tuck = Math.min(1, -d / 0.95);
     } else if (d > 8.2) {
-      tuck = Math.min(1, (d - 8.2) / 3.35);
+      tuck = Math.min(1, (d - 8.2) / 2.65);
     }
 
     const s = tuck * tuck * (3 - 2 * tuck);
     const scale = 1 - s * 0.16;
-    const radialShift = pop - s * 18;
+    const radialShift = d < 0 ? pop - s * 18 : pop;
     const opacity = Math.max(0, 1 - Math.pow(s, 1.15));
     return { scale, radialShift, opacity, tuck: s };
   }
