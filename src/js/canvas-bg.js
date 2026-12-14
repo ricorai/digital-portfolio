@@ -587,6 +587,11 @@ export function initCanvasBg() {
   }
 
   window.addEventListener('resize', scheduleResizeRender, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(scheduleResizeRender);
+    if (slides[2]) ro.observe(slides[2]);
+    if (runway) ro.observe(runway);
+  }
   render(true);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => render(true));
