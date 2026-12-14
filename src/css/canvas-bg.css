@@ -38,12 +38,32 @@
   background: var(--canvas-cream, #F2F3EB);
 }
 
+.canvas-bg-top-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.canvas-bg-bottom-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
 .tools-bg-runway {
   position: absolute;
   left: 0;
   right: 0;
   pointer-events: none;
   z-index: 2;
+  will-change: transform;
 }
 
 #toolsBgPin,

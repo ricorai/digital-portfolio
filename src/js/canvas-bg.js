@@ -374,10 +374,17 @@ export function initCanvasBg() {
   const scratchA = document.createElement('canvas');
   let lastRenderW = 0;
   let lastDpr = 0;
-  let lastPinStart = -1;
   let lastStageH = 0;
   let lastRunwayH = 0;
-  let lastDocH = 0;
+  let lastNonS3PinStart = -1;
+  let lastNonS3DocH = 0;
+
+  let basePinStart = 0;
+  let lastAppliedPinStart = -1;
+  let topClipEl = null;
+  let bgRunwayEl = null;
+  let pinCanvasEl = null;
+  let bottomBandEl = null;
 
   function getDocOffset(el) {
     if (!el) return 0;
@@ -483,14 +490,37 @@ export function initCanvasBg() {
     ctx.restore();
   }
 
-  function renderSlice(docY0, worldY0, sliceH, state) {
+  function renderSlice(targetEl, docY0, worldY0, sliceH, state) {
     if (sliceH <= 0) return;
     const canvas = document.createElement('canvas');
     canvas.className = 'canvas-bg-slice';
     canvas.style.top = `${docY0}px`;
     canvas.style.height = `${sliceH}px`;
-    host.appendChild(canvas);
+    targetEl.appendChild(canvas);
     paintRegion(canvas, worldY0, sliceH, state);
+  }
+
+  function applyShift(curPinStartOverride) {
+    if (!topClipEl && !bgRunwayEl && !bottomBandEl) return;
+    const curPinStart = typeof curPinStartOverride === 'number'
+      ? curPinStartOverride
+      : (runway && stage ? Math.round(getDocOffset(runway)) : 0);
+    if (curPinStart === lastAppliedPinStart) return;
+    lastAppliedPinStart = curPinStart;
+    const deltaY = curPinStart - basePinStart;
+    if (topClipEl) {
+      topClipEl.style.height = `${Math.max(0, curPinStart + 16)}px`;
+    }
+    const tx = `translate3d(0, ${deltaY}px, 0)`;
+    if (bgRunwayEl) {
+      bgRunwayEl.style.transform = tx;
+    }
+    if (pinCanvasEl) {
+      pinCanvasEl.style.top = `${-deltaY}px`;
+    }
+    if (bottomBandEl) {
+      bottomBandEl.style.transform = tx;
+    }
   }
 
   function render(force = false) {
@@ -498,23 +528,29 @@ export function initCanvasBg() {
     const pinStart = runway && stage ? Math.round(getDocOffset(runway)) : 0;
     const stageH = runway && stage ? Math.max(1, Math.round(stage.offsetHeight || window.innerHeight || 900)) : 0;
     const runwayH = runway && stage ? Math.max(stageH, Math.round(runway.offsetHeight || stageH)) : 0;
+    const s3H = m.boxes[2] ? m.boxes[2].h : 0;
+    const nonS3PinStart = pinStart - s3H;
+    const nonS3DocH = m.docH - s3H;
     if (
       !force &&
       m.hostW === lastRenderW &&
       m.dpr === lastDpr &&
-      pinStart === lastPinStart &&
       stageH === lastStageH &&
       runwayH === lastRunwayH &&
-      m.docH === lastDocH
+      Math.abs(nonS3PinStart - lastNonS3PinStart) <= 2 &&
+      Math.abs(nonS3DocH - lastNonS3DocH) <= 2
     ) {
+      applyShift(pinStart);
       return;
     }
     lastRenderW = m.hostW;
     lastDpr = m.dpr;
-    lastPinStart = pinStart;
     lastStageH = stageH;
     lastRunwayH = runwayH;
-    lastDocH = m.docH;
+    lastNonS3PinStart = nonS3PinStart;
+    lastNonS3DocH = nonS3DocH;
+    basePinStart = pinStart;
+    lastAppliedPinStart = pinStart;
 
     const pinSpan = Math.max(0, runwayH - stageH);
 
@@ -542,24 +578,36 @@ export function initCanvasBg() {
     };
 
     const maxSliceCssH = Math.min(2048, Math.floor(4096 / m.dpr));
+    topClipEl = null;
+    bgRunwayEl = null;
+    pinCanvasEl = null;
+    bottomBandEl = null;
     host.innerHTML = '';
 
-    function renderBand(docStart, worldStart, bandH) {
+    function renderBand(targetEl, docStart, worldStart, bandH) {
       let offset = 0;
       while (offset < bandH) {
         const sliceH = Math.min(maxSliceCssH, bandH - offset);
-        renderSlice(docStart + offset, worldStart + offset, sliceH, state);
+        renderSlice(targetEl, docStart + offset, worldStart + offset, sliceH, state);
         offset += sliceH;
       }
     }
 
     if (runway && stage && pinSpan > 0) {
-      renderBand(0, 0, pinStart + 16);
+      const topClip = document.createElement('div');
+      topClip.className = 'canvas-bg-top-clip';
+      topClip.setAttribute('aria-hidden', 'true');
+      topClip.style.height = `${Math.max(0, pinStart + 16)}px`;
+      host.appendChild(topClip);
+      topClipEl = topClip;
+      const topBandH = Math.max(0, pinStart + m.extraS3H + 32);
+      renderBand(topClip, 0, 0, topBandH);
 
       const bgRunway = document.createElement('div');
       bgRunway.className = 'tools-bg-runway';
       bgRunway.style.top = `${pinStart}px`;
       bgRunway.style.height = `${runwayH}px`;
+      bgRunway.style.transform = 'translate3d(0, 0px, 0)';
       const pinCanvas = document.createElement('canvas');
       pinCanvas.id = 'toolsBgPin';
       pinCanvas.className = 'tools-bg-pin';
@@ -567,13 +615,24 @@ export function initCanvasBg() {
       pinCanvas.setAttribute('aria-hidden', 'true');
       bgRunway.appendChild(pinCanvas);
       host.appendChild(bgRunway);
+      bgRunwayEl = bgRunway;
+      pinCanvasEl = pinCanvas;
       paintRegion(pinCanvas, pinStart, stageH, state);
 
       const bottomDocStart = Math.max(0, pinStart + runwayH - 16);
       const bottomWorldStart = Math.max(0, pinStart + stageH - 16);
-      renderBand(bottomDocStart, bottomWorldStart, Math.max(0, m.maxWorldH - bottomDocStart));
+      const bottomBandH = Math.max(0, m.maxWorldH - bottomDocStart);
+      const bottomBand = document.createElement('div');
+      bottomBand.className = 'canvas-bg-bottom-band';
+      bottomBand.setAttribute('aria-hidden', 'true');
+      bottomBand.style.top = `${bottomDocStart}px`;
+      bottomBand.style.height = `${bottomBandH}px`;
+      bottomBand.style.transform = 'translate3d(0, 0px, 0)';
+      host.appendChild(bottomBand);
+      bottomBandEl = bottomBand;
+      renderBand(bottomBand, 0, bottomWorldStart, bottomBandH);
     } else {
-      renderBand(0, 0, m.maxWorldH);
+      renderBand(host, 0, 0, m.maxWorldH);
     }
   }
 
@@ -588,9 +647,12 @@ export function initCanvasBg() {
 
   window.addEventListener('resize', scheduleResizeRender, { passive: true });
   if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(scheduleResizeRender);
-    if (slides[2]) ro.observe(slides[2]);
-    if (runway) ro.observe(runway);
+    const roViewport = new ResizeObserver(scheduleResizeRender);
+    if (runway) roViewport.observe(runway);
+    if (slides[2]) {
+      const roS3 = new ResizeObserver(() => applyShift());
+      roS3.observe(slides[2]);
+    }
   }
   render(true);
   if (document.fonts && document.fonts.ready) {
@@ -599,6 +661,6 @@ export function initCanvasBg() {
 
   return {
     sync: () => render(false),
-    syncAnchors: () => render(false)
+    syncAnchors: () => applyShift()
   };
 }
