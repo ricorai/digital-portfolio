@@ -29,32 +29,66 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     return topY + runway;
   }
 
+  function getOffsetInAncestor(el, ancestor) {
+    let left = 0;
+    let top = 0;
+    let cur = el;
+    while (cur && cur !== ancestor) {
+      left += cur.offsetLeft || 0;
+      top += cur.offsetTop || 0;
+      cur = cur.offsetParent;
+    }
+    return {
+      left,
+      top,
+      width: el.offsetWidth || 0,
+      height: el.offsetHeight || 0
+    };
+  }
+
   // Exact center coordinates of #toolsActiveDiamond at 3 o'clock (16/16) when #slide-04 is unpinned at bottom of #toolsRunway
-  function getUnpinnedDiamondVertexInStage(stageRect) {
+  // Anchored to live offsetTop + offsetHeight relative to #projectsTrailStage (zero scroll/transform drift).
+  function getUnpinnedDiamondVertexInStage(stageOrRect, maybeStageEl) {
+    const stageEl = maybeStageEl || (stageOrRect && stageOrRect.nodeType === 1 ? stageOrRect : document.getElementById('projectsTrailStage'));
     const toolsStageEl = toolsRunway ? toolsRunway.querySelector('.tools-stage') : null;
-    if (toolsRunway && toolsStageEl && toolsWheelSvg) {
-      const runwayRect = toolsRunway.getBoundingClientRect();
-      const toolsStageRect = toolsStageEl.getBoundingClientRect();
-      const svgRect = toolsWheelSvg.getBoundingClientRect();
-      const shellTransform = toolsWheelShell ? getComputedStyle(toolsWheelShell).transform : 'none';
-      const shellTransformY = shellTransform && shellTransform !== 'none'
-        ? new DOMMatrixReadOnly(shellTransform).m42
-        : 0;
+    if (toolsRunway && toolsStageEl && toolsWheelShell && stageEl) {
+      const deckWrap = document.querySelector('.deck-wrap') || document.body;
+      const runwayPos = getOffsetInAncestor(toolsRunway, deckWrap);
+      const stagePos = getOffsetInAncestor(stageEl, deckWrap);
+      const shellInToolsStage = getOffsetInAncestor(toolsWheelShell, toolsStageEl);
+
+      const unpinnedStageLeft = runwayPos.left + (toolsStageEl.offsetLeft || 0);
+      const unpinnedStageTop = runwayPos.top + toolsRunway.offsetHeight - toolsStageEl.offsetHeight;
+      const svgW = toolsWheelShell.offsetWidth || 800;
+      const svgH = toolsWheelShell.offsetHeight || 800;
+
+      const svgLeftInStage = (unpinnedStageLeft + shellInToolsStage.left) - stagePos.left;
+      const svgTopInStage = (unpinnedStageTop + shellInToolsStage.top) - stagePos.top;
 
       // At 16/16 (activeIdx === 15), diamondR = 348 at 3 o'clock (348, 0) in viewBox -400..400
-      const dxViewport = svgRect.left + ((348 + 400) / 800) * svgRect.width;
-      const svgOffsetInStage = (svgRect.top - shellTransformY) - toolsStageRect.top;
-      const unpinnedStageTop = runwayRect.bottom - toolsStageRect.height;
-      const dyViewport = unpinnedStageTop + svgOffsetInStage + ((0 + 400) / 800) * svgRect.height;
-      const startHalfW = (5.9 / 800) * svgRect.width;
+      const dx = svgLeftInStage + ((348 + 400) / 800) * svgW;
+      const dy = svgTopInStage + ((0 + 400) / 800) * svgH;
+      const startHalfW = (5.9 / 800) * svgW;
 
       return {
-        dx: dxViewport - stageRect.left,
-        dy: dyViewport - stageRect.top,
-        startHalfW
+        dx,
+        dy,
+        startHalfW,
+        wheelCenter: {
+          x: svgLeftInStage + svgW * 0.5,
+          y: svgTopInStage + svgH * 0.5,
+          outerR: (312 / 800) * svgW,
+          slot16R: (330 / 800) * svgW
+        }
       };
     }
-    return { dx: stageRect.width * 0.72, dy: -24, startHalfW: window.innerWidth <= 820 ? 3.2 : 5.9 };
+    const fallbackW = stageEl ? (stageEl.clientWidth || stageEl.offsetWidth) : (stageOrRect?.width || 1200);
+    return {
+      dx: fallbackW * 0.72,
+      dy: -24,
+      startHalfW: window.innerWidth <= 820 ? 3.2 : 5.9,
+      wheelCenter: null
+    };
   }
 
   if (!slide04 || !toolsWheelShell || !toolsWheelSvg || !toolsWedgesLayer || !toolsActiveDiamond) {

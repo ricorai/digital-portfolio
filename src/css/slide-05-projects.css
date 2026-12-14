@@ -157,6 +157,7 @@ section.deck-slide.deck-slide--projects,
   top: 0;
   width: 64px;
   z-index: 3;
+  scroll-margin-top: clamp(112px, 16vh, 144px);
   pointer-events: none;
   display: flex;
   flex-direction: column;
@@ -645,6 +646,7 @@ section.deck-slide.deck-slide--projects,
   }
   .projects-trail-end {
     align-items: flex-start;
+    scroll-margin-top: 164px;
   }
   .proj-row {
     grid-template-columns: 44px minmax(0, 1fr);

@@ -133,12 +133,11 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
       const cp2x = p2.x - (p3.x - p1.x) * t;
       let cp2y = p2.y - (p3.y - p1.y) * t;
 
-      const minY = p1.y + 4;
-      const maxY = p2.y - 4;
-      if (maxY > minY) {
-        cp1y = Math.max(minY, Math.min(maxY, cp1y));
-        cp2y = Math.max(minY, Math.min(maxY, cp2y));
-      }
+      const loY = Math.min(p1.y, p2.y);
+      const hiY = Math.max(p1.y, p2.y);
+      const margin = Math.min(4, (hiY - loY) * 0.25);
+      cp1y = Math.max(loY + margin, Math.min(hiY - margin, cp1y));
+      cp2y = Math.max(loY + margin, Math.min(hiY - margin, cp2y));
 
       segs.push([p1, { x: cp1x, y: cp1y }, { x: cp2x, y: cp2y }, p2]);
     }
@@ -320,39 +319,54 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
     return d.join(' ');
   }
 
+  function getOffsetInAncestor(el, ancestor) {
+    let left = 0;
+    let top = 0;
+    let cur = el;
+    while (cur && cur !== ancestor) {
+      left += cur.offsetLeft || 0;
+      top += cur.offsetTop || 0;
+      cur = cur.offsetParent;
+    }
+    const width = el.offsetWidth || 0;
+    const height = el.offsetHeight || 0;
+    return {
+      left,
+      top,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height
+    };
+  }
+
   function rebuildTrailPath() {
     if (projRows.length === 0) return;
 
-    const stageRect = projectsTrailStage.getBoundingClientRect();
-    const stageW = projectsTrailStage.clientWidth || stageRect.width;
-    const stageH = projectsTrailStage.scrollHeight || stageRect.height;
+    const deckWrap = document.querySelector('.deck-wrap') || document.body;
+    const stagePos = getOffsetInAncestor(projectsTrailStage, deckWrap);
+    const stageW = projectsTrailStage.clientWidth || projectsTrailStage.offsetWidth;
+    const stageH = projectsTrailStage.offsetHeight || projectsTrailStage.clientHeight;
     const isMobile = window.innerWidth <= 820;
 
     projectsTrailSvg.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
     projectsTrailSvg.setAttribute('width', String(stageW));
     projectsTrailSvg.setAttribute('height', String(stageH));
-    const { dx, dy, startHalfW } = getUnpinnedDiamondVertexInStage
-      ? getUnpinnedDiamondVertexInStage(stageRect)
-      : { dx: stageRect.width * 0.72, dy: -24, startHalfW: isMobile ? 3.2 : 5.5 };
 
-    if (projectsTrailMask) {
-      const maskY = Math.floor(Math.min(-800, dy - 160));
-      projectsTrailMask.setAttribute('x', '-200');
-      projectsTrailMask.setAttribute('y', String(maskY));
-      projectsTrailMask.setAttribute('width', String(Math.ceil(stageW + 400)));
-      projectsTrailMask.setAttribute('height', String(Math.ceil(stageH - maskY + 400)));
-    }
+    const { dx, dy, startHalfW, wheelCenter } = getUnpinnedDiamondVertexInStage
+      ? getUnpinnedDiamondVertexInStage(projectsTrailStage, projectsTrailStage)
+      : { dx: stageW * 0.72, dy: -24, startHalfW: isMobile ? 3.2 : 5.5, wheelCenter: null };
 
     const boxes = projItems.map((el, idx) => {
-      const r = el.getBoundingClientRect();
-      const rr = projRows[idx].getBoundingClientRect();
+      const b = getOffsetInAncestor(el, projectsTrailStage);
+      const rb = getOffsetInAncestor(projRows[idx], projectsTrailStage);
       return {
-        left: r.left - stageRect.left,
-        right: r.right - stageRect.left,
-        top: r.top - stageRect.top,
-        bottom: r.bottom - stageRect.top,
-        midY: (r.top - stageRect.top) + r.height * 0.5,
-        rowY: (rr.top - stageRect.top) + rr.height * (isMobile ? 0.44 : 0.5)
+        left: b.left,
+        right: b.right,
+        top: b.top,
+        bottom: b.bottom,
+        midY: b.top + b.height * 0.5,
+        rowY: rb.top + rb.height * (isMobile ? 0.44 : 0.5)
       };
     });
 
@@ -370,10 +384,11 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
     if (isMobile) {
       const laneX = 34;
       const firstGutterX = laneX - 4;
+      const minClearY = wheelCenter ? wheelCenter.y + wheelCenter.outerR + 22 : y1 + 120;
       const mSpan = Math.max(180, firstRowY - y1);
       const rMobile = Math.min(115, Math.max(82, mSpan * 0.34));
       const cStart = { cx: dx - rMobile, cy: y1, r: rMobile, dir: +1 };
-      const cLane0 = { cx: firstGutterX + rMobile, cy: projTriggerY[0], r: rMobile, dir: -1 };
+      const cLane0 = { cx: firstGutterX + rMobile, cy: Math.max(projTriggerY[0], minClearY), r: rMobile, dir: -1 };
       const entrySegs = connectArcToArc(cStart, cLane0);
 
       const lanePts = [];
@@ -383,75 +398,108 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
       }
       endX = laneX + 18;
       endY = Math.min(stageH - 64, Math.max(lastRowY + 76, boxes[9].bottom + 46));
+      lanePts.push({ x: endX, y: Math.max(boxes[9].bottom + 24, endY - 22) });
       lanePts.push({ x: endX, y: endY });
       const gutterSegs = catmullRomSegments(lanePts, true);
       curveD = ` ${segsToCurveCommands([...entrySegs, ...gutterSegs])}`;
     } else {
-      const gapY = (i, frac) => boxes[i].bottom + (boxes[i + 1].top - boxes[i].bottom) * frac;
-      const padT = (i) => i === 0 ? 6 : Math.min(10, Math.max(4, (boxes[i].top - boxes[i - 1].bottom) * 0.2));
-      const padB = (i) => i >= boxes.length - 1 ? 10 : Math.min(10, Math.max(4, (boxes[i + 1].top - boxes[i].bottom) * 0.22));
-      const r01X3d4 = Math.min(stageW - 28, Math.max(stageW * 0.785, boxes[0].right + 42));
-      const p02X = Math.max(stageW * 0.46, boxes[1].right + 46);
+      const gapH = (i) => boxes[i + 1].top - boxes[i].bottom;
+      const gapY = (i, frac) => boxes[i].bottom + gapH(i) * frac;
+      const padT = (i) => i === 0 ? 6 : Math.min(10, Math.max(3, gapH(i - 1) * 0.22));
+      const padB = (i) => i >= boxes.length - 1 ? 12 : Math.min(12, Math.max(4, gapH(i) * 0.22));
+
+      const r01X3d4 = Math.min(stageW - 28, Math.max(dx + 12, stageW * 0.785, boxes[0].right + 42));
+      const p02X = Math.max(stageW * 0.46, boxes[1].right + 44);
       const p03X = Math.min(stageW * 0.49, boxes[2].left - 44);
       const p05X = Math.min(stageW * 0.47, boxes[4].left - 44);
-      const p06X = Math.max(stageW * 0.45, boxes[5].right + 46);
+      const p06X = Math.max(stageW * 0.46, boxes[5].right + 46);
       const p07X = Math.min(stageW * 0.49, boxes[6].left - 44);
       const p09X = Math.min(stageW * 0.52, boxes[8].left - 44);
-      const p10X = Math.max(stageW * 0.44, boxes[9].right + 46);
+      const p10X = Math.max(stageW * 0.45, boxes[9].right + 46);
 
-      const hairpinY = boxes[9].bottom + 54;
       const dirHead = document.querySelector('#slide-06 .dir-head');
       const dirTitle = document.getElementById('dir-heading');
       const dirSubtitle = document.querySelector('#slide-06 .dir-subtitle');
       let targetEndX = stageW * 0.555;
       let targetEndY = stageH + 135;
       if (dirHead && dirTitle && dirSubtitle) {
-        const titleRect = dirTitle.getBoundingClientRect();
-        const subRect = dirSubtitle.getBoundingClientRect();
-        const headRect = dirHead.getBoundingClientRect();
-        const titleRight = titleRect.right - stageRect.left;
-        const subLeft = subRect.left - stageRect.left;
+        const titleOff = getOffsetInAncestor(dirTitle, deckWrap);
+        const subOff = getOffsetInAncestor(dirSubtitle, deckWrap);
+        const headOff = getOffsetInAncestor(dirHead, deckWrap);
+        const titleRight = (titleOff.left + titleOff.width) - stagePos.left;
+        const subLeft = subOff.left - stagePos.left;
         const gapSpan = subLeft - titleRight;
         if (gapSpan > 160) {
           targetEndX = Math.min(subLeft - 130, Math.max(titleRight + 90, titleRight + gapSpan * 0.52));
         }
-        targetEndY = ((headRect.top + headRect.bottom) * 0.5) - stageRect.top + 8;
+        targetEndY = ((headOff.top + headOff.bottom) * 0.5) - stagePos.top - 4;
       }
       endX = targetEndX;
       endY = targetEndY;
+
+      const loop1X = gapH(1) >= 48 ? stageW * 0.27 : Math.max(boxes[1].right + 34, stageW * 0.42);
+      const loop5X = gapH(5) >= 48 ? stageW * 0.28 : Math.max(boxes[5].right + 36, stageW * 0.43);
+      const rightSwing3X = Math.min(stageW - 36, Math.max(stageW * 0.78, boxes[3].right + 140));
+      const rightSwing7X = Math.min(stageW - 36, Math.max(stageW * 0.78, boxes[7].right + 140));
+      const p10TurnY = boxes[9].bottom + 66;
+      const midApproachX = Math.min(endX - 42, Math.max(stageW * 0.46, (boxes[9].right + endX) * 0.5));
 
       const waypoints = [
         { x: dx, y: y1 },
         { x: r01X3d4, y: boxes[0].top - padT(0) },
         { x: r01X3d4, y: boxes[0].bottom + padB(0) },
-        { x: p02X, y: boxes[1].bottom + padB(1) },
-        { x: stageW * 0.26, y: gapY(1, 0.56) },
-        { x: p03X, y: boxes[2].bottom + padB(2) },
-        { x: stageW * 0.84, y: boxes[3].midY },
+        ...(gapH(1) >= 48
+          ? [
+              { x: p02X, y: boxes[1].bottom + padB(1) },
+              { x: loop1X, y: gapY(1, 0.52) },
+              { x: p03X, y: boxes[2].bottom + padB(2) }
+            ]
+          : [
+              { x: p02X, y: boxes[1].midY },
+              { x: loop1X, y: gapY(1, 0.50) },
+              { x: p03X, y: boxes[2].midY },
+              { x: p03X + 8, y: boxes[2].bottom + padB(2) }
+            ]),
+        { x: rightSwing3X, y: Math.max(boxes[2].bottom + 26, boxes[3].midY) },
         { x: Math.min(stageW * 0.48, boxes[4].left - 44), y: gapY(3, 0.56) },
         { x: p05X, y: boxes[4].midY },
-        { x: p06X, y: boxes[5].bottom + padB(5) },
-        { x: stageW * 0.24, y: gapY(5, 0.56) },
-        { x: p07X, y: boxes[6].bottom + padB(6) },
-        { x: stageW * 0.82, y: boxes[7].midY },
+        { x: p06X, y: boxes[5].midY },
+        ...(gapH(5) >= 48
+          ? [
+              { x: p06X - 10, y: boxes[5].bottom + padB(5) },
+              { x: loop5X, y: gapY(5, 0.50) }
+            ]
+          : [
+              { x: loop5X, y: gapY(5, 0.50) }
+            ]),
+        { x: p07X, y: boxes[6].midY },
+        { x: p07X + 10, y: boxes[6].bottom + Math.max(18, padB(6)) },
+        { x: rightSwing7X, y: Math.max(boxes[6].bottom + 28, boxes[7].midY + 8) },
         { x: Math.min(stageW * 0.54, boxes[8].left - 44), y: gapY(7, 0.60) },
         { x: p09X, y: boxes[8].midY },
-        { x: p10X + 24, y: boxes[9].midY },
-        { x: p10X, y: boxes[9].bottom + 24 },
-        { x: (boxes[9].left + boxes[9].right) * 0.5, y: hairpinY },
-        { x: stageW * 0.20, y: hairpinY + 14 },
-        { x: stageW * 0.38, y: hairpinY + (endY - hairpinY) * 0.45 },
+        { x: p10X + 22, y: boxes[9].midY },
+        { x: p10X, y: boxes[9].bottom + 26 },
+        { x: Math.max(stageW * 0.27, boxes[9].left + 110), y: p10TurnY },
+        { x: midApproachX, y: Math.min(endY - 64, p10TurnY + (endY - p10TurnY) * 0.46) },
         { x: endX, y: endY }
       ];
 
-      // Keep af78227's smooth sweeping top entry around 01 heading left toward 02,
-      // then join cleanly with matching tangent into 3d4e211's 02-10 organic switchbacks.
-      const r01X = Math.min(stageW - 32, Math.max(stageW * 0.805, boxes[0].right + 54));
+      // Keep smooth sweeping top entry around 01 heading left toward 02,
+      // then join cleanly with matching tangent into 02-10 organic switchbacks.
+      const r01X = Math.min(stageW - 32, Math.max(dx + 14, stageW * 0.805, boxes[0].right + 54));
       const y0 = boxes[0].midY;
       const dy0 = Math.max(80, y0 - y1);
       const c0 = { cx: r01X - 92, cy: y0, r: 92, dir: +1 };
 
       const tailSegs = catmullRomSegments(waypoints, true).slice(3);
+      // Land vertically onto top center of #projectsTrailEnd with zero overshoot hook
+      const finalSeg = tailSegs[tailSegs.length - 1];
+      if (finalSeg) {
+        finalSeg[2] = {
+          x: endX,
+          y: endY - Math.max(24, (endY - finalSeg[0].y) * 0.52)
+        };
+      }
       const p02 = tailSegs[0][0];
       const tDepX = tailSegs[0][1].x - p02.x;
       const tDepY = tailSegs[0][1].y - p02.y;
@@ -479,9 +527,18 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
       curveD = ` ${segsToCurveCommands(segs)}`;
     }
 
+    if (projectsTrailMask) {
+      const maskY = Math.floor(Math.min(-800, dy - 160));
+      const maskBottom = Math.ceil(Math.max(stageH, endY) + 400);
+      projectsTrailMask.setAttribute('x', '-200');
+      projectsTrailMask.setAttribute('y', String(maskY));
+      projectsTrailMask.setAttribute('width', String(Math.ceil(stageW + 400)));
+      projectsTrailMask.setAttribute('height', String(maskBottom - maskY));
+    }
+
     if (projectsTrailEnd) {
       projectsTrailEnd.style.left = `${(endX - 32).toFixed(1)}px`;
-      projectsTrailEnd.style.top = `${(endY - 6).toFixed(1)}px`;
+      projectsTrailEnd.style.top = `${(endY - 12).toFixed(1)}px`;
     }
 
     const centerD = `M ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
@@ -750,7 +807,13 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
     if (e.key === 'Escape') closeProjectModal();
   });
 
-  window.addEventListener('scroll', () => syncProjectsTrail(false), { passive: true });
+  let lastTrailScrollY = window.scrollY;
+  window.addEventListener('scroll', () => {
+    const sy = window.scrollY;
+    const isInstantJump = Math.abs(sy - lastTrailScrollY) > window.innerHeight * 1.4;
+    lastTrailScrollY = sy;
+    syncProjectsTrail(isInstantJump);
+  }, { passive: true });
   window.addEventListener('resize', rebuildTrailPath);
 
   if (window.ResizeObserver) {
