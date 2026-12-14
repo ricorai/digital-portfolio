@@ -180,17 +180,6 @@ section.deck-slide.deck-slide--projects,
   flex-shrink: 0;
 }
 
-.projects-trail-end-label {
-  font-family: var(--font-sans);
-  font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-primary);
-  white-space: nowrap;
-  line-height: 1.2;
-}
-
 .proj-item:hover .proj-body,
 .proj-item:focus-visible .proj-body {
   transform: translateX(3px);
