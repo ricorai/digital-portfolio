@@ -400,8 +400,25 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
       const p10X = Math.max(stageW * 0.44, boxes[9].right + 46);
 
       const hairpinY = Math.min(stageH - 112, boxes[9].bottom + 42);
-      endX = Math.min(stageW * 0.40, Math.max(stageW * 0.32, boxes[9].right - 22));
-      endY = Math.min(stageH - 72, hairpinY + 40);
+      const dirHead = document.querySelector('#slide-06 .dir-head');
+      const dirTitle = document.getElementById('dir-heading');
+      const dirSubtitle = document.querySelector('#slide-06 .dir-subtitle');
+      let targetEndX = stageW * 0.555;
+      let targetEndY = stageH + 135;
+      if (dirHead && dirTitle && dirSubtitle) {
+        const titleRect = dirTitle.getBoundingClientRect();
+        const subRect = dirSubtitle.getBoundingClientRect();
+        const headRect = dirHead.getBoundingClientRect();
+        const titleRight = titleRect.right - stageRect.left;
+        const subLeft = subRect.left - stageRect.left;
+        const gapSpan = subLeft - titleRight;
+        if (gapSpan > 160) {
+          targetEndX = Math.min(subLeft - 130, Math.max(titleRight + 90, titleRight + gapSpan * 0.52));
+        }
+        targetEndY = ((headRect.top + headRect.bottom) * 0.5) - stageRect.top + 8;
+      }
+      endX = targetEndX;
+      endY = targetEndY;
 
       const waypoints = [
         { x: dx, y: y1 },
@@ -421,6 +438,7 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
         { x: p09X, y: boxes[8].midY },
         { x: p10X, y: boxes[9].bottom + padB(9) },
         { x: stageW * 0.20, y: hairpinY },
+        { x: stageW * 0.38, y: hairpinY + (endY - hairpinY) * 0.42 },
         { x: endX, y: endY }
       ];
 
@@ -460,8 +478,8 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
     }
 
     if (projectsTrailEnd) {
-      projectsTrailEnd.style.left = `${(endX + 8).toFixed(1)}px`;
-      projectsTrailEnd.style.top = `${(endY - 28).toFixed(1)}px`;
+      projectsTrailEnd.style.left = `${(endX - 32).toFixed(1)}px`;
+      projectsTrailEnd.style.top = `${(endY - 24).toFixed(1)}px`;
     }
 
     const centerD = `M ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
