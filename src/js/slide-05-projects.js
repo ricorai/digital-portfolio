@@ -399,7 +399,7 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
       const p09X = Math.min(stageW * 0.52, boxes[8].left - 44);
       const p10X = Math.max(stageW * 0.44, boxes[9].right + 46);
 
-      const hairpinY = Math.min(stageH - 112, boxes[9].bottom + 42);
+      const hairpinY = boxes[9].bottom + 54;
       const dirHead = document.querySelector('#slide-06 .dir-head');
       const dirTitle = document.getElementById('dir-heading');
       const dirSubtitle = document.querySelector('#slide-06 .dir-subtitle');
@@ -436,9 +436,11 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
         { x: stageW * 0.82, y: boxes[7].midY },
         { x: Math.min(stageW * 0.54, boxes[8].left - 44), y: gapY(7, 0.60) },
         { x: p09X, y: boxes[8].midY },
-        { x: p10X, y: boxes[9].bottom + padB(9) },
-        { x: stageW * 0.20, y: hairpinY },
-        { x: stageW * 0.38, y: hairpinY + (endY - hairpinY) * 0.42 },
+        { x: p10X + 24, y: boxes[9].midY },
+        { x: p10X, y: boxes[9].bottom + 24 },
+        { x: (boxes[9].left + boxes[9].right) * 0.5, y: hairpinY },
+        { x: stageW * 0.20, y: hairpinY + 14 },
+        { x: stageW * 0.38, y: hairpinY + (endY - hairpinY) * 0.45 },
         { x: endX, y: endY }
       ];
 
@@ -479,7 +481,7 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
 
     if (projectsTrailEnd) {
       projectsTrailEnd.style.left = `${(endX - 32).toFixed(1)}px`;
-      projectsTrailEnd.style.top = `${(endY - 24).toFixed(1)}px`;
+      projectsTrailEnd.style.top = `${(endY - 6).toFixed(1)}px`;
     }
 
     const centerD = `M ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
@@ -539,7 +541,7 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
 
     const stageTopDoc = projectsTrailStage.getBoundingClientRect().top + window.scrollY;
     const endDocY = stageTopDoc + trailState.endY;
-    const slide05EndScrollY = Math.max(runwayEndY + 1, endDocY - window.innerHeight * 0.74);
+    const slide05EndScrollY = Math.max(runwayEndY + 1, endDocY - window.innerHeight * 0.88);
     const activeRange = Math.max(1, slide05EndScrollY - runwayEndY);
     const progress = window.scrollY > runwayEndY + 2
       ? Math.max(0, Math.min(1, (window.scrollY - runwayEndY) / activeRange))
