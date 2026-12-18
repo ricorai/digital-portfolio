@@ -1,0 +1,68 @@
+const CACHE_NAME = 'portfolio-v4-1';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './src/css/base.css?v=27',
+  './src/css/canvas-bg.css?v=37',
+  './src/css/slide-01-hero.css?v=24',
+  './src/css/slide-02-cards.css?v=11',
+  './src/css/slide-03-experience.css?v=20',
+  './src/css/slide-04-tools.css?v=43',
+  './src/css/slide-05-projects.css?v=46',
+  './src/css/slide-06-direction.css?v=23',
+  './src/css/slide-07-contact.css?v=30',
+  './src/js/main.js?v=49',
+  './assets/hero-portrait-float.png',
+  './src/assets/bg-1.webp',
+  './src/assets/bg-2.webp'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        CORE_ASSETS.map((url) =>
+          cache.add(url).catch(() => {})
+        )
+      )
+    )
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const fetchPromise = fetch(request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => cached);
+
+      return cached || fetchPromise;
+    })
+  );
+});
