@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portfolio-v4-4';
+const CACHE_NAME = 'portfolio-v4-5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -49,6 +49,23 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Network-first for HTML navigations so index.html never lags behind new CSS/JS
+  const isHtml = request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+  if (isHtml) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(request).then((cached) => {
