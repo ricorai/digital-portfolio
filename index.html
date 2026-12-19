@@ -292,29 +292,69 @@
             <div id="toolsWheelShell" class="tools-wheel-shell reveal r3" aria-label="Interactive spiral tool wheel">
               <svg id="toolsWheelSvg" class="tools-wheel-svg" viewBox="-400 -400 800 800" role="listbox" aria-label="Tools I Use">
                 <defs>
-                  <linearGradient id="hubBezelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#F2F3EB" />
-                    <stop offset="50%" stop-color="#C6C7C1" />
-                    <stop offset="100%" stop-color="#8A918C" />
+                  <linearGradient id="wedgeCeramicGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="48%" stop-color="#F0F0E9" />
+                    <stop offset="100%" stop-color="#D8D9D0" />
                   </linearGradient>
+                  <linearGradient id="wedgeActiveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="45%" stop-color="#FFFFFF" />
+                    <stop offset="75%" stop-color="#ECEEE8" />
+                    <stop offset="100%" stop-color="#D2D5CC" />
+                  </linearGradient>
+                  <linearGradient id="hubRingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#AEB1A9" />
+                    <stop offset="46%" stop-color="#E4E5DF" />
+                    <stop offset="100%" stop-color="#FFFFFF" />
+                  </linearGradient>
+                  <radialGradient id="hubWellGrad" cx="50%" cy="24%" r="78%">
+                    <stop offset="0%" stop-color="#FFFFFF" />
+                    <stop offset="56%" stop-color="#EDEDE8" />
+                    <stop offset="84%" stop-color="#D2D5CC" />
+                    <stop offset="100%" stop-color="#BFC3B9" />
+                  </radialGradient>
+                  <filter id="wedgeShadow" x="-30%" y="-30%" width="160%" height="170%">
+                    <feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#1F1D1A" flood-opacity="0.14" />
+                    <feDropShadow dx="0" dy="11" stdDeviation="9" flood-color="#1F1D1A" flood-opacity="0.12" />
+                  </filter>
+                  <filter id="activeWedgeShadow" x="-40%" y="-40%" width="180%" height="190%">
+                    <feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#1A1A1A" flood-opacity="0.10" />
+                    <feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#1A1A1A" flood-opacity="0.11" />
+                    <feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#1A1A1A" flood-opacity="0.08" />
+                  </filter>
+                  <filter id="hubShadow" x="-35%" y="-35%" width="170%" height="180%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#1F1D1A" flood-opacity="0.14" />
+                    <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#1F1D1A" flood-opacity="0.16" />
+                  </filter>
                 </defs>
-                <g id="toolsWedgesLayer"></g>
-                <g id="toolsHubFrame" aria-hidden="true">
-                  <circle cx="0" cy="0" r="149.8" fill="url(#hubBezelGrad)" stroke="#172B3A" stroke-width="2.31" />
-                  <circle cx="0" cy="0" r="137.3" fill="#F5F4EE" stroke="rgba(23, 43, 58, 0.72)" stroke-width="1.62" />
+
+                <g id="trailDropLayer" pointer-events="none">
+                  <line id="trailTrackLine" class="trail-track-line" x1="0" y1="-365" x2="0" y2="480" />
+                  <line id="trailDropLine" class="trail-drop-line" x1="0" y1="-365" x2="0" y2="480" />
+                  <path id="trailDropHead" class="trail-drop-head" d="M 0 -11 C 5.6 -1.5 6.4 5 0 8.5 C -6.4 5 -5.6 -1.5 0 -11 Z" />
                 </g>
-                <g id="toolsMarkerLayer">
-                  <polygon id="toolsActiveDiamond" class="tools-active-diamond" points="0,-7.5 5.9,0 0,7.5 -5.9,0" />
+
+                <polygon id="toolsActiveDiamond" class="tools-active-diamond" points="0,-374 6,-365 0,-356 -6,-365" fill="#253241" />
+
+                <g id="toolsWedgesLayer"></g>
+
+                <g id="toolsHubFrame" filter="url(#hubShadow)" aria-live="polite">
+                  <circle cx="0" cy="0" r="142" fill="url(#hubRingGrad)" stroke="#253241" stroke-width="1.9" />
+                  <circle cx="0" cy="0" r="131" fill="url(#hubWellGrad)" stroke="rgba(31,29,26,0.22)" stroke-width="1.2" />
+                  <circle cx="0" cy="-1.5" r="129" fill="none" stroke="rgba(31,29,26,0.16)" stroke-width="3.5" />
+                  <circle cx="0" cy="2.5" r="127" fill="none" stroke="rgba(255,255,255,0.94)" stroke-width="1.5" />
+                  <g id="hubTextGroup" transform="translate(0, -14)">
+                    <text id="hubTitle1" class="hub-title" x="0" y="-30">Ryos</text>
+                    <text id="hubTitle2" class="hub-title" x="0" y="6">Framework</text>
+                    <text id="hubDesc" class="hub-desc" x="0" y="36">
+                      <tspan id="hubDesc1" x="0" y="36">Keep AI builds grounded</tspan>
+                      <tspan id="hubDesc2" x="0" dy="16">with clear rules.</tspan>
+                    </text>
+                    <text id="toolsHubCounter" class="hub-count" x="0" y="82">1 / 16</text>
+                  </g>
                 </g>
               </svg>
-
-              <div class="tools-hub" aria-live="polite">
-                <div class="tools-hub-group">
-                  <h3 id="toolsHubTitle" class="tools-hub-title">Ryos Framework</h3>
-                  <p id="toolsHubDesc" class="tools-hub-desc">Keep AI builds grounded with clear rules.</p>
-                  <div id="toolsHubCounter" class="tools-hub-counter">1 / 16</div>
-                </div>
-              </div>
             </div>
           </div>
         </main>
