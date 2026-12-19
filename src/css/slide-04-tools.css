@@ -85,12 +85,16 @@ section.deck-slide.deck-slide--tools,
   stroke: #D1D4D1;
   stroke-width: 8;
   stroke-linecap: round;
+  stroke-dasharray: 860;
+  stroke-dashoffset: 860;
   opacity: 0;
-  transition: opacity 320ms ease;
+  transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
 }
 
 .trail-track-line.is-active {
+  stroke-dashoffset: 0;
   opacity: 1;
+  transition: stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
 }
 
 .trail-drop-line {
@@ -101,24 +105,26 @@ section.deck-slide.deck-slide--tools,
   stroke-dasharray: 860;
   stroke-dashoffset: 860;
   opacity: 0;
-  transition: stroke-dashoffset 1050ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+  transition: stroke-dashoffset 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
 .trail-drop-line.is-active {
   stroke-dashoffset: 0;
   opacity: 0.92;
+  transition: stroke-dashoffset 850ms cubic-bezier(0.22, 1, 0.36, 1) 650ms, opacity 220ms ease 650ms;
 }
 
 .trail-drop-head {
   fill: #253241;
   opacity: 0;
   transform: translateY(-365px);
-  transition: transform 1050ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
 .trail-drop-head.is-active {
   opacity: 0.85;
   transform: translateY(480px);
+  transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1) 650ms, opacity 220ms ease 650ms;
 }
 
 #toolsWedgesLayer {

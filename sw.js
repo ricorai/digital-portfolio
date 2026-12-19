@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portfolio-v4-7';
+const CACHE_NAME = 'portfolio-v4-8';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const CORE_ASSETS = [
   './src/css/slide-01-hero.css?v=24',
   './src/css/slide-02-cards.css?v=11',
   './src/css/slide-03-experience.css?v=20',
-  './src/css/slide-04-tools.css?v=44',
+  './src/css/slide-04-tools.css?v=45',
   './src/css/slide-05-projects.css?v=46',
   './src/css/slide-06-direction.css?v=23',
   './src/css/slide-07-contact.css?v=30',
