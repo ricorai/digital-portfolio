@@ -505,22 +505,17 @@ export function initSlide05Projects({ reduced, getUnpinnedDiamondVertexInStage, 
       const tDepY = tailSegs[0][1].y - p02.y;
       const tDepMag = Math.hypot(tDepX, tDepY) || 1;
 
-      const joinSegs = connectArcToEnd(c0, p02);
-      const lastJoin = joinSegs[joinSegs.length - 1];
-      const joinLen = Math.hypot(lastJoin[3].x - lastJoin[0].x, lastJoin[3].y - lastJoin[0].y);
-      lastJoin[2] = {
-        x: p02.x - (tDepX / tDepMag) * (joinLen / 3),
-        y: p02.y - (tDepY / tDepMag) * (joinLen / 3)
-      };
-
+      const directLen = Math.hypot(p02.x - dx, p02.y - y1);
       const segs = [
         [
           { x: dx, y: y1 },
-          { x: dx, y: y1 + Math.min(dy0 * 0.44, 240) },
-          { x: r01X, y: y0 - Math.min(dy0 * 0.44, 110) },
-          { x: r01X, y: y0 }
+          { x: dx, y: y1 + Math.min(directLen * 0.42, 240) },
+          {
+            x: p02.x - (tDepX / tDepMag) * Math.min(directLen * 0.36, 220),
+            y: p02.y - (tDepY / tDepMag) * Math.min(directLen * 0.36, 220)
+          },
+          p02
         ],
-        ...joinSegs,
         ...tailSegs
       ];
 
