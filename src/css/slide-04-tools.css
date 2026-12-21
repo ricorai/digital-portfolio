@@ -4,7 +4,7 @@
 
 section.deck-slide.deck-slide--tools,
 .deck-slide--tools {
-  z-index: 2;
+  z-index: 3;
   height: auto;
   min-height: 100dvh;
   overflow-y: visible;
@@ -71,6 +71,7 @@ section.deck-slide.deck-slide--tools,
   user-select: none;
   pointer-events: none;
   z-index: 3;
+  will-change: opacity;
 }
 
 .tools-wheel-svg {
@@ -143,6 +144,7 @@ section.deck-slide.deck-slide--tools,
   fill: #253241;
   pointer-events: none;
   opacity: 1;
+  will-change: opacity;
 }
 
 .hub-title {

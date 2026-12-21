@@ -233,7 +233,35 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     return true;
   }
 
+  function smoothstep(t) {
+    const c = Math.max(0, Math.min(1, t));
+    return c * c * (3 - 2 * c);
+  }
+
+  function updateProximityFade() {
+    const { topY, runway } = getRunwayMetrics();
+    const endY = topY + runway;
+    const vh = Math.max(1, window.innerHeight || 900);
+    const sy = window.scrollY;
+
+    const fadeInStart = topY - vh * 0.9;
+    const fadeInEnd = topY - vh * 0.15;
+    const fadeOutEnd = endY + vh * 0.85;
+
+    let alpha = 1;
+    if (sy < fadeInEnd) {
+      alpha = smoothstep((sy - fadeInStart) / Math.max(1, fadeInEnd - fadeInStart));
+    } else if (sy > endY) {
+      alpha = 1 - smoothstep((sy - endY) / Math.max(1, fadeOutEnd - endY));
+    }
+
+    const alphaStr = alpha.toFixed(3);
+    toolsWheelShell.style.opacity = alphaStr;
+    toolsActiveDiamond.style.opacity = alphaStr;
+  }
+
   function syncWheelFromScroll(immediate = false) {
+    updateProximityFade();
     if (wheelStepping && !immediate) return;
     const { topY, runway } = getRunwayMetrics();
     const endY = topY + runway;

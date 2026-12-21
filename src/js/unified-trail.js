@@ -31,7 +31,7 @@ export function initUnifiedTrail({
   const startDiamond = document.getElementById('startDiamond');
   const projectsTrailEnd = document.getElementById('projectsTrailEnd');
 
-  if (!stageEl || !svgEl || !trailGrey || !trailDark || !startDiamond) {
+  if (!stageEl || !svgEl || !trailGrey || !trailDark) {
     return {
       rebuild: () => {},
       sync: () => {},
@@ -383,30 +383,18 @@ export function initUnifiedTrail({
       projectsTrailEnd.style.top = `${(nextEndY - 12).toFixed(1)}px`;
     }
 
-    // One shared continuous SVG path string verbatim for both grey track & dark fill
-    unifiedD = `M ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
+    // Single continuous SVG path starting at 12 o'clock behind the Tools wheel,
+    // descending straight down behind the wheel to dy/y1 and into the Projects curve
+    const wheelScale = anchor.wheelCenter ? anchor.wheelCenter.outerR / 316 : (isMobile ? 0.58 : 1);
+    const topX = anchor.wheelCenter ? anchor.wheelCenter.x : dx;
+    const topY = anchor.wheelCenter ? anchor.wheelCenter.y - 365 * wheelScale : dy;
+
+    unifiedD = `M ${topX.toFixed(2)} ${topY.toFixed(2)} L ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
     trailGrey.setAttribute('d', unifiedD);
     trailDark.setAttribute('d', unifiedD);
 
-    // Start diamond centered cleanly at 12 o'clock above the active wedge,
-    // matching #toolsActiveDiamond (0,-365, rx=6, ry=9 in -400..400 viewBox)
-    const wheelScale = anchor.wheelCenter ? anchor.wheelCenter.outerR / 316 : (isMobile ? 0.58 : 1);
-    const diamondX = anchor.wheelCenter ? anchor.wheelCenter.x : dx;
-    const diamondY = anchor.wheelCenter ? anchor.wheelCenter.y - 365 * wheelScale : dy;
-    const diamondRX = 6 * wheelScale;
-    const diamondRY = 9 * wheelScale;
-    startDiamond.setAttribute(
-      'points',
-      [
-        `${diamondX.toFixed(2)},${(diamondY - diamondRY).toFixed(2)}`,
-        `${(diamondX + diamondRX).toFixed(2)},${diamondY.toFixed(2)}`,
-        `${diamondX.toFixed(2)},${(diamondY + diamondRY).toFixed(2)}`,
-        `${(diamondX - diamondRX).toFixed(2)},${diamondY.toFixed(2)}`
-      ].join(' ')
-    );
-
-    startX = dx;
-    startY = dy;
+    startX = topX;
+    startY = topY;
     endX = nextEndX;
     endY = nextEndY;
     totalLen = trailGrey.getTotalLength();
@@ -489,10 +477,12 @@ export function initUnifiedTrail({
     trailDark.style.strokeDashoffset = (totalLen * (1 - darkProgress)).toFixed(2);
     trailDark.style.opacity = darkProgress > 0.002 ? '1' : '0';
 
-    // Start diamond
-    const scale = 0.35 + 0.65 * diamondProgress;
-    startDiamond.style.opacity = diamondProgress.toFixed(3);
-    startDiamond.style.transform = `scale(${scale.toFixed(3)})`;
+    // Start diamond (legacy fallback only; single visible diamond lives in #toolsActiveDiamond)
+    if (startDiamond) {
+      const scale = 0.35 + 0.65 * diamondProgress;
+      startDiamond.style.opacity = diamondProgress.toFixed(3);
+      startDiamond.style.transform = `scale(${scale.toFixed(3)})`;
+    }
 
     // Light project rows & barricade from the dark fill tip along the exact shared path
     const tipY = darkProgress > 0.002 ? yAtLen(darkProgress * totalLen) : startY;
