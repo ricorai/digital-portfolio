@@ -23,26 +23,15 @@
 }
 
 #trailGrey,
-#toolsStemGrey,
 .unified-trail-grey {
   stroke: #C3C7C3;
   opacity: 0;
 }
 
 #trailDark,
-#toolsStemDark,
 .unified-trail-dark {
   stroke: #253241;
   opacity: 0;
-}
-
-#toolsTrailStem {
-  pointer-events: none;
-}
-
-#toolsStemGrey,
-#toolsStemDark {
-  stroke-linecap: butt;
 }
 
 @media (max-width: 820px) {
