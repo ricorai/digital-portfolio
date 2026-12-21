@@ -386,15 +386,11 @@ export function initUnifiedTrail({
       projectsTrailEnd.style.top = `${(nextEndY - 12).toFixed(1)}px`;
     }
 
-    // Single continuous SVG path starting at 12 o'clock behind the Tools wheel,
-    // descending straight down behind the wheel to dy/y1 and into the Projects curve
-    const wheelScale = anchor.wheelCenter ? anchor.wheelCenter.outerR / 316 : (isMobile ? 0.58 : 1);
-    const topX = anchor.wheelCenter ? anchor.wheelCenter.x : dx;
-    const topY = anchor.wheelCenter ? anchor.wheelCenter.y - 365 * wheelScale : dy;
-
+    // Single continuous SVG path starting cleanly at the 6 o'clock wheel exit (dx, dy),
+    // descending straight down to y1 and into the Projects curve
     if (wheelCutoutMask && wheelCutoutBg && wheelCutoutCircle) {
       const maskX = -200;
-      const maskY = Math.min(0, topY, anchor.wheelCenter ? anchor.wheelCenter.y - anchor.wheelCenter.outerR : 0) - 200;
+      const maskY = Math.min(0, dy, anchor.wheelCenter ? anchor.wheelCenter.y - anchor.wheelCenter.outerR : 0) - 200;
       const maskW = stageW + 400;
       const maskH = Math.max(stageH, nextEndY) + 400 - maskY;
       wheelCutoutMask.setAttribute('x', maskX.toFixed(1));
@@ -414,12 +410,12 @@ export function initUnifiedTrail({
       }
     }
 
-    unifiedD = `M ${topX.toFixed(2)} ${topY.toFixed(2)} L ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
+    unifiedD = `M ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
     trailGrey.setAttribute('d', unifiedD);
     trailDark.setAttribute('d', unifiedD);
 
-    startX = topX;
-    startY = topY;
+    startX = dx;
+    startY = dy;
     endX = nextEndX;
     endY = nextEndY;
     totalLen = trailGrey.getTotalLength();
