@@ -388,15 +388,20 @@ export function initUnifiedTrail({
     trailGrey.setAttribute('d', unifiedD);
     trailDark.setAttribute('d', unifiedD);
 
-    // Start diamond centered cleanly at the bottom origin of the 16/16 wheel
-    const diamondR = isMobile ? 9 : 11;
+    // Start diamond centered cleanly at 12 o'clock above the active wedge,
+    // matching #toolsActiveDiamond (0,-365, rx=6, ry=9 in -400..400 viewBox)
+    const wheelScale = anchor.wheelCenter ? anchor.wheelCenter.outerR / 316 : (isMobile ? 0.58 : 1);
+    const diamondX = anchor.wheelCenter ? anchor.wheelCenter.x : dx;
+    const diamondY = anchor.wheelCenter ? anchor.wheelCenter.y - 365 * wheelScale : dy;
+    const diamondRX = 6 * wheelScale;
+    const diamondRY = 9 * wheelScale;
     startDiamond.setAttribute(
       'points',
       [
-        `${dx},${dy - diamondR}`,
-        `${dx + diamondR},${dy}`,
-        `${dx},${dy + diamondR}`,
-        `${dx - diamondR},${dy}`
+        `${diamondX.toFixed(2)},${(diamondY - diamondRY).toFixed(2)}`,
+        `${(diamondX + diamondRX).toFixed(2)},${diamondY.toFixed(2)}`,
+        `${diamondX.toFixed(2)},${(diamondY + diamondRY).toFixed(2)}`,
+        `${(diamondX - diamondRX).toFixed(2)},${diamondY.toFixed(2)}`
       ].join(' ')
     );
 
