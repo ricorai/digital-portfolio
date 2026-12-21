@@ -110,8 +110,12 @@ section.deck-slide.deck-slide--tools,
 
 .trail-drop-line.is-active {
   stroke-dashoffset: 0;
-  opacity: 0.92;
-  transition: stroke-dashoffset 850ms cubic-bezier(0.22, 1, 0.36, 1) 650ms, opacity 220ms ease 650ms;
+  opacity: 1;
+  transition: stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.trail-drop-line.is-instant {
+  transition: none;
 }
 
 .trail-drop-head {
@@ -122,9 +126,13 @@ section.deck-slide.deck-slide--tools,
 }
 
 .trail-drop-head.is-active {
-  opacity: 0.85;
+  opacity: 1;
   transform: translateY(480px);
-  transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1) 650ms, opacity 220ms ease 650ms;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.trail-drop-head.is-instant {
+  transition: none;
 }
 
 #toolsWedgesLayer {

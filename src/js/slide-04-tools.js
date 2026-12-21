@@ -143,6 +143,8 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   let runwayStep = 0;
   let activeIdx = 0;
   let ghostRevealed = false;
+  let dropRevealed = false;
+  let dropInstant = false;
   let wheelAngle = 0;
   let wheelAccum = 0;
   let lastWheelTs = 0;
@@ -193,10 +195,17 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     if (hubDesc2) hubDesc2.textContent = d2;
     if (toolsHubCounter) toolsHubCounter.textContent = `${activeIdx + 1} / ${TOOLS.length}`;
 
-    const showTrail = activeIdx === TOOLS.length - 1 || ghostRevealed;
-    if (trailTrackLine) trailTrackLine.classList.toggle('is-active', showTrail);
-    if (trailDropLine) trailDropLine.classList.toggle('is-active', showTrail);
-    if (trailDropHead) trailDropHead.classList.toggle('is-active', showTrail);
+    const showTrack = ghostRevealed || dropRevealed;
+    const showDrop = dropRevealed;
+    if (trailTrackLine) trailTrackLine.classList.toggle('is-active', showTrack);
+    if (trailDropLine) {
+      trailDropLine.classList.toggle('is-instant', dropInstant);
+      trailDropLine.classList.toggle('is-active', showDrop);
+    }
+    if (trailDropHead) {
+      trailDropHead.classList.toggle('is-instant', dropInstant);
+      trailDropHead.classList.toggle('is-active', showDrop);
+    }
 
     toolsWedgesLayer.setAttribute('transform', `rotate(${wheelAngle.toFixed(2)})`);
 
@@ -222,20 +231,25 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     });
   }
 
-  function setRunwayStep(nextStep, immediate = false) {
+  function setRunwayStep(nextStep, immediate = false, nextDrop = null) {
     const clampedStep = clampRunwayStep(nextStep);
     const nextIdx = Math.min(TOOLS.length - 1, clampedStep);
     const nextGhost = clampedStep >= TOOLS.length;
+    const resolvedDrop = nextDrop !== null ? Boolean(nextDrop) : dropRevealed;
+    const resolvedInstant = Boolean(immediate && resolvedDrop);
     const stepChanged = clampedStep !== runwayStep;
     const idxChanged = nextIdx !== activeIdx;
     const ghostChanged = nextGhost !== ghostRevealed;
+    const dropChanged = resolvedDrop !== dropRevealed || resolvedInstant !== dropInstant;
 
-    if (!stepChanged && !idxChanged && !ghostChanged && !immediate) return false;
+    if (!stepChanged && !idxChanged && !ghostChanged && !dropChanged && !immediate) return false;
 
     const diff = nextIdx - activeIdx;
     runwayStep = clampedStep;
     activeIdx = nextIdx;
     ghostRevealed = nextGhost;
+    dropRevealed = resolvedDrop;
+    dropInstant = resolvedInstant;
     if (idxChanged) {
       wheelAngle -= diff * stepDeg;
     }
@@ -253,7 +267,8 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     if (Math.abs(window.scrollY - endY) > 4 || window.scrollY > endY + 2) parkedAtStep15 = false;
     const progress = Math.max(0, Math.min(1, (window.scrollY - topY) / runway));
     const step = Math.round(progress * TOTAL_RUNWAY_STEPS);
-    setRunwayStep(step, Boolean(immediate));
+    const pastRunway = window.scrollY > endY + 2;
+    setRunwayStep(step, Boolean(immediate), pastRunway);
   }
 
   let pageSettled = document.readyState === 'complete';
@@ -368,11 +383,12 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       parkedAtStep15 = false;
       if (scrollNav) scrollNav.snapTo(y, y);
       else window.scrollTo(0, y);
-      setRunwayStep(clamped, true);
+      setRunwayStep(clamped, true, false);
     },
     getIndex: () => activeIdx,
     getStep: () => runwayStep,
-    isGhostRevealed: () => ghostRevealed
+    isGhostRevealed: () => ghostRevealed,
+    isDropRevealed: () => dropRevealed
   };
 
   render();
