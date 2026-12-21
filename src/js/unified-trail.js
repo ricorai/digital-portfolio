@@ -28,6 +28,8 @@ export function initUnifiedTrail({
   const svgEl = document.getElementById('unifiedTrailSvg');
   const trailGrey = document.getElementById('trailGrey');
   const trailDark = document.getElementById('trailDark');
+  const toolsStemGrey = document.getElementById('toolsStemGrey');
+  const toolsStemDark = document.getElementById('toolsStemDark');
   const startDiamond = document.getElementById('startDiamond');
   const projectsTrailEnd = document.getElementById('projectsTrailEnd');
 
@@ -149,6 +151,8 @@ export function initUnifiedTrail({
   let endY = 1000;
   let projTriggerY = [];
   let samples = [];
+  let stemSvgLen = 30;
+  let stemStageLen = 30;
 
   // Choreographed animation state (clamped 0..1) — exact trail_lab.html model
   let targetDiamond = 0;
@@ -389,6 +393,19 @@ export function initUnifiedTrail({
     const wheelScale = anchor.wheelCenter ? anchor.wheelCenter.outerR / 316 : (isMobile ? 0.58 : 1);
     const topX = anchor.wheelCenter ? anchor.wheelCenter.x : dx;
     const topY = anchor.wheelCenter ? anchor.wheelCenter.y - 365 * wheelScale : dy;
+    stemSvgLen = 29;
+    stemStageLen = Math.max(1, stemSvgLen * wheelScale);
+
+    // Match screen-space stroke width inside the scaled #toolsWheelSvg viewBox
+    if (toolsStemGrey && toolsStemDark) {
+      const targetPx = isMobile ? 6 : 8;
+      const svgStrokeW = (targetPx / Math.max(0.25, wheelScale)).toFixed(2);
+      const stemDash = `${stemSvgLen.toFixed(2)} ${stemSvgLen.toFixed(2)}`;
+      toolsStemGrey.style.strokeWidth = `${svgStrokeW}px`;
+      toolsStemDark.style.strokeWidth = `${svgStrokeW}px`;
+      toolsStemGrey.style.strokeDasharray = stemDash;
+      toolsStemDark.style.strokeDasharray = stemDash;
+    }
 
     unifiedD = `M ${topX.toFixed(2)} ${topY.toFixed(2)} L ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
     trailGrey.setAttribute('d', unifiedD);
@@ -477,6 +494,17 @@ export function initUnifiedTrail({
     // Dark slate fill
     trailDark.style.strokeDashoffset = (totalLen * (1 - darkProgress)).toFixed(2);
     trailDark.style.opacity = darkProgress > 0.002 ? '1' : '0';
+
+    // Above-wedge 12 o'clock stem (mirrors exact leading s=0..stemStageLen slice
+    // above #activeWedgeShadow and underneath #toolsActiveDiamond)
+    if (toolsStemGrey && toolsStemDark) {
+      const stemGreyP = Math.max(0, Math.min(1, (greyProgress * totalLen) / stemStageLen));
+      const stemDarkP = Math.max(0, Math.min(1, (darkProgress * totalLen) / stemStageLen));
+      toolsStemGrey.style.strokeDashoffset = (stemSvgLen * (1 - stemGreyP)).toFixed(2);
+      toolsStemGrey.style.opacity = stemGreyP > 0.002 ? '1' : '0';
+      toolsStemDark.style.strokeDashoffset = (stemSvgLen * (1 - stemDarkP)).toFixed(2);
+      toolsStemDark.style.opacity = stemDarkP > 0.002 ? '1' : '0';
+    }
 
     // Start diamond (legacy fallback only; single visible diamond lives in #toolsActiveDiamond)
     if (startDiamond) {
