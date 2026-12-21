@@ -29,34 +29,36 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     return topY + runway;
   }
 
-  function getOffsetInAncestor(el, ancestor) {
-    let left = 0;
-    let top = 0;
-    let cur = el;
-    while (cur && cur !== ancestor) {
-      left += cur.offsetLeft || 0;
-      top += cur.offsetTop || 0;
-      cur = cur.offsetParent;
-    }
-    return { left, top, width: el.offsetWidth || 0, height: el.offsetHeight || 0 };
-  }
-
   function getWheelBottomAnchorInStage(stageOrRect, maybeStageEl) {
     const stageEl = maybeStageEl || (stageOrRect && stageOrRect.nodeType === 1 ? stageOrRect : document.getElementById('projectsTrailStage'));
     const toolsStageEl = toolsRunway ? toolsRunway.querySelector('.tools-stage') : null;
     if (toolsRunway && toolsStageEl && toolsWheelShell && stageEl) {
-      const deckWrap = document.querySelector('.deck-wrap') || document.body;
-      const runwayPos = getOffsetInAncestor(toolsRunway, deckWrap);
-      const stagePos = getOffsetInAncestor(stageEl, deckWrap);
-      const shellInToolsStage = getOffsetInAncestor(toolsWheelShell, toolsStageEl);
+      const runwayRect = toolsRunway.getBoundingClientRect();
+      const toolsStageRect = toolsStageEl.getBoundingClientRect();
+      const shellRect = toolsWheelShell.getBoundingClientRect();
+      const stageRect = stageEl.getBoundingClientRect();
 
-      const unpinnedStageLeft = runwayPos.left + (toolsStageEl.offsetLeft || 0);
-      const unpinnedStageTop = runwayPos.top + toolsRunway.offsetHeight - toolsStageEl.offsetHeight;
-      const svgW = toolsWheelShell.offsetWidth || 800;
-      const svgH = toolsWheelShell.offsetHeight || 800;
+      // Remove any transient CSS translate (e.g., .reveal translateY(14px)) so the
+      // anchor stays locked to the wheel's resting subpixel coordinates in stage space.
+      const transformStr = window.getComputedStyle(toolsWheelShell).transform;
+      let shiftX = 0;
+      let shiftY = 0;
+      if (transformStr && transformStr !== 'none') {
+        const mat = new DOMMatrixReadOnly(transformStr);
+        shiftX = mat.m41 || 0;
+        shiftY = mat.m42 || 0;
+      }
 
-      const svgLeftInStage = (unpinnedStageLeft + shellInToolsStage.left) - stagePos.left;
-      const svgTopInStage = (unpinnedStageTop + shellInToolsStage.top) - stagePos.top;
+      const unpinnedStageLeft = toolsStageRect.left;
+      const unpinnedStageTop = runwayRect.bottom - toolsStageRect.height;
+      const shellInToolsStageLeft = (shellRect.left - shiftX) - toolsStageRect.left;
+      const shellInToolsStageTop = (shellRect.top - shiftY) - toolsStageRect.top;
+
+      const svgW = shellRect.width || toolsWheelShell.offsetWidth || 800;
+      const svgH = shellRect.height || toolsWheelShell.offsetHeight || 800;
+
+      const svgLeftInStage = (unpinnedStageLeft + shellInToolsStageLeft) - stageRect.left;
+      const svgTopInStage = (unpinnedStageTop + shellInToolsStageTop) - stageRect.top;
 
       // Exact bottom edge of the 16/16 wheel (rOut = 316 in -400..400 SVG viewBox)
       const dx = svgLeftInStage + svgW * 0.5;
