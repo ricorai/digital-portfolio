@@ -361,8 +361,14 @@
       <h2 id="projects-heading" class="sr-only">PROJECTS</h2>
       <div id="projectsTrailStage" class="projects-trail-stage">
         <svg id="unifiedTrailSvg" class="unified-trail-svg" aria-hidden="true">
-          <path id="trailGrey" class="unified-trail-layer unified-trail-grey" d="" />
-          <path id="trailDark" class="unified-trail-layer unified-trail-dark" d="" />
+          <defs>
+            <mask id="wheelCutoutMask" maskUnits="userSpaceOnUse" x="-400" y="-1200" width="2400" height="7200">
+              <rect id="wheelCutoutBg" x="-400" y="-1200" width="2400" height="7200" fill="#FFFFFF" />
+              <circle id="wheelCutoutCircle" cx="0" cy="-9999" r="0" fill="#000000" />
+            </mask>
+          </defs>
+          <path id="trailGrey" class="unified-trail-layer unified-trail-grey" mask="url(#wheelCutoutMask)" d="" />
+          <path id="trailDark" class="unified-trail-layer unified-trail-dark" mask="url(#wheelCutoutMask)" d="" />
         </svg>
         <div id="projectsList" class="projects-list"></div>
         <div id="projectsTrailEnd" class="projects-trail-end">
@@ -537,7 +543,7 @@
     </div>
   </div>
 
-  <script type="module" src="src/js/main.js?v=58"></script>
+  <script type="module" src="src/js/main.js?v=59"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
