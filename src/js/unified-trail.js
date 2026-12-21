@@ -153,6 +153,7 @@ export function initUnifiedTrail({
   let samples = [];
   let stemSvgLen = 30;
   let stemStageLen = 30;
+  let exitStageLen = 681;
 
   // Choreographed animation state (clamped 0..1)
   let targetDiamond = 1;
@@ -397,6 +398,7 @@ export function initUnifiedTrail({
     const topY = anchor.wheelCenter ? anchor.wheelCenter.y - 365 * wheelScale : dy;
     stemSvgLen = 29;
     stemStageLen = Math.max(1, stemSvgLen * wheelScale);
+    exitStageLen = Math.max(stemStageLen, (365 + 316) * wheelScale);
 
     // Match screen-space stroke width inside the scaled #toolsWheelSvg viewBox
     if (toolsStemGrey && toolsStemDark) {
@@ -481,18 +483,53 @@ export function initUnifiedTrail({
     targetDark = 0;
   }
 
+  function greyProgressToLen(gp) {
+    if (totalLen <= 0) return 0;
+    const p = Math.max(0, Math.min(1, gp));
+    const exitLen = Math.min(totalLen, exitStageLen);
+    const stemLen = Math.min(exitLen, stemStageLen);
+
+    if (p <= 0.22) {
+      return (p / 0.22) * stemLen;
+    }
+    if (p <= 0.50) {
+      return stemLen + ((p - 0.22) / 0.28) * (exitLen - stemLen);
+    }
+    return exitLen + ((p - 0.50) / 0.50) * (totalLen - exitLen);
+  }
+
+  function lenToGreyProgress(len) {
+    if (totalLen <= 0) return 0;
+    const clampedLen = Math.max(0, Math.min(totalLen, len));
+    const exitLen = Math.min(totalLen, exitStageLen);
+    const stemLen = Math.min(exitLen, stemStageLen);
+
+    if (clampedLen <= stemLen) {
+      return stemLen > 0 ? (clampedLen / stemLen) * 0.22 : 0.22;
+    }
+    if (clampedLen <= exitLen) {
+      const span = exitLen - stemLen;
+      return span > 0 ? 0.22 + ((clampedLen - stemLen) / span) * 0.28 : 0.50;
+    }
+    const span = totalLen - exitLen;
+    return span > 0 ? 0.50 + ((clampedLen - exitLen) / span) * 0.50 : 1;
+  }
+
   function applyVisuals() {
     if (totalLen <= 0) return;
 
-    // Strict ordering invariants from trail_lab.html:
-    // 1. Dark fill never passes grey track
+    // Strict ordering invariants:
+    // 1. Dark fill length never passes drawn grey track length
     // 2. Diamond remains visible whenever either trail has any drawn length
-    const greyProgress = Math.max(0, Math.min(1, Math.max(greyAnim, darkAnim)));
-    const darkProgress = Math.max(0, Math.min(greyProgress, darkAnim));
+    const rawDarkLen = Math.max(0, Math.min(totalLen, darkAnim * totalLen));
+    const minGreyProgress = lenToGreyProgress(rawDarkLen);
+    const greyProgress = Math.max(0, Math.min(1, Math.max(greyAnim, minGreyProgress)));
+    const drawnGreyLen = greyProgressToLen(greyProgress);
+    const darkProgress = Math.max(0, Math.min(1, Math.min(rawDarkLen, drawnGreyLen) / totalLen));
     const diamondProgress = Math.max(0, Math.min(1, greyProgress > 0.004 ? 1 : diamondAnim));
 
-    // Grey base track
-    trailGrey.style.strokeDashoffset = (totalLen * (1 - greyProgress)).toFixed(2);
+    // Grey base track (piecewise stem -> behind wheel -> Slide 05 curve)
+    trailGrey.style.strokeDashoffset = (totalLen - drawnGreyLen).toFixed(2);
     trailGrey.style.opacity = greyProgress > 0.002 ? '1' : '0';
 
     // Dark slate fill
@@ -502,7 +539,7 @@ export function initUnifiedTrail({
     // Above-wedge 12 o'clock stem (mirrors exact leading s=0..stemStageLen slice
     // above #activeWedgeShadow and underneath #toolsActiveDiamond)
     if (toolsStemGrey && toolsStemDark) {
-      const stemGreyP = Math.max(0, Math.min(1, (greyProgress * totalLen) / stemStageLen));
+      const stemGreyP = Math.max(0, Math.min(1, greyProgress / 0.22));
       const stemDarkP = Math.max(0, Math.min(1, (darkProgress * totalLen) / stemStageLen));
       toolsStemGrey.style.strokeDashoffset = (stemSvgLen * (1 - stemGreyP)).toFixed(2);
       toolsStemGrey.style.opacity = stemGreyP > 0.002 ? '1' : '0';
@@ -556,14 +593,23 @@ export function initUnifiedTrail({
       diamondAnim = targetDiamond;
     }
 
-    // Grey retracts only after dark has nearly finished retracting on reverse
+    // Grey advances with fixed-duration linear stepping (~0.80 s calm, up to 2.5x fast flick)
+    // and retracts only after dark has nearly finished retracting on reverse
+    const targetDarkLen = targetDark * totalLen;
     const canMoveGrey = targetGrey >= greyAnim || darkAnim <= 0.015;
     if (canMoveGrey) {
       const gDiff = targetGrey - greyAnim;
-      if (Math.abs(gDiff) > 0.002) {
-        const greyMult = targetDark > greyAnim ? Math.max(speedMult, 2.5) : speedMult;
-        greyAnim += gDiff * expLerp(0.085, greyMult, dtSec);
-        settled = false;
+      if (Math.abs(gDiff) > 0.0005) {
+        const greySpeedScale = Math.min(2.5, targetDarkLen > greyProgressToLen(greyAnim) ? Math.max(speedMult, 2.5) : speedMult);
+        const greyStep = (dtSec / 0.80) * greySpeedScale;
+        greyAnim = gDiff > 0
+          ? Math.min(targetGrey, greyAnim + greyStep)
+          : Math.max(targetGrey, greyAnim - greyStep);
+        if (Math.abs(targetGrey - greyAnim) > 0.0005) {
+          settled = false;
+        } else {
+          greyAnim = targetGrey;
+        }
       } else {
         greyAnim = targetGrey;
       }
@@ -572,7 +618,8 @@ export function initUnifiedTrail({
     }
 
     // Dark follows smoothly forward after grey leads; retracts symmetrically backward
-    const canMoveDark = targetDark <= darkAnim || greyAnim >= Math.min(1, targetDark + 0.08);
+    const requiredGreyForDark = Math.min(1, lenToGreyProgress(targetDarkLen) + 0.08);
+    const canMoveDark = targetDark <= darkAnim || greyAnim >= requiredGreyForDark;
     if (canMoveDark) {
       const kDiff = targetDark - darkAnim;
       if (Math.abs(kDiff) > 0.002) {
@@ -648,9 +695,12 @@ export function initUnifiedTrail({
     endX,
     endY,
     totalLen,
+    stemStageLen,
+    exitStageLen: Math.min(totalLen, exitStageLen),
     diamondAnim,
     greyAnim,
     darkAnim,
+    drawnGreyLen: greyProgressToLen(Math.max(0, Math.min(1, Math.max(greyAnim, lenToGreyProgress(Math.max(0, Math.min(totalLen, darkAnim * totalLen))))))),
     targetDiamond,
     targetGrey,
     targetDark,
