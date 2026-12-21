@@ -1,13 +1,13 @@
 /* ==========================================================================
    Unified Trail Component
-   Single shared continuous SVG path (`d`) from the bottom of Slide 04's 16/16
+   Single shared continuous SVG path (`d`) from the bottom of Slide 04's 15/15
    wheel continuously down through 01 RYOS and the Slide 05 Projects curve.
-   Exact choreography from .ryos_workspace/ui_mock/trail_lab/trail_lab.html:
-     0  -> blank (diamond: 0, grey: 0, dark: 0)
-     1  -> start diamond at wheel bottom (diamond: 1, grey: 0, dark: 0)
-     2  -> #D1D4D1 grey base trail draws continuously down (grey: 1, dark: 0)
-     3+ -> #253241 dark slate fill follows smoothly along the exact same path
-           tick-by-tick to the bottom, reversing cleanly on slow or fast scroll.
+   Exact choreography (17 stops, 0..16):
+     0..14 -> wheel spins 01..15, diamond visible & static (diamond: 1, grey: 0, dark: 0)
+     15    -> wheel parked on 15/15, grey base trail spawns (diamond: 1, grey: 1, dark: 0)
+     16    -> wheel parked on 15/15, dark slate stem spawns (diamond: 1, grey: 1, dark: stemFrac)
+     >end  -> #253241 dark slate fill follows smoothly along Slide 05,
+              reversing symmetrically with velocity-scaled easing.
    ========================================================================== */
 
 export function initUnifiedTrail({
@@ -22,7 +22,7 @@ export function initUnifiedTrail({
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
   const getRunwayEndY = getToolsRunwayEndY || (() => 0);
   const getStep = getToolsRunwayStep || (() => 0);
-  const getTotalTools = getToolsCount || (() => 16);
+  const getTotalTools = getToolsCount || (() => 15);
 
   const stageEl = document.getElementById('projectsTrailStage');
   const svgEl = document.getElementById('unifiedTrailSvg');
@@ -154,14 +154,16 @@ export function initUnifiedTrail({
   let stemSvgLen = 30;
   let stemStageLen = 30;
 
-  // Choreographed animation state (clamped 0..1) — exact trail_lab.html model
-  let targetDiamond = 0;
+  // Choreographed animation state (clamped 0..1)
+  let targetDiamond = 1;
   let targetGrey = 0;
   let targetDark = 0;
-  let diamondAnim = 0;
+  let diamondAnim = 1;
   let greyAnim = 0;
   let darkAnim = 0;
   let rafId = null;
+  let lastFrameTs = 0;
+  let scrollSpeed = 0; // smoothed px/ms
 
   function lenAtY(targetY) {
     const n = samples.length;
@@ -438,11 +440,13 @@ export function initUnifiedTrail({
     const step = getStep();
     const sy = window.scrollY;
 
-    // Choreographed mapping matching trail_lab.html:
-    //   step < totalTools - 1 (tools 1..15)  -> Tick 0: blank
-    //   step === totalTools - 1 (tool 16/16) -> Tick 1: diamond
-    //   step >= totalTools (end of runway)   -> Tick 2: grey animates down
-    //   scrollY > runwayEndY + 2             -> Tick 3+: dark follows scroll down Slide 05
+    // Choreographed separation (Wheel vs. Diamond+Trail):
+    //   step 0..14 (tools 01..15)            -> diamond visible & static, grey: 0, dark: 0
+    //   step 15 (imaginary tick 16)          -> wheel parked on 15/15, grey spawns 0 -> 1
+    //   step 16 (imaginary tick 17 / endY)   -> wheel parked on 15/15, dark spawns top stem
+    //   scrollY > runwayEndY + 2             -> dark follows scroll continuously down Slide 05
+    const stemFrac = totalLen > 0 ? Math.max(0.008, Math.min(1, stemStageLen / totalLen)) : 0.02;
+
     if (sy > runwayEndY + 2) {
       const stageTopDoc = stageEl.getBoundingClientRect().top + sy;
       const endDocY = stageTopDoc + endY;
@@ -454,7 +458,14 @@ export function initUnifiedTrail({
 
       targetDiamond = 1;
       targetGrey = 1;
-      targetDark = lenFrac;
+      targetDark = Math.max(stemFrac, lenFrac);
+      return;
+    }
+
+    if (step >= totalTools + 1) {
+      targetDiamond = 1;
+      targetGrey = 1;
+      targetDark = stemFrac;
       return;
     }
 
@@ -465,14 +476,7 @@ export function initUnifiedTrail({
       return;
     }
 
-    if (step >= totalTools - 1) {
-      targetDiamond = 1;
-      targetGrey = 0;
-      targetDark = 0;
-      return;
-    }
-
-    targetDiamond = 0;
+    targetDiamond = 1;
     targetGrey = 0;
     targetDark = 0;
   }
@@ -532,13 +536,21 @@ export function initUnifiedTrail({
     }
   }
 
-  function animate() {
+  function animate(now) {
+    const ts = typeof now === 'number' ? now : performance.now();
+    const dtSec = lastFrameTs ? Math.min(0.05, Math.max(0.004, (ts - lastFrameTs) / 1000)) : 1 / 60;
+    lastFrameTs = ts;
+
+    scrollSpeed *= Math.pow(0.08, dtSec);
+    const speedMult = 1 + Math.min(3.5, scrollSpeed * 1.0); // 1.0x calm -> 4.5x flick
+    const expLerp = (baseRate, mult, dt) => 1 - Math.pow(1 - baseRate, (dt * 60) * mult);
+
     let settled = true;
 
-    // Diamond responds crisply
+    // Diamond responds crisply (always visible alongside wheel)
     const dDiff = targetDiamond - diamondAnim;
     if (Math.abs(dDiff) > 0.003) {
-      diamondAnim += dDiff * 0.28;
+      diamondAnim += dDiff * expLerp(0.28, speedMult, dtSec);
       settled = false;
     } else {
       diamondAnim = targetDiamond;
@@ -549,7 +561,8 @@ export function initUnifiedTrail({
     if (canMoveGrey) {
       const gDiff = targetGrey - greyAnim;
       if (Math.abs(gDiff) > 0.002) {
-        greyAnim += gDiff * 0.085;
+        const greyMult = targetDark > greyAnim ? Math.max(speedMult, 2.5) : speedMult;
+        greyAnim += gDiff * expLerp(0.085, greyMult, dtSec);
         settled = false;
       } else {
         greyAnim = targetGrey;
@@ -563,7 +576,8 @@ export function initUnifiedTrail({
     if (canMoveDark) {
       const kDiff = targetDark - darkAnim;
       if (Math.abs(kDiff) > 0.002) {
-        darkAnim += kDiff * 0.14;
+        const darkMult = (targetDark < darkAnim && darkAnim > 0.015) ? Math.max(speedMult, 2.2) : speedMult;
+        darkAnim += kDiff * expLerp(0.14, darkMult, dtSec);
         settled = false;
       } else {
         darkAnim = targetDark;
@@ -578,6 +592,7 @@ export function initUnifiedTrail({
       rafId = requestAnimationFrame(animate);
     } else {
       rafId = null;
+      lastFrameTs = 0;
     }
   }
 
@@ -587,6 +602,7 @@ export function initUnifiedTrail({
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = null;
+        lastFrameTs = 0;
       }
       diamondAnim = targetDiamond;
       greyAnim = targetGrey;
@@ -600,11 +616,16 @@ export function initUnifiedTrail({
   }
 
   let lastScrollY = window.scrollY;
+  let lastScrollTs = performance.now();
   window.addEventListener('scroll', () => {
+    const now = performance.now();
     const sy = window.scrollY;
-    const isInstantJump = Math.abs(sy - lastScrollY) > window.innerHeight * 1.4;
+    const dtMs = Math.max(8, Math.min(120, now - lastScrollTs));
+    const instSpeed = Math.abs(sy - lastScrollY) / dtMs;
+    scrollSpeed = Math.max(instSpeed, scrollSpeed * 0.72);
     lastScrollY = sy;
-    sync(isInstantJump);
+    lastScrollTs = now;
+    sync(false);
   }, { passive: true });
   window.addEventListener('resize', rebuild);
 

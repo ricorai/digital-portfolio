@@ -1,4 +1,4 @@
-import { TOOLS } from '../data/tools.js?v=38';
+import { TOOLS } from '../data/tools.js?v=39';
 
 export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const slide04 = document.getElementById('slide-04');
@@ -100,7 +100,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const rOut = 316;
   const stepDeg = 360 / SLOTS;
   const halfAngle = 12.55 * Math.PI / 180;
-  const TOTAL_RUNWAY_STEPS = TOOLS.length; // 0..15 = tools, 16 = reveal trail & release
+  const TOTAL_RUNWAY_STEPS = TOOLS.length + 1; // 0..14 = tools 01..15, 15 = grey trail, 16 = dark stem & release
   const NOTCH_PX = 85;
   const mod = (n, m) => ((n % m) + m) % m;
   const clampRunwayStep = (n) => Math.max(0, Math.min(TOTAL_RUNWAY_STEPS, n));

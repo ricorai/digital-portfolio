@@ -13,6 +13,5 @@ export const TOOLS = [
   { short: 'WORKSPACE',  title: 'Google Workspace',   cat: 'OPS & DATA',       desc: 'Organize Sheets data, Docs resumes, and Drive.' },
   { short: 'EXCEL',      title: 'Excel DocuSign',     cat: 'BUSINESS OPS',     desc: 'Clean data ledgers, run macros, track leases.' },
   { short: 'MARKDOWN',   title: 'Markdown Obsidian',  cat: 'DOCUMENTATION',    desc: 'Write plain guides and linked local notes.' },
-  { short: 'CANVA',      title: 'Canva Studio',       cat: 'UI DRAFTING',      desc: 'Sketch clear page layouts before writing code.' },
-  { short: 'SQLITE',     title: 'SQLite D1',          cat: 'DATA LAYER',       desc: 'Store app data in fast light databases.' }
+  { short: 'CANVA',      title: 'Canva Studio',       cat: 'UI DRAFTING',      desc: 'Sketch clear page layouts before writing code.' }
 ];
