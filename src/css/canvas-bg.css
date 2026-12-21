@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Continuous Topographic Canvas Backdrop (01-07 · Locked Layer 0)
+   Continuous Topographic WebP Backdrop (01-07 · Locked Layer 0 · bg-1.webp)
    Single static full-document Layer 0 backdrop behind transparent slides.
    ========================================================================== */
 
@@ -52,6 +52,7 @@
   position: absolute;
   left: 0;
   right: 0;
+  overflow: clip;
   pointer-events: none;
   z-index: 1;
   will-change: transform;
@@ -72,6 +73,7 @@
   top: 0;
   width: 100%;
   height: 100dvh;
+  overflow: clip;
   pointer-events: none;
   user-select: none;
   display: block;
@@ -79,12 +81,16 @@
   mask-image: linear-gradient(to bottom, transparent 0px, #000 12px, #000 calc(100% - 12px), transparent 100%);
 }
 
+.bg-1-layer,
 .canvas-bg-slice {
   position: absolute;
   left: 0;
+  top: 0;
   width: 100%;
+  max-width: none;
   display: block;
   pointer-events: none;
+  user-select: none;
   z-index: 1;
   transform: translateZ(0);
 }

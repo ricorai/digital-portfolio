@@ -593,14 +593,18 @@ export function initUnifiedTrail({
       diamondAnim = targetDiamond;
     }
 
-    // Grey advances with fixed-duration linear stepping (~0.80 s calm, up to 2.5x fast flick)
-    // and retracts only after dark has nearly finished retracting on reverse
+    // Grey advances and retracts symmetrically with fixed-duration linear stepping
+    // (~0.80 s calm, up to 2.5x fast flick) through the exact same piecewise stages:
+    //   0.00 <-> 0.22 (stem), 0.22 <-> 0.50 (behind wheel), 0.50 <-> 1.00 (Slide 05 curve).
+    const stemFrac = totalLen > 0 ? Math.max(0.008, Math.min(1, stemStageLen / totalLen)) : 0.02;
     const targetDarkLen = targetDark * totalLen;
-    const canMoveGrey = targetGrey >= greyAnim || darkAnim <= 0.015;
+    const stemGate = Math.max(0.015, stemFrac + 0.002);
+    const canMoveGrey = targetGrey >= greyAnim || darkAnim <= stemGate;
     if (canMoveGrey) {
       const gDiff = targetGrey - greyAnim;
       if (Math.abs(gDiff) > 0.0005) {
-        const greySpeedScale = Math.min(2.5, targetDarkLen > greyProgressToLen(greyAnim) ? Math.max(speedMult, 2.5) : speedMult);
+        const urgentAdvance = targetDarkLen > greyProgressToLen(greyAnim);
+        const greySpeedScale = Math.min(2.5, urgentAdvance ? Math.max(speedMult, 2.5) : speedMult);
         const greyStep = (dtSec / 0.80) * greySpeedScale;
         greyAnim = gDiff > 0
           ? Math.min(targetGrey, greyAnim + greyStep)
@@ -617,13 +621,13 @@ export function initUnifiedTrail({
       settled = false;
     }
 
-    // Dark follows smoothly forward after grey leads; retracts symmetrically backward
+    // Dark follows smoothly forward after grey leads; retracts cleanly into stem without lingering
     const requiredGreyForDark = Math.min(1, lenToGreyProgress(targetDarkLen) + 0.08);
     const canMoveDark = targetDark <= darkAnim || greyAnim >= requiredGreyForDark;
     if (canMoveDark) {
       const kDiff = targetDark - darkAnim;
       if (Math.abs(kDiff) > 0.002) {
-        const darkMult = (targetDark < darkAnim && darkAnim > 0.015) ? Math.max(speedMult, 2.2) : speedMult;
+        const darkMult = targetDark < darkAnim ? Math.max(speedMult, 2.2) : speedMult;
         darkAnim += kDiff * expLerp(0.14, darkMult, dtSec);
         settled = false;
       } else {
