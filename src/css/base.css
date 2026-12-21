@@ -320,6 +320,8 @@ aside#orbRail.orb-rail.reveal {
 .r3 { transition-delay: 0.20s; }
 .r4 { transition-delay: 0.30s; }
 .r5 { transition-delay: 0.40s; }
+.r6 { transition-delay: 0.50s; }
+.r7 { transition-delay: 0.60s; }
 
 /* Shared Section Stage & Typography */
 .section-stage {

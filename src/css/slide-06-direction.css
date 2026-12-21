@@ -160,7 +160,14 @@ section.deck-slide.deck-slide--direction,
   padding: clamp(4px, 0.6vh, 8px) 0;
   outline: none;
   cursor: default;
-  transition: opacity 0.38s ease;
+  transition-property: opacity, transform;
+  transition-duration: 0.65s, 0.65s;
+  transition-timing-function: var(--ease-out), var(--ease-out);
+}
+
+#slide-06 .dir-rows:has(.dir-row:hover) .dir-row,
+#slide-06 .dir-rows:has(.dir-row:focus-visible) .dir-row {
+  transition: opacity 0.38s ease, transform 0.65s var(--ease-out);
 }
 
 #slide-06 .dir-rows:has(.dir-row:hover) .dir-row:not(:hover),

@@ -176,7 +176,7 @@ export function initScrollNav({ reduced, coarse } = {}) {
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (entry.isIntersecting && (entry.intersectionRatio >= 0.04 || entry.boundingClientRect.top < window.innerHeight * 0.9)) {
+      if (entry.isIntersecting && (entry.intersectionRatio >= 0.04 || entry.boundingClientRect.top < window.innerHeight * 0.78)) {
         entry.target.classList.add('is-inview');
       }
     });

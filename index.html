@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ric / Digital Portfolio</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23253241'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='40' font-weight='500' fill='%23F2F3EB'%3ER%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="src/css/base.css?v=27" />
+  <link rel="stylesheet" href="src/css/base.css?v=portfolio-v4-23" />
   <link rel="stylesheet" href="src/css/canvas-bg.css?v=37" />
   <link rel="stylesheet" href="src/css/slide-01-hero.css?v=24" />
   <link rel="stylesheet" href="src/css/slide-02-cards.css?v=11" />
-  <link rel="stylesheet" href="src/css/slide-03-experience.css?v=20" />
+  <link rel="stylesheet" href="src/css/slide-03-experience.css?v=portfolio-v4-23" />
   <link rel="stylesheet" href="src/css/slide-04-tools.css?v=48" />
   <link rel="stylesheet" href="src/css/slide-05-projects.css?v=47" />
   <link rel="stylesheet" href="src/css/unified-trail.css?v=3" />
-  <link rel="stylesheet" href="src/css/slide-06-direction.css?v=23" />
-  <link rel="stylesheet" href="src/css/slide-07-contact.css?v=30" />
+  <link rel="stylesheet" href="src/css/slide-06-direction.css?v=portfolio-v4-23" />
+  <link rel="stylesheet" href="src/css/slide-07-contact.css?v=portfolio-v4-23" />
 </head>
 <body>
   <!-- Fixed Persistent Single-Row Header -->
@@ -210,7 +210,7 @@
         </div>
 
         <div id="expAccordion" class="exp-accordion">
-          <article class="exp-row" data-exp="0">
+          <article class="exp-row reveal r3" data-exp="0">
             <button class="exp-trigger" type="button" aria-expanded="false">
               <span class="exp-row-title">I. The Spark</span>
               <span class="exp-row-sub">Apr 2023 to Feb 2026</span>
@@ -223,7 +223,7 @@
             </div>
           </article>
 
-          <article class="exp-row" data-exp="1">
+          <article class="exp-row reveal r4" data-exp="1">
             <button class="exp-trigger" type="button" aria-expanded="false">
               <span class="exp-row-title">II. Real Work</span>
               <span class="exp-row-sub">Mar to Jun 2026</span>
@@ -236,7 +236,7 @@
             </div>
           </article>
 
-          <article class="exp-row" data-exp="2">
+          <article class="exp-row reveal r5" data-exp="2">
             <button class="exp-trigger" type="button" aria-expanded="false">
               <span class="exp-row-title">III. The Reset</span>
               <span class="exp-row-sub">Jun to Jul 2026</span>
@@ -249,7 +249,7 @@
             </div>
           </article>
 
-          <article class="exp-row" data-exp="3">
+          <article class="exp-row reveal r6" data-exp="3">
             <button class="exp-trigger" type="button" aria-expanded="false">
               <span class="exp-row-title">IV. Building on My Own</span>
               <span class="exp-row-sub">Jul to Nov 2026</span>
@@ -262,7 +262,7 @@
             </div>
           </article>
 
-          <article class="exp-row" data-exp="4">
+          <article class="exp-row reveal r7" data-exp="4">
             <button class="exp-trigger" type="button" aria-expanded="false">
               <span class="exp-row-title">V. Next Chapter</span>
               <span class="exp-row-sub">Nov 2026 to Now</span>
@@ -408,8 +408,8 @@
             </p>
           </div>
 
-          <div class="dir-rows reveal r4">
-            <article class="dir-row" tabindex="0">
+          <div class="dir-rows">
+            <article class="dir-row reveal r4" tabindex="0">
               <span class="dir-num" data-perch-trigger="num-01">0<span class="perch-letter" data-perch="num-01" data-cap="0.05" data-heading="0.34">1</span></span>
               <div>
                 <div class="dir-kicker" data-perch-trigger="kicker-how">H<span class="perch-letter" data-perch="kicker-how" data-cap="0.22" data-heading="-0.25">O</span>W</div>
@@ -417,7 +417,7 @@
               </div>
             </article>
 
-            <article class="dir-row" tabindex="0">
+            <article class="dir-row reveal r5" tabindex="0">
               <span class="dir-num" data-perch-trigger="num-02">0<span class="perch-letter" data-perch="num-02" data-cap="0.05" data-heading="-0.26">2</span></span>
               <div>
                 <div class="dir-kicker" data-perch-trigger="kicker-work">WO<span class="perch-letter" data-perch="kicker-work" data-cap="0.24" data-heading="0.28">R</span>K</div>
@@ -425,7 +425,7 @@
               </div>
             </article>
 
-            <article class="dir-row" tabindex="0">
+            <article class="dir-row reveal r6" tabindex="0">
               <span class="dir-num" data-perch-trigger="num-03">0<span class="perch-letter" data-perch="num-03" data-cap="0.05" data-heading="0.30">3</span></span>
               <div>
                 <div class="dir-kicker" data-perch-trigger="kicker-life">LI<span class="perch-letter" data-perch="kicker-life" data-cap="0.24" data-heading="-0.32">F</span>E</div>
@@ -542,7 +542,7 @@
     </div>
   </div>
 
-  <script type="module" src="src/js/main.js?v=65"></script>
+  <script type="module" src="src/js/main.js?v=portfolio-v4-23"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
