@@ -440,7 +440,7 @@ export function initUnifiedTrail({
       return;
     }
 
-    if (step >= totalTools || sy >= runwayEndY - 3) {
+    if (step >= totalTools) {
       targetDiamond = 1;
       targetGrey = 1;
       targetDark = 0;
@@ -520,8 +520,7 @@ export function initUnifiedTrail({
     if (canMoveGrey) {
       const gDiff = targetGrey - greyAnim;
       if (Math.abs(gDiff) > 0.002) {
-        const gRate = gDiff > 0 ? 0.085 : 0.14;
-        greyAnim += gDiff * gRate;
+        greyAnim += gDiff * 0.085;
         settled = false;
       } else {
         greyAnim = targetGrey;
@@ -530,13 +529,12 @@ export function initUnifiedTrail({
       settled = false;
     }
 
-    // Dark follows smoothly forward after grey leads; retracts briskly backward
+    // Dark follows smoothly forward after grey leads; retracts symmetrically backward
     const canMoveDark = targetDark <= darkAnim || greyAnim >= Math.min(1, targetDark + 0.08);
     if (canMoveDark) {
       const kDiff = targetDark - darkAnim;
       if (Math.abs(kDiff) > 0.002) {
-        const kRate = kDiff > 0 ? 0.14 : 0.20;
-        darkAnim += kDiff * kRate;
+        darkAnim += kDiff * 0.14;
         settled = false;
       } else {
         darkAnim = targetDark;

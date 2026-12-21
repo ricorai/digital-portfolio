@@ -145,7 +145,6 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   let wheelAccum = 0;
   let lastWheelTs = 0;
   let wheelStepping = false;
-  let parkedAtStep15 = false;
 
   const nodes = Array.from({ length: SLOTS }, (_, slotIdx) => {
     const g = document.createElementNS(NS, 'g');
@@ -266,9 +265,6 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     updateProximityFade();
     if (wheelStepping && !immediate) return;
     const { topY, runway } = getRunwayMetrics();
-    const endY = topY + runway;
-    if (!immediate && parkedAtStep15 && Math.abs(window.scrollY - endY) <= 4) return;
-    if (Math.abs(window.scrollY - endY) > 4 || window.scrollY > endY + 2) parkedAtStep15 = false;
     const progress = Math.max(0, Math.min(1, (window.scrollY - topY) / runway));
     const step = Math.round(progress * TOTAL_RUNWAY_STEPS);
     setRunwayStep(step, Boolean(immediate));
@@ -343,11 +339,9 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       if (Math.abs(dy) >= NOTCH_PX) wheelAccum = 0;
 
       if (steps !== 0) {
-        const prevStep = runwayStep;
         const nextStep = clampRunwayStep(runwayStep + steps);
         const nextY = clampY(topY + (nextStep / TOTAL_RUNWAY_STEPS) * runway);
         if (nextStep === TOTAL_RUNWAY_STEPS) {
-          parkedAtStep15 = false;
           if (Math.abs(window.scrollY - nextY) > 0.5) {
             if (scrollNav) { wheelStepping = true; scrollNav.lerpTo(nextY); }
             else { wheelStepping = false; window.scrollTo(0, nextY); }
@@ -355,20 +349,10 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
             wheelStepping = false;
           }
           setRunwayStep(nextStep);
-        } else if (prevStep === TOTAL_RUNWAY_STEPS && nextStep === TOTAL_RUNWAY_STEPS - 1) {
-          parkedAtStep15 = true;
-          const endY = clampY(topY + runway);
-          if (Math.abs(window.scrollY - endY) > 0.5) {
-            if (scrollNav) { wheelStepping = true; scrollNav.lerpTo(endY); }
-            else { wheelStepping = false; window.scrollTo(0, endY); }
-          } else {
-            wheelStepping = false;
-          }
-          setRunwayStep(nextStep);
         } else {
-          parkedAtStep15 = false;
           wheelStepping = true;
           if (scrollNav) scrollNav.lerpTo(nextY);
+          else { wheelStepping = false; window.scrollTo(0, nextY); }
           setRunwayStep(nextStep);
         }
       }
@@ -383,7 +367,6 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       const clampY = scrollNav ? scrollNav.clampY : (v) => v;
       const y = clampY(topY + (clamped / TOTAL_RUNWAY_STEPS) * runway);
       wheelStepping = false;
-      parkedAtStep15 = false;
       if (scrollNav) scrollNav.snapTo(y, y);
       else window.scrollTo(0, y);
       setRunwayStep(clamped, true);
