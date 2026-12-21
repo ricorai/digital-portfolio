@@ -28,6 +28,8 @@ export function initUnifiedTrail({
   const svgEl = document.getElementById('unifiedTrailSvg');
   const trailGrey = document.getElementById('trailGrey');
   const trailDark = document.getElementById('trailDark');
+  const toolsStemGrey = document.getElementById('toolsStemGrey');
+  const toolsStemDark = document.getElementById('toolsStemDark');
   const startDiamond = document.getElementById('startDiamond');
   const projectsTrailEnd = document.getElementById('projectsTrailEnd');
 
@@ -149,6 +151,7 @@ export function initUnifiedTrail({
   let endY = 1000;
   let projTriggerY = [];
   let samples = [];
+  let stemSvgLen = 30;
   let stemStageLen = 30;
   let exitStageLen = 681;
 
@@ -393,8 +396,20 @@ export function initUnifiedTrail({
     const wheelScale = anchor.wheelCenter ? anchor.wheelCenter.outerR / 316 : (isMobile ? 0.58 : 1);
     const topX = anchor.wheelCenter ? anchor.wheelCenter.x : dx;
     const topY = anchor.wheelCenter ? anchor.wheelCenter.y - 365 * wheelScale : dy;
-    stemStageLen = Math.max(1, 29 * wheelScale);
+    stemSvgLen = 29;
+    stemStageLen = Math.max(1, stemSvgLen * wheelScale);
     exitStageLen = Math.max(stemStageLen, (365 + 316) * wheelScale);
+
+    // Match screen-space stroke width inside the scaled #toolsWheelSvg viewBox
+    if (toolsStemGrey && toolsStemDark) {
+      const targetPx = isMobile ? 6 : 8;
+      const svgStrokeW = (targetPx / Math.max(0.25, wheelScale)).toFixed(2);
+      const stemDash = `${stemSvgLen.toFixed(2)} ${stemSvgLen.toFixed(2)}`;
+      toolsStemGrey.style.strokeWidth = `${svgStrokeW}px`;
+      toolsStemDark.style.strokeWidth = `${svgStrokeW}px`;
+      toolsStemGrey.style.strokeDasharray = stemDash;
+      toolsStemDark.style.strokeDasharray = stemDash;
+    }
 
     unifiedD = `M ${topX.toFixed(2)} ${topY.toFixed(2)} L ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
     trailGrey.setAttribute('d', unifiedD);
@@ -470,12 +485,34 @@ export function initUnifiedTrail({
 
   function greyProgressToLen(gp) {
     if (totalLen <= 0) return 0;
-    return Math.max(0, Math.min(1, gp)) * totalLen;
+    const p = Math.max(0, Math.min(1, gp));
+    const exitLen = Math.min(totalLen, exitStageLen);
+    const stemLen = Math.min(exitLen, stemStageLen);
+
+    if (p <= 0.22) {
+      return (p / 0.22) * stemLen;
+    }
+    if (p <= 0.50) {
+      return stemLen + ((p - 0.22) / 0.28) * (exitLen - stemLen);
+    }
+    return exitLen + ((p - 0.50) / 0.50) * (totalLen - exitLen);
   }
 
   function lenToGreyProgress(len) {
     if (totalLen <= 0) return 0;
-    return Math.max(0, Math.min(1, len / totalLen));
+    const clampedLen = Math.max(0, Math.min(totalLen, len));
+    const exitLen = Math.min(totalLen, exitStageLen);
+    const stemLen = Math.min(exitLen, stemStageLen);
+
+    if (clampedLen <= stemLen) {
+      return stemLen > 0 ? (clampedLen / stemLen) * 0.22 : 0.22;
+    }
+    if (clampedLen <= exitLen) {
+      const span = exitLen - stemLen;
+      return span > 0 ? 0.22 + ((clampedLen - stemLen) / span) * 0.28 : 0.50;
+    }
+    const span = totalLen - exitLen;
+    return span > 0 ? 0.50 + ((clampedLen - exitLen) / span) * 0.50 : 1;
   }
 
   function applyVisuals() {
@@ -491,13 +528,24 @@ export function initUnifiedTrail({
     const darkProgress = Math.max(0, Math.min(1, Math.min(rawDarkLen, drawnGreyLen) / totalLen));
     const diamondProgress = Math.max(0, Math.min(1, greyProgress > 0.004 ? 1 : diamondAnim));
 
-    // Grey base track (single continuous pass behind wheel -> Slide 05 curve)
+    // Grey base track (piecewise stem -> behind wheel -> Slide 05 curve)
     trailGrey.style.strokeDashoffset = (totalLen - drawnGreyLen).toFixed(2);
     trailGrey.style.opacity = greyProgress > 0.002 ? '1' : '0';
 
     // Dark slate fill
     trailDark.style.strokeDashoffset = (totalLen * (1 - darkProgress)).toFixed(2);
     trailDark.style.opacity = darkProgress > 0.002 ? '1' : '0';
+
+    // Above-wedge 12 o'clock stem (mirrors exact leading s=0..stemStageLen slice
+    // above #activeWedgeShadow and underneath #toolsActiveDiamond)
+    if (toolsStemGrey && toolsStemDark) {
+      const stemGreyP = Math.max(0, Math.min(1, greyProgress / 0.22));
+      const stemDarkP = Math.max(0, Math.min(1, (darkProgress * totalLen) / stemStageLen));
+      toolsStemGrey.style.strokeDashoffset = (stemSvgLen * (1 - stemGreyP)).toFixed(2);
+      toolsStemGrey.style.opacity = stemGreyP > 0.002 ? '1' : '0';
+      toolsStemDark.style.strokeDashoffset = (stemSvgLen * (1 - stemDarkP)).toFixed(2);
+      toolsStemDark.style.opacity = stemDarkP > 0.002 ? '1' : '0';
+    }
 
     // Start diamond (legacy fallback only; single visible diamond lives in #toolsActiveDiamond)
     if (startDiamond) {
@@ -545,8 +593,9 @@ export function initUnifiedTrail({
       diamondAnim = targetDiamond;
     }
 
-    // Grey advances and retracts symmetrically as one smooth continuous pass
-    // (~0.80 s calm, up to 2.5x fast flick) along unifiedD.
+    // Grey advances and retracts symmetrically with fixed-duration linear stepping
+    // (~0.80 s calm, up to 2.5x fast flick) through the exact same piecewise stages:
+    //   0.00 <-> 0.22 (stem), 0.22 <-> 0.50 (behind wheel), 0.50 <-> 1.00 (Slide 05 curve).
     const stemFrac = totalLen > 0 ? Math.max(0.008, Math.min(1, stemStageLen / totalLen)) : 0.02;
     const targetDarkLen = targetDark * totalLen;
     const stemGate = Math.max(0.015, stemFrac + 0.002);
