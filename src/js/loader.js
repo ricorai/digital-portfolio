@@ -12,7 +12,7 @@ export function initSiteLoader({ reduced } = {}) {
 
   const TWO_PI = Math.PI * 2;
   const startTime = performance.now();
-  const minVisibleMs = reduced && reduced.matches ? 450 : 1100;
+  const minVisibleMs = reduced && reduced.matches ? 450 : 2000;
   const maxWaitMs = 4500;
   const fadeOutMs = 600;
 
