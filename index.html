@@ -15,8 +15,15 @@
   <link rel="stylesheet" href="src/css/unified-trail.css?v=3" />
   <link rel="stylesheet" href="src/css/slide-06-direction.css?v=portfolio-v4-23" />
   <link rel="stylesheet" href="src/css/slide-07-contact.css?v=portfolio-v4-23" />
+  <link rel="stylesheet" href="src/css/loader.css?v=portfolio-v4-24" />
+  <style>#siteLoader{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#fff}</style>
 </head>
 <body>
+  <!-- Walker v5 Loading Screen (fades in, walks calmly, fades out on load) -->
+  <div id="siteLoader" class="site-loader" aria-hidden="true">
+    <canvas id="siteLoaderCanvas" class="site-loader-canvas"></canvas>
+  </div>
+
   <!-- Fixed Persistent Single-Row Header -->
   <header id="siteHeader" class="site-header site-header--fixed">
     <div class="brand-lockup">
@@ -542,7 +549,7 @@
     </div>
   </div>
 
-  <script type="module" src="src/js/main.js?v=portfolio-v4-23"></script>
+  <script type="module" src="src/js/main.js?v=portfolio-v4-24"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

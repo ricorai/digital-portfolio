@@ -1,0 +1,49 @@
+/* Minimal Full-Screen Walker Loading Overlay */
+.site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+  will-change: opacity;
+}
+
+.site-loader.is-fading-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.site-loader-canvas {
+  width: 180px;
+  height: 180px;
+  display: block;
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.site-loader.is-ready .site-loader-canvas {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.site-loader.is-fading-out .site-loader-canvas {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-loader,
+  .site-loader-canvas {
+    transition: opacity 0.25s ease;
+    transform: none !important;
+  }
+}
