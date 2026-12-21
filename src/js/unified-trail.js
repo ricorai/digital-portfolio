@@ -26,9 +26,6 @@ export function initUnifiedTrail({
 
   const stageEl = document.getElementById('projectsTrailStage');
   const svgEl = document.getElementById('unifiedTrailSvg');
-  const wheelCutoutMask = document.getElementById('wheelCutoutMask');
-  const wheelCutoutBg = document.getElementById('wheelCutoutBg');
-  const wheelCutoutCircle = document.getElementById('wheelCutoutCircle');
   const trailGrey = document.getElementById('trailGrey');
   const trailDark = document.getElementById('trailDark');
   const startDiamond = document.getElementById('startDiamond');
@@ -386,36 +383,19 @@ export function initUnifiedTrail({
       projectsTrailEnd.style.top = `${(nextEndY - 12).toFixed(1)}px`;
     }
 
-    // Single continuous SVG path starting cleanly at the 6 o'clock wheel exit (dx, dy),
-    // descending straight down to y1 and into the Projects curve
-    if (wheelCutoutMask && wheelCutoutBg && wheelCutoutCircle) {
-      const maskX = -200;
-      const maskY = Math.min(0, dy, anchor.wheelCenter ? anchor.wheelCenter.y - anchor.wheelCenter.outerR : 0) - 200;
-      const maskW = stageW + 400;
-      const maskH = Math.max(stageH, nextEndY) + 400 - maskY;
-      wheelCutoutMask.setAttribute('x', maskX.toFixed(1));
-      wheelCutoutMask.setAttribute('y', maskY.toFixed(1));
-      wheelCutoutMask.setAttribute('width', maskW.toFixed(1));
-      wheelCutoutMask.setAttribute('height', maskH.toFixed(1));
-      wheelCutoutBg.setAttribute('x', maskX.toFixed(1));
-      wheelCutoutBg.setAttribute('y', maskY.toFixed(1));
-      wheelCutoutBg.setAttribute('width', maskW.toFixed(1));
-      wheelCutoutBg.setAttribute('height', maskH.toFixed(1));
-      if (anchor.wheelCenter) {
-        wheelCutoutCircle.setAttribute('cx', anchor.wheelCenter.x.toFixed(2));
-        wheelCutoutCircle.setAttribute('cy', anchor.wheelCenter.y.toFixed(2));
-        wheelCutoutCircle.setAttribute('r', (anchor.wheelCenter.outerR + 2).toFixed(2));
-      } else {
-        wheelCutoutCircle.setAttribute('r', '0');
-      }
-    }
+    // Single continuous SVG path starting at the exact center of the 12 o'clock
+    // #toolsActiveDiamond, running continuously behind the wheel (no cutout mask)
+    // and out between wedges 10/09 into the Projects curve.
+    const wheelScale = anchor.wheelCenter ? anchor.wheelCenter.outerR / 316 : (isMobile ? 0.58 : 1);
+    const topX = anchor.wheelCenter ? anchor.wheelCenter.x : dx;
+    const topY = anchor.wheelCenter ? anchor.wheelCenter.y - 365 * wheelScale : dy;
 
-    unifiedD = `M ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
+    unifiedD = `M ${topX.toFixed(2)} ${topY.toFixed(2)} L ${dx.toFixed(2)} ${dy.toFixed(2)} L ${dx.toFixed(2)} ${y1.toFixed(2)}${curveD}`;
     trailGrey.setAttribute('d', unifiedD);
     trailDark.setAttribute('d', unifiedD);
 
-    startX = dx;
-    startY = dy;
+    startX = topX;
+    startY = topY;
     endX = nextEndX;
     endY = nextEndY;
     totalLen = trailGrey.getTotalLength();
