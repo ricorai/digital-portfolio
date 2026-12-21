@@ -12,9 +12,6 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const hubDesc1 = document.getElementById('hubDesc1');
   const hubDesc2 = document.getElementById('hubDesc2');
   const toolsHubCounter = document.getElementById('toolsHubCounter');
-  const trailTrackLine = document.getElementById('trailTrackLine');
-  const trailDropLine = document.getElementById('trailDropLine');
-  const trailDropHead = document.getElementById('trailDropHead');
 
   let onToolsSync = null;
 
@@ -44,7 +41,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     return { left, top, width: el.offsetWidth || 0, height: el.offsetHeight || 0 };
   }
 
-  function getUnpinnedDiamondVertexInStage(stageOrRect, maybeStageEl) {
+  function getWheelBottomAnchorInStage(stageOrRect, maybeStageEl) {
     const stageEl = maybeStageEl || (stageOrRect && stageOrRect.nodeType === 1 ? stageOrRect : document.getElementById('projectsTrailStage'));
     const toolsStageEl = toolsRunway ? toolsRunway.querySelector('.tools-stage') : null;
     if (toolsRunway && toolsStageEl && toolsWheelShell && stageEl) {
@@ -61,14 +58,13 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       const svgLeftInStage = (unpinnedStageLeft + shellInToolsStage.left) - stagePos.left;
       const svgTopInStage = (unpinnedStageTop + shellInToolsStage.top) - stagePos.top;
 
+      // Exact bottom edge of the 16/16 wheel (rOut = 316 in -400..400 SVG viewBox)
       const dx = svgLeftInStage + svgW * 0.5;
-      const dy = svgTopInStage + ((480 + 400) / 800) * svgH;
-      const startHalfW = (4 / 800) * svgW;
+      const dy = svgTopInStage + ((316 + 400) / 800) * svgH;
 
       return {
         dx,
         dy,
-        startHalfW,
         wheelCenter: {
           x: svgLeftInStage + svgW * 0.5,
           y: svgTopInStage + svgH * 0.5,
@@ -81,7 +77,6 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     return {
       dx: fallbackW * 0.5,
       dy: -24,
-      startHalfW: window.innerWidth <= 820 ? 3.2 : 4,
       wheelCenter: null
     };
   }
@@ -91,7 +86,9 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       controller: null,
       setOnToolsSync(fn) { onToolsSync = fn; },
       getToolsRunwayEndY,
-      getUnpinnedDiamondVertexInStage
+      getToolsRunwayStep: () => 0,
+      getToolsCount: () => TOOLS.length,
+      getWheelBottomAnchorInStage
     };
   }
 
@@ -142,9 +139,6 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
 
   let runwayStep = 0;
   let activeIdx = 0;
-  let ghostRevealed = false;
-  let dropRevealed = false;
-  let dropInstant = false;
   let wheelAngle = 0;
   let wheelAccum = 0;
   let lastWheelTs = 0;
@@ -195,18 +189,6 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     if (hubDesc2) hubDesc2.textContent = d2;
     if (toolsHubCounter) toolsHubCounter.textContent = `${activeIdx + 1} / ${TOOLS.length}`;
 
-    const showTrack = ghostRevealed || dropRevealed;
-    const showDrop = dropRevealed;
-    if (trailTrackLine) trailTrackLine.classList.toggle('is-active', showTrack);
-    if (trailDropLine) {
-      trailDropLine.classList.toggle('is-instant', dropInstant);
-      trailDropLine.classList.toggle('is-active', showDrop);
-    }
-    if (trailDropHead) {
-      trailDropHead.classList.toggle('is-instant', dropInstant);
-      trailDropHead.classList.toggle('is-active', showDrop);
-    }
-
     toolsWedgesLayer.setAttribute('transform', `rotate(${wheelAngle.toFixed(2)})`);
 
     nodes.forEach((n) => {
@@ -231,25 +213,17 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     });
   }
 
-  function setRunwayStep(nextStep, immediate = false, nextDrop = null) {
+  function setRunwayStep(nextStep, immediate = false) {
     const clampedStep = clampRunwayStep(nextStep);
     const nextIdx = Math.min(TOOLS.length - 1, clampedStep);
-    const nextGhost = clampedStep >= TOOLS.length;
-    const resolvedDrop = nextDrop !== null ? Boolean(nextDrop) : dropRevealed;
-    const resolvedInstant = Boolean(immediate && resolvedDrop);
     const stepChanged = clampedStep !== runwayStep;
     const idxChanged = nextIdx !== activeIdx;
-    const ghostChanged = nextGhost !== ghostRevealed;
-    const dropChanged = resolvedDrop !== dropRevealed || resolvedInstant !== dropInstant;
 
-    if (!stepChanged && !idxChanged && !ghostChanged && !dropChanged && !immediate) return false;
+    if (!stepChanged && !idxChanged && !immediate) return false;
 
     const diff = nextIdx - activeIdx;
     runwayStep = clampedStep;
     activeIdx = nextIdx;
-    ghostRevealed = nextGhost;
-    dropRevealed = resolvedDrop;
-    dropInstant = resolvedInstant;
     if (idxChanged) {
       wheelAngle -= diff * stepDeg;
     }
@@ -267,8 +241,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     if (Math.abs(window.scrollY - endY) > 4 || window.scrollY > endY + 2) parkedAtStep15 = false;
     const progress = Math.max(0, Math.min(1, (window.scrollY - topY) / runway));
     const step = Math.round(progress * TOTAL_RUNWAY_STEPS);
-    const pastRunway = window.scrollY > endY + 2;
-    setRunwayStep(step, Boolean(immediate), pastRunway);
+    setRunwayStep(step, Boolean(immediate));
   }
 
   let pageSettled = document.readyState === 'complete';
@@ -383,12 +356,10 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       parkedAtStep15 = false;
       if (scrollNav) scrollNav.snapTo(y, y);
       else window.scrollTo(0, y);
-      setRunwayStep(clamped, true, false);
+      setRunwayStep(clamped, true);
     },
     getIndex: () => activeIdx,
-    getStep: () => runwayStep,
-    isGhostRevealed: () => ghostRevealed,
-    isDropRevealed: () => dropRevealed
+    getStep: () => runwayStep
   };
 
   render();
@@ -398,6 +369,8 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
     controller,
     setOnToolsSync(fn) { onToolsSync = fn; },
     getToolsRunwayEndY,
-    getUnpinnedDiamondVertexInStage
+    getToolsRunwayStep: () => runwayStep,
+    getToolsCount: () => TOOLS.length,
+    getWheelBottomAnchorInStage
   };
 }

@@ -1,8 +1,7 @@
 /* ==========================================================================
-   Slide 05 — Projects (Continuous Bezier Trail + 10 Zero-Box Milestones + Modal)
-   Matches locked 05_projects_polished_final.jpg on #F2F3EB:
+   Slide 05 — Projects (10 Zero-Box Milestones + Modal)
+   Trail rendering lives in src/css/unified-trail.css & src/js/unified-trail.js
    - ~255dvh tall desktop stage, auto-height clean left-margin stack <= 820px
-   - Zero-gap SVG trail descending directly from #toolsActiveDiamond's lower tip
    ========================================================================== */
 
 section.deck-slide.deck-slide--projects,
@@ -21,47 +20,6 @@ section.deck-slide.deck-slide--projects,
   min-height: 255dvh;
   display: flex;
   flex-direction: column;
-}
-
-#projectsTrailSvg,
-.projects-trail-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 2;
-}
-
-#projectsTrailGhost,
-.projects-trail-ghost {
-  fill: rgba(37, 50, 65, 0.14);
-  stroke: none;
-  opacity: 0;
-  filter: blur(4px);
-  transition: none;
-}
-#projectsTrailGhost.is-ghost-parked,
-.projects-trail-ghost.is-ghost-parked {
-  transition: opacity 0.32s ease, filter 0.32s ease;
-}
-#projectsTrailGhost.is-ghost-visible,
-.projects-trail-ghost.is-ghost-visible {
-  opacity: 1;
-  filter: blur(0px);
-}
-
-#projectsTrailActive,
-.projects-trail-active {
-  fill: #253241;
-  stroke: none;
-  opacity: 1;
-  visibility: hidden;
-}
-#projectsTrailActive.is-active-visible,
-.projects-trail-active.is-active-visible {
-  visibility: visible;
 }
 
 .projects-list {
@@ -702,9 +660,7 @@ section.deck-slide.deck-slide--projects,
   .project-modal-dialog,
   .project-modal-cta,
   .project-modal-cta-badge,
-  .project-modal-cta-arrow,
-  .projects-trail-ghost,
-  .projects-trail-active {
+  .project-modal-cta-arrow {
     transition: none;
   }
 }

@@ -10,8 +10,9 @@
   <link rel="stylesheet" href="src/css/slide-01-hero.css?v=24" />
   <link rel="stylesheet" href="src/css/slide-02-cards.css?v=11" />
   <link rel="stylesheet" href="src/css/slide-03-experience.css?v=20" />
-  <link rel="stylesheet" href="src/css/slide-04-tools.css?v=46" />
-  <link rel="stylesheet" href="src/css/slide-05-projects.css?v=46" />
+  <link rel="stylesheet" href="src/css/slide-04-tools.css?v=47" />
+  <link rel="stylesheet" href="src/css/slide-05-projects.css?v=47" />
+  <link rel="stylesheet" href="src/css/unified-trail.css?v=1" />
   <link rel="stylesheet" href="src/css/slide-06-direction.css?v=23" />
   <link rel="stylesheet" href="src/css/slide-07-contact.css?v=30" />
 </head>
@@ -329,12 +330,6 @@
                   </filter>
                 </defs>
 
-                <g id="trailDropLayer" pointer-events="none">
-                  <line id="trailTrackLine" class="trail-track-line" x1="0" y1="-365" x2="0" y2="480" />
-                  <line id="trailDropLine" class="trail-drop-line" x1="0" y1="-365" x2="0" y2="480" />
-                  <path id="trailDropHead" class="trail-drop-head" d="M 0 -11 C 5.6 -1.5 6.4 5 0 8.5 C -6.4 5 -5.6 -1.5 0 -11 Z" />
-                </g>
-
                 <polygon id="toolsActiveDiamond" class="tools-active-diamond" points="0,-374 6,-365 0,-356 -6,-365" fill="#253241" />
 
                 <g id="toolsWedgesLayer"></g>
@@ -365,14 +360,10 @@
     <section id="slide-05" class="deck-slide deck-slide--projects" data-slide="4" data-num="05" data-name="PROJECTS" aria-labelledby="projects-heading">
       <h2 id="projects-heading" class="sr-only">PROJECTS</h2>
       <div id="projectsTrailStage" class="projects-trail-stage">
-        <svg id="projectsTrailSvg" class="projects-trail-svg" aria-hidden="true">
-          <defs>
-            <mask id="projectsTrailMask" maskUnits="userSpaceOnUse" x="-200" y="-900" width="4000" height="9000">
-              <path id="projectsTrailMaskPath" d="" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-            </mask>
-          </defs>
-          <path id="projectsTrailGhost" class="projects-trail-ghost" d="" />
-          <path id="projectsTrailActive" class="projects-trail-active" d="" mask="url(#projectsTrailMask)" />
+        <svg id="unifiedTrailSvg" class="unified-trail-svg" aria-hidden="true">
+          <path id="trailGrey" class="unified-trail-layer unified-trail-grey" d="" />
+          <path id="trailDark" class="unified-trail-layer unified-trail-dark" d="" />
+          <polygon id="startDiamond" class="unified-trail-diamond" points="" />
         </svg>
         <div id="projectsList" class="projects-list"></div>
         <div id="projectsTrailEnd" class="projects-trail-end">
@@ -547,7 +538,7 @@
     </div>
   </div>
 
-  <script type="module" src="src/js/main.js?v=53"></script>
+  <script type="module" src="src/js/main.js?v=54"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
