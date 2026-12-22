@@ -193,6 +193,7 @@
 @media (max-width: 900px) {
   .hero-stage {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     padding: 146px 20px 0;
     gap: 16px;
     align-items: start;
@@ -213,16 +214,12 @@
   .cta-badge { width: 34px; height: 34px; }
   .cta-arrow { width: 16px; height: 16px; }
   .hero-portrait-col {
-    height: auto;
+    height: 100%;
+    align-items: center;
     justify-content: center;
-    margin-top: 18px;
-    padding-bottom: 8px;
-  }
-  .hero-float-stage {
-    transform: translateX(-12px);
-  }
-  .hero-float-shadow {
-    margin-left: 12px;
+    margin-top: 0;
+    padding-top: 116px;
+    padding-bottom: 0;
   }
   .hero-portrait {
     max-height: 44dvh;

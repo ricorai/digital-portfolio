@@ -1,4 +1,4 @@
-import { initSiteLoader } from './loader.js?v=portfolio-v4-41';
+import { initSiteLoader } from './loader.js?v=portfolio-v4-42';
 import { initCanvasBg } from './canvas-bg.js?v=47';
 import { initScrollNav } from './scroll-nav.js?v=portfolio-v4-32';
 import { initSlides01To03 } from './slides-01-03.js?v=portfolio-v4-40';
