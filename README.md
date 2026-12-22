@@ -23,7 +23,7 @@ A zero-dependency, editorial scroll-deck digital portfolio built with plain HTML
 - **01 / WHO I AM** — Live (`Hero intro & portrait`)
 - **02 / WHAT I DO** — Live (`Three interactive flip-cards: Understand, Solve, Improve`)
 - **03 / EXPERIENCE** — Live (`Five-chapter accordion background timeline`)
-- **04 / TOOLS** — Live (`16-tool interactive scroll-driven spiral wheel`)
+- **04 / TOOLS** — Live (`12-tool interactive scroll-driven spiral wheel`)
 - **05 / PROJECTS** — Live (`12 project milestones on a continuous SVG trail with case-study modal`)
 - **06 / DIRECTION** — Upcoming
 - **07 / CONTACT & RESUME** — Upcoming

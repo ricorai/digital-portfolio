@@ -21,8 +21,8 @@ section.deck-slide.deck-slide--tools,
 .tools-runway {
   position: relative;
   width: 100%;
-  height: calc(100dvh + 16 * 120px);
-  min-height: calc(100dvh + 16 * 120px);
+  height: calc(100dvh + 13 * 120px);
+  min-height: calc(100dvh + 13 * 120px);
 }
 
 .tools-stage {
@@ -189,8 +189,8 @@ section.deck-slide.deck-slide--tools,
     max-width: 100%;
   }
   .tools-runway {
-    height: calc(100dvh + 16 * 78px);
-    min-height: calc(100dvh + 16 * 78px);
+    height: calc(100dvh + 13 * 78px);
+    min-height: calc(100dvh + 13 * 78px);
   }
   .tools-stage {
     padding: 96px 16px 24px;

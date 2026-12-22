@@ -1,4 +1,4 @@
-import { TOOLS } from '../data/tools.js?v=39';
+import { TOOLS } from '../data/tools.js?v=portfolio-v4-26';
 
 export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const slide04 = document.getElementById('slide-04');
@@ -60,7 +60,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       const svgLeftInStage = (unpinnedStageLeft + shellInToolsStageLeft) - stageRect.left;
       const svgTopInStage = (unpinnedStageTop + shellInToolsStageTop) - stageRect.top;
 
-      // Exact bottom edge of the 16/16 wheel (rOut = 316 in -400..400 SVG viewBox)
+      // Exact bottom edge of the 12/12 wheel (rOut = 316 in -400..400 SVG viewBox)
       const dx = svgLeftInStage + svgW * 0.5;
       const dy = svgTopInStage + ((316 + 400) / 800) * svgH;
 
@@ -100,7 +100,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const rOut = 316;
   const stepDeg = 360 / SLOTS;
   const halfAngle = 12.55 * Math.PI / 180;
-  const TOTAL_RUNWAY_STEPS = TOOLS.length + 1; // 0..14 = tools 01..15, 15 = grey trail, 16 = dark stem & release
+  const TOTAL_RUNWAY_STEPS = TOOLS.length + 1; // 0..11 = tools 01..12, 12 = grey trail, 13 = dark stem & release
   const NOTCH_PX = 85;
   const mod = (n, m) => ((n % m) + m) % m;
   const clampRunwayStep = (n) => Math.max(0, Math.min(TOTAL_RUNWAY_STEPS, n));

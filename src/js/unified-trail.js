@@ -1,11 +1,11 @@
 /* ==========================================================================
    Unified Trail Component
-   Single shared continuous SVG path (`d`) from the bottom of Slide 04's 15/15
+   Single shared continuous SVG path (`d`) from the bottom of Slide 04's 12/12
    wheel continuously down through 01 RYOS and the Slide 05 Projects curve.
-   Exact choreography (17 stops, 0..16):
-     0..14 -> wheel spins 01..15, diamond visible & static (diamond: 1, grey: 0, dark: 0)
-     15    -> wheel parked on 15/15, grey base trail spawns (diamond: 1, grey: 1, dark: 0)
-     16    -> wheel parked on 15/15, dark slate stem spawns (diamond: 1, grey: 1, dark: stemFrac)
+   Exact choreography (14 stops, 0..13):
+     0..11 -> wheel spins 01..12, diamond visible & static (diamond: 1, grey: 0, dark: 0)
+     12    -> wheel parked on 12/12, grey base trail spawns (diamond: 1, grey: 1, dark: 0)
+     13    -> wheel parked on 12/12, dark slate stem spawns (diamond: 1, grey: 1, dark: stemFrac)
      >end  -> #253241 dark slate fill follows smoothly along Slide 05,
               reversing symmetrically with velocity-scaled easing.
    ========================================================================== */
@@ -22,7 +22,7 @@ export function initUnifiedTrail({
   const reducedQuery = reduced || window.matchMedia('(prefers-reduced-motion: reduce)');
   const getRunwayEndY = getToolsRunwayEndY || (() => 0);
   const getStep = getToolsRunwayStep || (() => 0);
-  const getTotalTools = getToolsCount || (() => 15);
+  const getTotalTools = getToolsCount || (() => 12);
 
   const stageEl = document.getElementById('projectsTrailStage');
   const svgEl = document.getElementById('unifiedTrailSvg');
@@ -443,9 +443,9 @@ export function initUnifiedTrail({
     const sy = window.scrollY;
 
     // Choreographed separation (Wheel vs. Diamond+Trail):
-    //   step 0..14 (tools 01..15)            -> diamond visible & static, grey: 0, dark: 0
-    //   step 15 (imaginary tick 16)          -> wheel parked on 15/15, grey spawns 0 -> 1
-    //   step 16 (imaginary tick 17 / endY)   -> wheel parked on 15/15, dark spawns top stem
+    //   step 0..11 (tools 01..12)            -> diamond visible & static, grey: 0, dark: 0
+    //   step 12 (imaginary tick 13)          -> wheel parked on 12/12, grey spawns 0 -> 1
+    //   step 13 (imaginary tick 14 / endY)   -> wheel parked on 12/12, dark spawns top stem
     //   scrollY > runwayEndY + 2             -> dark follows scroll continuously down Slide 05
     const stemFrac = totalLen > 0 ? Math.max(0.008, Math.min(1, stemStageLen / totalLen)) : 0.02;
 
