@@ -18,9 +18,8 @@ export function initScrollNav({ reduced, coarse } = {}) {
   let rafId = null;
   let lastFrameTs = 0;
 
-  // Hooks wired from Slide 04 & Slide 05
+  // Hooks wired from Slide 04
   let toolsWheelController = null;
-  let isProjectModalOpen = () => false;
 
   const lerpEnabled = () => window.innerWidth > 900 && !reducedQuery.matches && !coarseQuery.matches;
   const clampY = (y) => {
@@ -65,7 +64,6 @@ export function initScrollNav({ reduced, coarse } = {}) {
   }
 
   window.addEventListener('wheel', (e) => {
-    if (isProjectModalOpen()) return;
     if (!lerpEnabled() || e.ctrlKey) return;
     if (toolsWheelController && toolsWheelController.handleWheel(e)) {
       return;
@@ -234,9 +232,6 @@ export function initScrollNav({ reduced, coarse } = {}) {
     setHooks(hooks = {}) {
       if (hooks.toolsWheelController !== undefined) {
         toolsWheelController = hooks.toolsWheelController;
-      }
-      if (hooks.isProjectModalOpen !== undefined) {
-        isProjectModalOpen = hooks.isProjectModalOpen;
       }
     }
   };
