@@ -1,4 +1,4 @@
-import { PROJECTS } from '../data/projects.js?v=portfolio-v4-28';
+import { PROJECTS } from '../data/projects.js?v=portfolio-v4-30';
 
 export function initSlide05Projects() {
   const slide05 = document.getElementById('slide-05');
