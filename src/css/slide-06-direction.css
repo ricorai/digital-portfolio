@@ -277,7 +277,7 @@ section.deck-slide.deck-slide--direction,
     min-height: 0;
   }
   #slide-06 .dir-stage {
-    padding: 126px 20px 20px;
+    padding: 126px 20px 22px;
     gap: 24px;
     justify-content: flex-start;
   }

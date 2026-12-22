@@ -332,10 +332,23 @@ section.deck-slide.deck-slide--contact,
 @media (max-width: 900px) {
   section.deck-slide.deck-slide--contact,
   .deck-slide--contact {
-    --night-feather: clamp(110px, 15vh, 140px);
+    --night-feather: 8px;
+  }
+  #slide-07::before {
+    top: calc(var(--night-feather) * -1);
+    background: linear-gradient(
+      to bottom,
+      rgba(37, 50, 65, 0) 0px,
+      rgba(37, 50, 65, 0.08) 24px,
+      rgba(37, 50, 65, 0.34) 52px,
+      rgba(37, 50, 65, 0.72) 82px,
+      rgba(37, 50, 65, 0.95) 110px,
+      #253241 132px,
+      #253241 100%
+    );
   }
   #slide-07 .contact-stage {
-    padding: 124px 20px 36px;
+    padding: 128px 20px 36px;
     gap: 36px;
     justify-content: space-between;
   }
