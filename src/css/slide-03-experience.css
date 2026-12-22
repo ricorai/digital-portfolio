@@ -219,8 +219,12 @@ section.deck-slide.deck-slide--exp,
 }
 
 @media (max-width: 900px) {
+  section.deck-slide.deck-slide--exp,
+  .deck-slide--exp {
+    min-height: 0;
+  }
   #slide-03 .section-stage,
-  .exp-stage { padding: 148px 20px 44px; gap: 18px; justify-content: flex-start; }
+  .exp-stage { padding: 126px 20px 8px; gap: 18px; justify-content: flex-start; }
   #slide-03 .section-head-split {
     flex-direction: column;
     align-items: center;

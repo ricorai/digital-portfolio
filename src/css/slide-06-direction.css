@@ -272,8 +272,12 @@ section.deck-slide.deck-slide--direction,
 
 /* Mobile Responsive Flow (<=900px, e.g. 500x844) */
 @media (max-width: 900px) {
+  section.deck-slide.deck-slide--direction,
+  .deck-slide--direction {
+    min-height: 0;
+  }
   #slide-06 .dir-stage {
-    padding: 148px 20px 44px;
+    padding: 126px 20px 20px;
     gap: 24px;
     justify-content: flex-start;
   }

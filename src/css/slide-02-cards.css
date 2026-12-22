@@ -358,7 +358,7 @@
 
 @media (max-width: 900px) {
   #slide-02 .section-stage {
-    padding: 148px 20px 44px;
+    padding: 130px 20px 8px;
   }
   #slide-02 .section-head-split {
     flex-direction: column;

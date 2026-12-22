@@ -215,7 +215,14 @@
   .hero-portrait-col {
     height: auto;
     justify-content: center;
-    margin-top: 6px;
+    margin-top: 18px;
+    padding-bottom: 8px;
+  }
+  .hero-float-stage {
+    transform: translateX(-12px);
+  }
+  .hero-float-shadow {
+    margin-left: 12px;
   }
   .hero-portrait {
     max-height: 44dvh;
