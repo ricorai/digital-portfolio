@@ -203,7 +203,7 @@
 @media (max-width: 900px) {
   .hero-stage {
     grid-template-columns: minmax(0, 1fr);
-    padding: 122px 20px 0;
+    padding: 146px 20px 0;
     gap: 16px;
     align-items: start;
   }
@@ -212,6 +212,8 @@
     min-width: 0;
     width: 100%;
     max-width: 100%;
+    align-items: center;
+    text-align: center;
   }
   .hero-eyebrow { font-size: 13px; }
   .hero-name { font-size: 52px; }

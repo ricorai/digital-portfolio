@@ -181,6 +181,8 @@ section.deck-slide.deck-slide--tools,
 
 @media (max-width: 900px) {
   .tools-intro {
+    position: relative;
+    z-index: 4;
     padding: 148px 20px 12px;
   }
   .tools-head-center {
@@ -192,11 +194,16 @@ section.deck-slide.deck-slide--tools,
     max-width: 100%;
   }
   .tools-runway {
+    margin-top: -128px;
     height: calc(100dvh + 13 * 78px);
     min-height: calc(100dvh + 13 * 78px);
   }
   .tools-stage {
-    padding: 96px 16px 24px;
+    justify-content: flex-start;
+    padding: 144px 16px 24px;
+  }
+  .tools-wheel-wrap {
+    align-content: start;
   }
   .tools-wheel-shell {
     width: min(470px, 94vw);
