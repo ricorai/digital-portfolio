@@ -312,6 +312,7 @@ export function initUnifiedTrail({
       nextEndY = targetEndY;
 
       const loop1X = gapH(1) >= 48 ? stageW * 0.27 : Math.max(boxes[1].right + 34, stageW * 0.42);
+      const loop1Y = gapH(1) >= 48 ? Math.max(gapY(1, 0.85), boxes[1].bottom + 76) : gapY(1, 0.50);
       const loop5X = gapH(5) >= 48 ? stageW * 0.28 : Math.max(boxes[5].right + 36, stageW * 0.43);
       const rightSwing3X = Math.min(stageW - 36, Math.max(stageW * 0.78, boxes[3].right + 140));
       const rightSwing7X = Math.min(stageW - 36, Math.max(stageW * 0.78, boxes[7].right + 140));
@@ -324,13 +325,13 @@ export function initUnifiedTrail({
         { x: r01X3d4, y: boxes[0].bottom + padB(0) },
         ...(gapH(1) >= 48
           ? [
-              { x: p02X, y: boxes[1].bottom + padB(1) },
-              { x: loop1X, y: gapY(1, 0.52) },
+              { x: p02X, y: boxes[1].midY },
+              { x: loop1X, y: loop1Y },
               { x: p03X, y: boxes[2].bottom + padB(2) }
             ]
           : [
               { x: p02X, y: boxes[1].midY },
-              { x: loop1X, y: gapY(1, 0.50) },
+              { x: loop1X, y: loop1Y },
               { x: p03X, y: boxes[2].midY },
               { x: p03X + 8, y: boxes[2].bottom + padB(2) }
             ]),
@@ -358,7 +359,7 @@ export function initUnifiedTrail({
         { x: nextEndX, y: nextEndY }
       ];
 
-      const tailSegs = catmullRomSegments(waypoints, true).slice(3);
+      const tailSegs = catmullRomSegments(waypoints, true).slice(4);
       // Land vertically onto top center of #projectsTrailEnd with zero overshoot hook
       const finalSeg = tailSegs[tailSegs.length - 1];
       if (finalSeg) {
@@ -367,20 +368,40 @@ export function initUnifiedTrail({
           y: nextEndY - Math.max(24, (nextEndY - finalSeg[0].y) * 0.52)
         };
       }
-      const p02 = tailSegs[0][0];
-      const tDepX = tailSegs[0][1].x - p02.x;
-      const tDepY = tailSegs[0][1].y - p02.y;
-      const tDepMag = Math.hypot(tDepX, tDepY) || 1;
+      const p02 = { x: p02X, y: boxes[1].midY };
+      const loop1 = tailSegs[0][0];
+      const lDepX = tailSegs[0][1].x - loop1.x;
+      const lDepY = tailSegs[0][1].y - loop1.y;
+      const lDepMag = Math.hypot(lDepX, lDepY) || 1;
+      const lUnitX = lDepX / lDepMag;
+      const lUnitY = Math.max(0.25, lDepY / lDepMag);
+
+      // Smooth C1 entry from vertical wheel exit (dx, y1) past 01 -> 02 -> loop1
+      const entryGuideY = Math.max(boxes[0].bottom + 6, p02.y - 120);
+      const inDx = p02.x - dx;
+      const inDy = Math.max(40, p02.y - entryGuideY);
+      const inMag = Math.hypot(inDx, inDy) || 1;
+      const tX = inDx / inMag;
+      const tY = inDy / inMag;
 
       const directLen = Math.hypot(p02.x - dx, p02.y - y1);
-      const c2x = Math.min(dx, p02.x - (tDepX / tDepMag) * Math.min(directLen * 0.32, 200));
-      const c2y = y1 + (p02.y - y1) * 0.90;
+      const turnSpanY = Math.max(36, loop1.y - p02.y);
+      const hIn = Math.min(inMag * 0.85, directLen * 0.34);
+      const hOut = Math.min((turnSpanY * 0.46) / Math.max(0.35, tY), Math.hypot(loop1.x - p02.x, turnSpanY) * 0.38);
+      const hLoop = Math.min((turnSpanY * 0.38) / lUnitY, lDepMag);
+
       const segs = [
         [
           { x: dx, y: y1 },
           { x: dx, y: y1 + Math.min(directLen * 0.58, 340) },
-          { x: c2x, y: c2y },
+          { x: p02.x - tX * hIn, y: p02.y - tY * hIn },
           p02
+        ],
+        [
+          p02,
+          { x: p02.x + tX * hOut, y: p02.y + tY * hOut },
+          { x: loop1.x - lUnitX * hLoop, y: loop1.y - lUnitY * hLoop },
+          loop1
         ],
         ...tailSegs
       ];

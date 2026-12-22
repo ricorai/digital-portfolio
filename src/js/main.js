@@ -1,10 +1,10 @@
-import { initSiteLoader } from './loader.js?v=portfolio-v4-31';
+import { initSiteLoader } from './loader.js?v=portfolio-v4-32';
 import { initCanvasBg } from './canvas-bg.js?v=47';
-import { initScrollNav } from './scroll-nav.js?v=portfolio-v4-31';
+import { initScrollNav } from './scroll-nav.js?v=portfolio-v4-32';
 import { initSlides01To03 } from './slides-01-03.js?v=25';
 import { initSlide04Tools } from './slide-04-tools.js?v=portfolio-v4-27';
-import { initSlide05Projects } from './slide-05-projects.js?v=portfolio-v4-31';
-import { initUnifiedTrail } from './unified-trail.js?v=portfolio-v4-31';
+import { initSlide05Projects } from './slide-05-projects.js?v=portfolio-v4-32';
+import { initUnifiedTrail } from './unified-trail.js?v=portfolio-v4-32';
 import { initDirectionSection } from './slide-06-direction.js?v=25';
 import { initContactSection } from './slide-07-contact.js?v=30';
 
