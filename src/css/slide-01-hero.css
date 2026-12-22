@@ -193,12 +193,12 @@
 @media (max-width: 900px) {
   #slide-01 {
     min-height: 0;
-    margin-bottom: -68px;
+    margin-bottom: -94px;
   }
   .hero-stage {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
-    padding: 210px 20px 0;
+    padding: 200px 20px 0;
     gap: 0;
     align-items: start;
   }
@@ -221,7 +221,7 @@
     height: auto;
     align-items: center;
     justify-content: center;
-    margin-top: 44px;
+    margin-top: 68px;
     padding-top: 0;
     padding-bottom: 0;
   }
