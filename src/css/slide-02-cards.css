@@ -362,12 +362,13 @@
   }
   #slide-02 .section-head-split {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    text-align: center;
     gap: 10px;
   }
   #slide-02 .section-intro {
-    text-align: left;
-    text-wrap: pretty;
+    text-align: center;
+    text-wrap: balance;
     max-width: 100%;
     margin: 0;
   }

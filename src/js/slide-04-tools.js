@@ -14,6 +14,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const toolsHubCounter = document.getElementById('toolsHubCounter');
 
   let onToolsSync = null;
+  const isMobileMode = () => window.innerWidth <= 900;
 
   function getRunwayMetrics() {
     const host = toolsRunway || slide04;
@@ -50,7 +51,9 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       }
 
       const unpinnedStageLeft = toolsStageRect.left;
-      const unpinnedStageTop = runwayRect.bottom - toolsStageRect.height;
+      const unpinnedStageTop = isMobileMode()
+        ? toolsStageRect.top
+        : (runwayRect.bottom - toolsStageRect.height);
       const shellInToolsStageLeft = (shellRect.left - shiftX) - toolsStageRect.left;
       const shellInToolsStageTop = (shellRect.top - shiftY) - toolsStageRect.top;
 
@@ -95,7 +98,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   }
 
   const NS = 'http://www.w3.org/2000/svg';
-  const SLOTS = 13;
+  const SLOTS = 12;
   const rIn = 176;
   const rOut = 316;
   const stepDeg = 360 / SLOTS;
@@ -104,6 +107,12 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const NOTCH_PX = 85;
   const mod = (n, m) => ((n % m) + m) % m;
   const clampRunwayStep = (n) => Math.max(0, Math.min(TOTAL_RUNWAY_STEPS, n));
+  const wrapDeg = (deg) => {
+    let d = deg % 360;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    return d;
+  };
 
   function splitTitle(title) {
     const words = String(title || '').trim().split(/\s+/);
@@ -209,7 +218,7 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
       n.num.setAttribute('y', isActive ? '-264' : '-252');
       n.lbl.setAttribute('y', isActive ? '-228' : '-220');
       n.g.style.opacity = opacity.toFixed(2);
-      if (isActive) toolsWedgesLayer.appendChild(n.g);
+      if (isActive && n.g !== toolsWedgesLayer.lastElementChild) toolsWedgesLayer.appendChild(n.g);
     });
   }
 
@@ -261,6 +270,11 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   }
 
   function syncWheelFromScroll(immediate = false) {
+    if (isMobileMode()) {
+      toolsWheelShell.style.opacity = '1';
+      toolsActiveDiamond.style.opacity = '1';
+      return;
+    }
     updateProximityFade();
     if (wheelStepping && !immediate) return;
     const { topY, runway } = getRunwayMetrics();
@@ -271,13 +285,114 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
 
   let pageSettled = document.readyState === 'complete';
   let lastObservedScrollY = window.scrollY;
+  let wasMobile = isMobileMode();
 
   window.addEventListener('scroll', () => {
     const isInitialRestore = !pageSettled || (lastObservedScrollY === 0 && window.scrollY > window.innerHeight * 0.5);
     lastObservedScrollY = window.scrollY;
     syncWheelFromScroll(isInitialRestore);
   }, { passive: true });
-  window.addEventListener('resize', () => syncWheelFromScroll(true), { passive: true });
+  window.addEventListener('resize', () => {
+    const nowMobile = isMobileMode();
+    if (nowMobile !== wasMobile) {
+      wasMobile = nowMobile;
+      wheelAngle = -activeIdx * stepDeg;
+      if (nowMobile) {
+        toolsWedgesLayer.style.transition = '';
+        render();
+      }
+    }
+    syncWheelFromScroll(true);
+  }, { passive: true });
+
+  // Mobile Finger-Spin Drag & Wedge Tap (desktop scroll-wheel stays untouched)
+  let dragPointerId = null;
+  let dragCenterX = 0;
+  let dragCenterY = 0;
+  let dragLastAngle = 0;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragMoved = false;
+  let dragLastTs = 0;
+  let dragAngVel = 0;
+
+  function pointerAngleDeg(clientX, clientY) {
+    return Math.atan2(clientX - dragCenterX, -(clientY - dragCenterY)) * (180 / Math.PI);
+  }
+
+  toolsWheelSvg.addEventListener('pointerdown', (e) => {
+    if (!isMobileMode()) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    const rect = toolsWheelSvg.getBoundingClientRect();
+    dragCenterX = rect.left + rect.width * 0.5;
+    dragCenterY = rect.top + rect.height * 0.5;
+    dragPointerId = e.pointerId;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    dragMoved = false;
+    dragLastAngle = pointerAngleDeg(e.clientX, e.clientY);
+    dragLastTs = performance.now();
+    dragAngVel = 0;
+    toolsWedgesLayer.style.transition = 'none';
+    toolsWheelSvg.classList.add('is-dragging');
+    try { toolsWheelSvg.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  toolsWheelSvg.addEventListener('pointermove', (e) => {
+    if (!isMobileMode() || e.pointerId !== dragPointerId) return;
+    if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
+      dragMoved = true;
+    }
+    if (Math.hypot(e.clientX - dragCenterX, e.clientY - dragCenterY) < 12) return;
+    const curAngle = pointerAngleDeg(e.clientX, e.clientY);
+    const dAngle = wrapDeg(curAngle - dragLastAngle);
+    dragLastAngle = curAngle;
+
+    const now = performance.now();
+    const dt = Math.max(4, now - dragLastTs);
+    dragLastTs = now;
+    dragAngVel = dragAngVel * 0.45 + (dAngle / dt) * 0.55;
+
+    wheelAngle += dAngle;
+    const nearestStep = Math.round(-wheelAngle / stepDeg);
+    activeIdx = mod(nearestStep, TOOLS.length);
+    runwayStep = activeIdx;
+    render();
+  });
+
+  function finishDrag(e) {
+    if (e.pointerId !== dragPointerId) return;
+    const wasMoved = dragMoved;
+    const tapAngle = pointerAngleDeg(e.clientX, e.clientY);
+    const tapDist = Math.hypot(e.clientX - dragCenterX, e.clientY - dragCenterY);
+    const scale = (toolsWheelSvg.getBoundingClientRect().width || 360) / 800;
+
+    dragPointerId = null;
+    toolsWheelSvg.classList.remove('is-dragging');
+    toolsWedgesLayer.style.transition = '';
+    try { toolsWheelSvg.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    if (!isMobileMode()) return;
+
+    let targetAngle = wheelAngle;
+    if (wasMoved) {
+      const ageMs = performance.now() - dragLastTs;
+      const vel = ageMs < 90 ? dragAngVel : 0;
+      const momentum = reduced && reduced.matches ? 0 : Math.max(-180, Math.min(180, vel * 150));
+      targetAngle = wheelAngle + momentum;
+    } else if (e.type === 'pointerup' && tapDist >= 145 * scale && tapDist <= 350 * scale) {
+      targetAngle = wheelAngle - tapAngle;
+    }
+
+    const snapStep = Math.round(-targetAngle / stepDeg);
+    wheelAngle = -snapStep * stepDeg;
+    activeIdx = mod(snapStep, TOOLS.length);
+    runwayStep = activeIdx;
+    render();
+  }
+
+  toolsWheelSvg.addEventListener('pointerup', finishDrag);
+  toolsWheelSvg.addEventListener('pointercancel', finishDrag);
   window.addEventListener('pageshow', () => {
     lastObservedScrollY = window.scrollY;
     if (window.scrollY > 0) syncWheelFromScroll(true);
@@ -361,6 +476,14 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
 
   window.__toolsWheel = {
     jumpTo: (stepOrIdx) => {
+      if (isMobileMode()) {
+        const idx = mod(Math.round(stepOrIdx), TOOLS.length);
+        activeIdx = idx;
+        runwayStep = idx;
+        wheelAngle = -idx * stepDeg;
+        render();
+        return;
+      }
       const clamped = clampRunwayStep(stepOrIdx);
       const { topY, runway } = getRunwayMetrics();
       const clampY = scrollNav ? scrollNav.clampY : (v) => v;

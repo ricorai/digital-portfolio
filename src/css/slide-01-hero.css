@@ -38,7 +38,7 @@
 .hero-name-wrap {
   position: relative;
   display: inline-block;
-  margin: 0 0 16px;
+  margin: 0 0 clamp(14px, 2vh, 20px);
 }
 .hero-name {
   font-family: var(--font-serif);
@@ -48,16 +48,6 @@
   letter-spacing: 0.04em;
   color: var(--ink-primary);
   margin: 0;
-}
-.hero-flourish {
-  display: block;
-  width: 68%;
-  height: auto;
-  aspect-ratio: 280 / 38;
-  margin-top: clamp(-10px, -0.7vw, -6px);
-  overflow: visible;
-  opacity: 0;
-  will-change: opacity;
 }
 
 .hero-tagline {
@@ -215,7 +205,8 @@
     align-items: center;
     text-align: center;
   }
-  .hero-eyebrow { font-size: 13px; }
+  .hero-eyebrow { font-size: 13px; margin-bottom: 10px; }
+  .hero-name-wrap { margin-bottom: 12px; }
   .hero-name { font-size: 52px; }
   .hero-tagline { font-size: 15px; max-width: 100%; margin-bottom: 20px; }
   .cta-pill { padding: 6px 6px 6px 20px; gap: 14px; font-size: 14.5px; }
@@ -233,13 +224,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-flourish path,
   .cta-pill,
   .cta-badge,
   .cta-arrow {
     transition: none;
-  }
-  .hero-flourish path {
-    stroke-dashoffset: 0;
   }
 }

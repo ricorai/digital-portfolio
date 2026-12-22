@@ -102,56 +102,6 @@ export function initSlides01To03({ reduced, coarse } = {}) {
     window.addEventListener('blur', driftHome);
   }
 
-  // Proximity tapered pen-check under RIC (GPU clip-path left->right draw + smooth fade rewind)
-  const ricLockup = document.getElementById('ricLockup');
-  const ricCheckSvg = document.getElementById('ricCheckSvg');
-  if (ricLockup && ricCheckSvg) {
-    const isTouchOrReduced = reducedQuery.matches || coarseQuery.matches || window.innerWidth <= 900;
-
-    if (isTouchOrReduced) {
-      ricCheckSvg.style.opacity = '0.9';
-    } else {
-      let cur = 0, tgt = 0, penRaf = null;
-      const maxR = 380, innerR = 75, ease = 0.085;
-      const feather = 22; // soft feathered edge width (%)
-
-      const applyMask = (p) => {
-        const head = p * (100 + feather);
-        const solid = Math.max(0, head - feather);
-        const grad = `linear-gradient(90deg, #000 ${solid.toFixed(1)}%, transparent ${head.toFixed(1)}%)`;
-        ricCheckSvg.style.webkitMaskImage = grad;
-        ricCheckSvg.style.maskImage = grad;
-        ricCheckSvg.style.opacity = Math.min(1, p * 1.35).toFixed(3);
-      };
-      applyMask(0);
-
-      const tickPen = () => {
-        cur += (tgt - cur) * ease;
-        if (Math.abs(tgt - cur) < 0.002) {
-          cur = tgt;
-          penRaf = null;
-        } else {
-          penRaf = requestAnimationFrame(tickPen);
-        }
-        applyMask(cur);
-      };
-      const kickPen = () => { if (!penRaf) penRaf = requestAnimationFrame(tickPen); };
-      const rewindPen = () => { tgt = 0; kickPen(); };
-
-      window.addEventListener('mousemove', (e) => {
-        if (window.innerWidth <= 900) return;
-        const r = ricLockup.getBoundingClientRect();
-        const cx = r.left + r.width * 0.5;
-        const cy = r.top + r.height * 0.5;
-        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
-        tgt = Math.max(0, Math.min(1, 1 - (dist - innerR) / (maxR - innerR)));
-        kickPen();
-      }, { passive: true });
-      document.documentElement.addEventListener('mouseleave', rewindPen);
-      window.addEventListener('blur', rewindPen);
-    }
-  }
-
   // Slide 03 Experience 5-Row Accordion (Latched-Downward / Reverse-Upward Scrub + Manual Override)
   const expAccordion = document.getElementById('expAccordion');
   if (expAccordion) {

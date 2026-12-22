@@ -215,7 +215,7 @@ export function initUnifiedTrail({
     const stagePos = getOffsetInAncestor(stageEl, deckWrap);
     const stageW = stageEl.clientWidth || stageEl.offsetWidth;
     const stageH = stageEl.clientHeight || stageEl.offsetHeight;
-    const isMobile = window.innerWidth <= 820;
+    const isMobile = window.innerWidth <= 900;
 
     svgEl.setAttribute('viewBox', `0 0 ${stageW} ${stageH}`);
     svgEl.setAttribute('width', String(stageW));
@@ -245,7 +245,9 @@ export function initUnifiedTrail({
 
     const firstRowY = projTriggerY[0];
     const lastRowY = projTriggerY[projTriggerY.length - 1];
-    const dropLen = Math.min(68, Math.max(36, (firstRowY - dy) * 0.36));
+    const dropLen = isMobile
+      ? Math.min(44, Math.max(24, (firstRowY - dy) * 0.16))
+      : Math.min(68, Math.max(36, (firstRowY - dy) * 0.36));
     const y1 = dy + dropLen;
 
     let curveD = '';
@@ -253,29 +255,19 @@ export function initUnifiedTrail({
     let nextEndY = lastRowY;
 
     if (isMobile) {
-      const laneX = 34;
-      const firstGutterX = laneX - 4;
-      const minClearY = anchor.wheelCenter ? anchor.wheelCenter.y + anchor.wheelCenter.outerR + 22 : y1 + 120;
-      const headEl = stageEl.querySelector('.projects-head-split');
-      const headTopY = headEl ? getOffsetInAncestor(headEl, stageEl).top : firstRowY;
-      const gutterEntryY = Math.max(minClearY, Math.min(projTriggerY[0], headTopY + 18));
-      const mSpan = Math.max(180, gutterEntryY - y1);
-      const rMobile = Math.min(115, Math.max(76, mSpan * 0.34));
+      const railX = 42;
+      const headingEl = stageEl.querySelector('#projects-heading') || stageEl.querySelector('.projects-head-split');
+      const headingTopY = headingEl ? getOffsetInAncestor(headingEl, stageEl).top : firstRowY;
+      const gutterEntryY = Math.max(y1 + 110, Math.min(firstRowY - 24, headingTopY + 12));
+      const mSpan = Math.max(140, gutterEntryY - y1);
+      const rMobile = Math.min(72, Math.max(48, mSpan * 0.38));
       const cStart = { cx: dx - rMobile, cy: y1, r: rMobile, dir: +1 };
-      const cLane0 = { cx: firstGutterX + rMobile, cy: gutterEntryY, r: rMobile, dir: -1 };
+      const cLane0 = { cx: railX + rMobile, cy: gutterEntryY, r: rMobile, dir: -1 };
       const entrySegs = connectArcToArc(cStart, cLane0);
 
-      const lanePts = [{ x: firstGutterX, y: gutterEntryY }];
-      for (let m = 0; m < projTriggerY.length; m++) {
-        const mOffset = m % 2 === 0 ? -4 : 4;
-        lanePts.push({ x: laneX + mOffset, y: projTriggerY[m] });
-      }
-      nextEndX = laneX + 18;
+      nextEndX = railX;
       nextEndY = Math.min(stageH - 64, Math.max(lastRowY + 76, boxes[boxes.length - 1].bottom + 46));
-      lanePts.push({ x: nextEndX, y: Math.max(boxes[boxes.length - 1].bottom + 24, nextEndY - 22) });
-      lanePts.push({ x: nextEndX, y: nextEndY });
-      const gutterSegs = catmullRomSegments(lanePts, true);
-      curveD = ` ${segsToCurveCommands([...entrySegs, ...gutterSegs])}`;
+      curveD = ` ${segsToCurveCommands(entrySegs)} L ${railX.toFixed(2)} ${nextEndY.toFixed(2)}`;
     } else {
       const gapH = (i) => boxes[i + 1].top - boxes[i].bottom;
       const gapY = (i, frac) => boxes[i].bottom + gapH(i) * frac;
@@ -461,18 +453,47 @@ export function initUnifiedTrail({
   }
 
   function computeTargets() {
+    const sy = window.scrollY;
+    const stemFrac = totalLen > 0 ? Math.max(0.008, Math.min(1, stemStageLen / totalLen)) : 0.02;
+
+    if (window.innerWidth <= 900) {
+      const slide04El = document.getElementById('slide-04');
+      const vh = Math.max(1, window.innerHeight || 844);
+      const stageTopDoc = stageEl.getBoundingClientRect().top + sy;
+      const slide04TopDoc = slide04El ? (slide04El.getBoundingClientRect().top + sy) : (stageTopDoc - 660);
+      const greyRevealScrollY = slide04TopDoc - vh * 0.45;
+      const darkFollowScrollY = slide04TopDoc - vh * 0.12;
+
+      if (sy < greyRevealScrollY) {
+        targetDiamond = 1;
+        targetGrey = 0;
+        targetDark = 0;
+        return;
+      }
+
+      targetDiamond = 1;
+      targetGrey = 1;
+
+      if (sy < darkFollowScrollY) {
+        targetDark = 0;
+        return;
+      }
+
+      const tipY = Math.max(startY, Math.min(endY, (sy + vh * 0.68) - stageTopDoc));
+      const lenFrac = totalLen > 0 ? Math.max(0, Math.min(1, lenAtY(tipY) / totalLen)) : 0;
+      targetDark = Math.max(stemFrac, lenFrac);
+      return;
+    }
+
     const runwayEndY = getRunwayEndY();
     const totalTools = getTotalTools();
     const step = getStep();
-    const sy = window.scrollY;
 
     // Choreographed separation (Wheel vs. Diamond+Trail):
     //   step 0..11 (tools 01..12)            -> diamond visible & static, grey: 0, dark: 0
     //   step 12 (imaginary tick 13)          -> wheel parked on 12/12, grey spawns 0 -> 1
     //   step 13 (imaginary tick 14 / endY)   -> wheel parked on 12/12, dark spawns top stem
     //   scrollY > runwayEndY + 2             -> dark follows scroll continuously down Slide 05
-    const stemFrac = totalLen > 0 ? Math.max(0.008, Math.min(1, stemStageLen / totalLen)) : 0.02;
-
     if (sy > runwayEndY + 2) {
       const stageTopDoc = stageEl.getBoundingClientRect().top + sy;
       const endDocY = stageTopDoc + endY;

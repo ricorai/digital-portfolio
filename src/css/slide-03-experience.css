@@ -223,12 +223,13 @@ section.deck-slide.deck-slide--exp,
   .exp-stage { padding: 148px 20px 44px; gap: 18px; justify-content: flex-start; }
   #slide-03 .section-head-split {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    text-align: center;
     gap: 10px;
   }
   #slide-03 .section-intro {
-    text-align: left;
-    text-wrap: pretty;
+    text-align: center;
+    text-wrap: balance;
     max-width: 100%;
     margin: 0;
   }
