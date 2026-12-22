@@ -295,6 +295,29 @@ section.deck-slide.deck-slide--contact,
   transform: translateY(-3px);
 }
 
+/* Desktop Layout Balance (>900px only; mobile <=900px untouched) */
+@media (min-width: 901px) {
+  #slide-07 .contact-stage {
+    padding-top: clamp(104px, 13vh, 132px);
+    padding-bottom: clamp(32px, 5vh, 52px);
+  }
+  #slide-07 .contact-grid {
+    margin: auto 0;
+  }
+  #slide-07 .contact-right {
+    padding-top: clamp(4px, 1.4vh, 16px);
+  }
+  #slide-07 .contact-intro {
+    margin-bottom: clamp(24px, 3.8vh, 40px);
+  }
+  #slide-07 .contact-row {
+    padding: clamp(16px, 2.5vh, 24px) 0;
+  }
+  #slide-07 .contact-footer {
+    padding-top: clamp(18px, 2.4vh, 26px);
+  }
+}
+
 /* Laptop Short-Height Fit (<=680px tall, >900px wide, e.g. 1280x600) */
 @media (max-height: 680px) and (min-width: 901px) {
   #slide-07 .contact-stage {
