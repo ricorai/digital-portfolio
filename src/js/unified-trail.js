@@ -256,13 +256,16 @@ export function initUnifiedTrail({
       const laneX = 34;
       const firstGutterX = laneX - 4;
       const minClearY = anchor.wheelCenter ? anchor.wheelCenter.y + anchor.wheelCenter.outerR + 22 : y1 + 120;
-      const mSpan = Math.max(180, firstRowY - y1);
-      const rMobile = Math.min(115, Math.max(82, mSpan * 0.34));
+      const headEl = stageEl.querySelector('.projects-head-split');
+      const headTopY = headEl ? getOffsetInAncestor(headEl, stageEl).top : firstRowY;
+      const gutterEntryY = Math.max(minClearY, Math.min(projTriggerY[0], headTopY + 18));
+      const mSpan = Math.max(180, gutterEntryY - y1);
+      const rMobile = Math.min(115, Math.max(76, mSpan * 0.34));
       const cStart = { cx: dx - rMobile, cy: y1, r: rMobile, dir: +1 };
-      const cLane0 = { cx: firstGutterX + rMobile, cy: Math.max(projTriggerY[0], minClearY), r: rMobile, dir: -1 };
+      const cLane0 = { cx: firstGutterX + rMobile, cy: gutterEntryY, r: rMobile, dir: -1 };
       const entrySegs = connectArcToArc(cStart, cLane0);
 
-      const lanePts = [];
+      const lanePts = [{ x: firstGutterX, y: gutterEntryY }];
       for (let m = 0; m < projTriggerY.length; m++) {
         const mOffset = m % 2 === 0 ? -4 : 4;
         lanePts.push({ x: laneX + mOffset, y: projTriggerY[m] });

@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="src/css/slide-02-cards.css?v=11" />
   <link rel="stylesheet" href="src/css/slide-03-experience.css?v=portfolio-v4-23" />
   <link rel="stylesheet" href="src/css/slide-04-tools.css?v=portfolio-v4-27" />
-  <link rel="stylesheet" href="src/css/slide-05-projects.css?v=portfolio-v4-30" />
+  <link rel="stylesheet" href="src/css/slide-05-projects.css?v=portfolio-v4-31" />
   <link rel="stylesheet" href="src/css/unified-trail.css?v=portfolio-v4-26" />
   <link rel="stylesheet" href="src/css/slide-06-direction.css?v=portfolio-v4-23" />
   <link rel="stylesheet" href="src/css/slide-07-contact.css?v=portfolio-v4-23" />
@@ -372,12 +372,15 @@
 
     <!-- Slide 05: PROJECTS (Continuous Trail + 10 Alternating Milestones) -->
     <section id="slide-05" class="deck-slide deck-slide--projects" data-slide="4" data-num="05" data-name="PROJECTS" aria-labelledby="projects-heading">
-      <h2 id="projects-heading" class="sr-only">PROJECTS</h2>
       <div id="projectsTrailStage" class="projects-trail-stage">
         <svg id="unifiedTrailSvg" class="unified-trail-svg" aria-hidden="true">
           <path id="trailGrey" class="unified-trail-layer unified-trail-grey" d="" />
           <path id="trailDark" class="unified-trail-layer unified-trail-dark" d="" />
         </svg>
+        <div class="section-head-split projects-head-split reveal r2">
+          <h2 id="projects-heading" class="section-heading">MY PROJECTS</h2>
+          <p class="section-intro">Ten builds I planned, coded, and shipped.</p>
+        </div>
         <div id="projectsList" class="projects-list">
           <div class="proj-page proj-page--p1">
             <div class="proj-row proj-row--right" data-idx="0">
@@ -551,6 +554,12 @@
                   <span class="contact-row-arrow" aria-hidden="true">&#8599;</span>
                 </a>
               </li>
+              <li class="contact-item">
+                <a class="contact-row" href="assets/Ryos_Technical_Paper.pdf" target="_blank" rel="noopener">
+                  <span class="contact-row-label">Technical Paper (PDF)</span>
+                  <span class="contact-row-arrow" aria-hidden="true">&#8599;</span>
+                </a>
+              </li>
             </ul>
           </div>
         </div>
@@ -563,7 +572,7 @@
     </section>
   </div>
 
-  <script type="module" src="src/js/main.js?v=portfolio-v4-30"></script>
+  <script type="module" src="src/js/main.js?v=portfolio-v4-31"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
