@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="src/css/slide-01-hero.css?v=24" />
   <link rel="stylesheet" href="src/css/slide-02-cards.css?v=11" />
   <link rel="stylesheet" href="src/css/slide-03-experience.css?v=portfolio-v4-23" />
-  <link rel="stylesheet" href="src/css/slide-04-tools.css?v=portfolio-v4-26" />
+  <link rel="stylesheet" href="src/css/slide-04-tools.css?v=portfolio-v4-27" />
   <link rel="stylesheet" href="src/css/slide-05-projects.css?v=47" />
   <link rel="stylesheet" href="src/css/unified-trail.css?v=portfolio-v4-26" />
   <link rel="stylesheet" href="src/css/slide-06-direction.css?v=portfolio-v4-23" />
@@ -288,7 +288,7 @@
     <!-- Slide 04: TOOLS -->
     <section id="slide-04" class="deck-slide deck-slide--tools" data-slide="3" data-num="04" data-name="TOOLS" aria-labelledby="tools-heading">
       <div class="tools-intro">
-        <div class="section-head-split tools-head-center reveal r2">
+        <div class="section-head-split tools-head-center">
           <h2 id="tools-heading" class="section-heading">TOOLS I USE</h2>
           <p class="section-intro">Scroll through the twelve tools I use to build, fix, and ship.</p>
         </div>
@@ -297,7 +297,7 @@
       <div id="toolsRunway" class="tools-runway">
         <main class="section-stage tools-stage">
           <div class="tools-wheel-wrap">
-            <div id="toolsWheelShell" class="tools-wheel-shell reveal r3" aria-label="Interactive spiral tool wheel">
+            <div id="toolsWheelShell" class="tools-wheel-shell" aria-label="Interactive spiral tool wheel">
               <svg id="toolsWheelSvg" class="tools-wheel-svg" viewBox="-400 -400 800 800" role="listbox" aria-label="Tools I Use">
                 <defs>
                   <linearGradient id="wedgeCeramicGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -339,11 +339,13 @@
 
                 <g id="toolsWedgesLayer"></g>
 
-                <g id="toolsHubFrame" filter="url(#hubShadow)" aria-live="polite">
-                  <circle cx="0" cy="0" r="142" fill="url(#hubRingGrad)" stroke="#253241" stroke-width="1.9" />
-                  <circle cx="0" cy="0" r="131" fill="url(#hubWellGrad)" stroke="rgba(31,29,26,0.22)" stroke-width="1.2" />
-                  <circle cx="0" cy="-1.5" r="129" fill="none" stroke="rgba(31,29,26,0.16)" stroke-width="3.5" />
-                  <circle cx="0" cy="2.5" r="127" fill="none" stroke="rgba(255,255,255,0.94)" stroke-width="1.5" />
+                <g id="toolsHubFrame" aria-live="polite">
+                  <g filter="url(#hubShadow)">
+                    <circle cx="0" cy="0" r="142" fill="url(#hubRingGrad)" stroke="#253241" stroke-width="1.9" />
+                    <circle cx="0" cy="0" r="131" fill="url(#hubWellGrad)" stroke="rgba(31,29,26,0.22)" stroke-width="1.2" />
+                    <circle cx="0" cy="-1.5" r="129" fill="none" stroke="rgba(31,29,26,0.16)" stroke-width="3.5" />
+                    <circle cx="0" cy="2.5" r="127" fill="none" stroke="rgba(255,255,255,0.94)" stroke-width="1.5" />
+                  </g>
                   <g id="hubTextGroup" transform="translate(0, -14)">
                     <text id="hubTitle1" class="hub-title" x="0" y="-30">Ryos</text>
                     <text id="hubTitle2" class="hub-title" x="0" y="6">Framework</text>
@@ -549,7 +551,7 @@
     </div>
   </div>
 
-  <script type="module" src="src/js/main.js?v=portfolio-v4-26"></script>
+  <script type="module" src="src/js/main.js?v=portfolio-v4-27"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

@@ -1,4 +1,4 @@
-import { TOOLS } from '../data/tools.js?v=portfolio-v4-26';
+import { TOOLS } from '../data/tools.js?v=portfolio-v4-27';
 
 export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const slide04 = document.getElementById('slide-04');
@@ -149,7 +149,6 @@ export function initSlide04Tools({ reduced, scrollNav } = {}) {
   const nodes = Array.from({ length: SLOTS }, (_, slotIdx) => {
     const g = document.createElementNS(NS, 'g');
     g.classList.add('wedge-group');
-    g.setAttribute('filter', 'url(#wedgeShadow)');
 
     const face = document.createElementNS(NS, 'path');
     face.classList.add('wedge-face');

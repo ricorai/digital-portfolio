@@ -3,7 +3,7 @@ export const TOOLS = [
   { short: 'SKILLS',      title: 'Ryos Skills',      cat: 'AI WORKFLOWS',      desc: 'Reusable playbooks for repeatable daily workflows.' },
   { short: 'TOOLS',       title: 'Ryos Tools',       cat: 'LOCAL AUTOMATION',  desc: 'Local scripts that cut token waste.' },
   { short: 'AI MODELS',   title: 'AI Models',        cat: 'AI ORCHESTRATION',  desc: 'Gemini, Claude, GPT, Perplexity, and more.' },
-  { short: 'ANTIGRAVITY', title: 'Antigravity IDE',  cat: 'DEVELOPMENT',       desc: 'Main home for coding and AI work.' },
+  { short: 'ANTIGRAVITY', title: 'IDE Antigravity',  cat: 'DEVELOPMENT',       desc: 'Main home for coding and AI work.' },
   { short: 'MCP',         title: 'MCP Servers',      cat: 'TOOL INTEGRATIONS', desc: 'Connect AI tools to local backends cleanly.' },
   { short: 'FRONT END',   title: 'Front End',        cat: 'WEB & UI',          desc: 'HTML, CSS, JavaScript, SVG, and more.' },
   { short: 'BACK END',    title: 'Back End',         cat: 'SYSTEMS & API',     desc: 'C#, Python, Cloudflare, WinDivert, and more.' },
