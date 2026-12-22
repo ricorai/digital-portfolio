@@ -191,11 +191,15 @@
 }
 
 @media (max-width: 900px) {
+  #slide-01 {
+    min-height: 0;
+    margin-bottom: -54px;
+  }
   .hero-stage {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    padding: 146px 20px 0;
-    gap: 16px;
+    grid-template-rows: auto auto;
+    padding: 168px 20px 0;
+    gap: 0;
     align-items: start;
   }
   .hero-copy-col {
@@ -214,11 +218,11 @@
   .cta-badge { width: 34px; height: 34px; }
   .cta-arrow { width: 16px; height: 16px; }
   .hero-portrait-col {
-    height: 100%;
+    height: auto;
     align-items: center;
     justify-content: center;
-    margin-top: 0;
-    padding-top: 116px;
+    margin-top: 74px;
+    padding-top: 0;
     padding-bottom: 0;
   }
   .hero-portrait {
